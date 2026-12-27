@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <!-- nothing leaves the device: see index.html -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- a page someone opens from here is not told which page they came from -->
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ethics &amp; Privacy — What Ronak Stores and What It Claims</title>
 <meta name="description" content="What Ronak stores, what it sends (nothing), what it claims, and how to verify each claim yourself. Written to be checkable rather than reassuring.">
@@ -67,8 +69,8 @@ document.addEventListener("DOMContentLoaded", function(){
 
 <div class="topstrip noprint" role="region" aria-label="Crisis helplines">
   <div class="wrap">
-    <span>IN DISTRESS? FIND A HELPLINE IN YOUR COUNTRY: <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a></span>
-    <span>INDIA: TELE-MANAS <a href="tel:14416">14416</a> &middot; EMERGENCY <a href="tel:112">112</a></span>
+    <span>IN DISTRESS? TELE-MANAS <a class="dial" href="tel:14416">14416</a> · VANDREVALA <a class="dial" href="tel:+919999666555">9999-666-555</a> · EMERGENCY <a class="dial" href="tel:112">112</a></span>
+    <span><a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a><span class="strip-tail"> · 175+ countries</span></span>
   </div>
 </div>
 <nav class="site noprint" aria-label="Main">
@@ -99,7 +101,7 @@ document.addEventListener("DOMContentLoaded", function(){
   <div class="wrap">
     <p class="sec-label">Part I — Data</p>
     <h2 class="display">What we collect: nothing</h2>
-    <p class="sec-sub">Not "anonymised". Not "aggregated". Nothing. There is no server to send data to — this is a static site, and every feature runs inside your browser.</p>
+    <p class="sec-sub">Not "anonymised". Not "aggregated". Nothing. We run no server that your answers could be sent to: this is a static site, and every feature runs inside your browser. The company that hosts it can see that a page was opened, as any web host can. The table says what that means.</p>
 
     <div class="scroll" data-lenis-prevent-horizontal>
     <table class="data stack" role="table">
@@ -109,18 +111,22 @@ document.addEventListener("DOMContentLoaded", function(){
         <tr role="row"><td role="cell" data-label="Practice">Accounts or sign-in</td><td class="no" role="cell" data-label="This site">None</td><td role="cell" data-label="How to verify">There is no login anywhere in the interface.</td></tr>
         <tr role="row"><td role="cell" data-label="Practice">Analytics or tracking</td><td class="no" role="cell" data-label="This site">None</td><td role="cell" data-label="How to verify">Open DevTools → Network, use the whole site. No analytics requests.</td></tr>
         <tr role="row"><td role="cell" data-label="Practice">Cookies</td><td class="no" role="cell" data-label="This site">None</td><td role="cell" data-label="How to verify">DevTools → Application → Cookies is empty.</td></tr>
-        <tr role="row"><td role="cell" data-label="Practice">Third-party requests</td><td class="no" role="cell" data-label="This site">None</td><td role="cell" data-label="How to verify">Fonts are self-hosted. DevTools → Network shows requests only to this domain.</td></tr>
+        <tr role="row"><td role="cell" data-label="Practice">Third-party requests</td><td class="no" role="cell" data-label="This site">None</td><td role="cell" data-label="How to verify">Fonts are self-hosted, and DevTools → Network shows requests only to this domain. Every page also carries a security policy that tells the browser to refuse any other: look for <code>Content-Security-Policy</code> in the page source.</td></tr>
         <tr role="row"><td role="cell" data-label="Practice">Your answers</td><td class="no" role="cell" data-label="This site">Never transmitted</td><td role="cell" data-label="How to verify">Screening runs in JavaScript on your device. Disconnect from the internet — everything still works.</td></tr>
         <tr role="row"><td role="cell" data-label="Practice">Where scores live</td><td role="cell" data-label="This site">Your browser's localStorage</td><td role="cell" data-label="How to verify">DevTools → Application → Local Storage. You can read, export, or delete it.</td></tr>
+        <tr role="row"><td role="cell" data-label="Practice">The web host</td><td role="cell" data-label="This site">Sees that a page was opened</td><td role="cell" data-label="How to verify">The site is served by GitHub Pages, and GitHub logs visitors' IP addresses for security (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">its privacy statement</a>). It never receives your answers or scores, because nothing sends them.</td></tr>
+        <tr role="row"><td role="cell" data-label="Practice">Links you tap</td><td role="cell" data-label="This site">Not told where you came from</td><td role="cell" data-label="How to verify">Every page sets <code>no-referrer</code>, so a site you open from here is not told that you came from a mental-health page. What it does after that is its own policy.</td></tr>
+        <tr role="row"><td role="cell" data-label="Practice">Reminders</td><td role="cell" data-label="This site">A calendar file, if you ask for one</td><td role="cell" data-label="How to verify">There is no notification service. Your own calendar does the reminding. The entry has the app's name, its address and the date, and never your score or which check-in it was.</td></tr>
       </tbody>
     </table>
     </div>
 
     <div class="rule">
       <h3>You can take your data out, and you can destroy it</h3>
-      <p>"My History" has an <strong>Export</strong> button that hands you your scores as a plain JSON file, an <strong>Import</strong> button to move them to another device, and a <strong>Delete all my data</strong> button that wipes them permanently.</p>
-      <p>Because nothing is ever uploaded, deletion is genuinely final — there is no backup, no copy, and no one who can restore it. Clearing your browser data also erases everything.</p>
-      <span class="check">Verifiable: delete, then check Application → Local Storage is empty.</span>
+      <p>"My History" has an <strong>Export data</strong> button that hands you everything you have saved in one plain JSON file: check-ins, daily moods, your safety plan and your answers to the opening questions. <strong>Import data</strong> brings that file to another device. <strong>Delete all my data</strong> wipes all of it from this one.</p>
+      <p>Because nothing is ever uploaded, deletion is genuinely final. There is no backup and no one who can restore it, unless you exported a file, and that copy is yours to keep or delete. Clearing your browser data also erases everything.</p>
+      <p>Some browsers clear saved data by themselves. Safari on an iPhone or iPad can erase what a site has saved after seven days of use without a visit to it. If your history matters to you, export a copy, or use Ronak from your home screen.</p>
+      <span class="check">Verifiable: delete, then look in Application → Local Storage. What is left is settings only, such as your language, the text size and which introductions you have already seen.</span>
     </div>
 
     <div class="rule">
@@ -133,12 +139,12 @@ document.addEventListener("DOMContentLoaded", function(){
       <h3>The offline cache, disclosed</h3>
       <p>Installing the app, or simply visiting it, registers a service worker that stores this site's own files — HTML, scripts, the font, the icons — in your browser's cache so everything keeps working with no connection. That is the point: someone on a patchy network should still be able to screen themselves and read a helpline number.</p>
       <p>It caches <strong>only our own static files</strong>, never your answers or scores, and it is written to ignore cross-origin requests entirely so the live helpline directories are never served to you stale. Clearing site data removes it.</p>
-      <span class="check">Verifiable: DevTools → Application → Cache Storage lists exactly these files. Read <code>sw.js</code> — it is 40 lines.</span>
+      <span class="check">Verifiable: DevTools → Application → Cache Storage lists exactly these files. The code that stores them is <code>sw.js</code>, one short commented file.</span>
     </div>
 
     <div class="rule">
       <h3>Regulatory position</h3>
-      <p>Because no personal data is collected, transmitted, or processed by any operator, this tool does not act as a data controller or processor under the <strong>EU GDPR</strong>, and does not undertake data-fiduciary obligations under <strong>India's DPDP Act 2023</strong>. Data you store stays under your sole control on your own device.</p>
+      <p>This project does not collect, receive or process your answers, so our reading is that it does not act as a data controller or processor for them under the <strong>EU GDPR</strong>, or as a data fiduciary under <strong>India's DPDP Act 2023</strong>. What you store stays under your sole control on your own device. That is our reading, not legal advice.</p>
       <p>If you fork and deploy this with analytics, a backend, or any transmission of answers, that changes immediately — and you become responsible for the consent, lawful-basis and security duties that follow.</p>
     </div>
   </div>
@@ -161,22 +167,22 @@ document.addEventListener("DOMContentLoaded", function(){
     <div class="rule hard">
       <span class="pill no">Refused</span>
       <h3>No engagement optimisation</h3>
-      <p>There are no streak punishments, no notifications begging you back, no badges for daily use, no infinite feed. The daily check-in shows a streak because clinicians use symptom trends, not because we want you opening the app.</p>
+      <p>There are no streaks, no points, no badges, no notifications begging you back and no infinite feed. A daily mood adds a star to your own night sky, and a day you miss takes nothing away. Moods are kept because a pattern over weeks is useful to you and to a clinician, not because we want you opening the app.</p>
       <p>The tool's stated goal is to move you toward a human clinician and out of here. A mental health product that competes for your attention is working against its own purpose.</p>
     </div>
 
     <div class="rule">
       <span class="pill">Enforced</span>
       <h3>The crisis path is never more than one tap away</h3>
-      <p>Crisis numbers sit in a fixed bar on every page, in every language. The guided conversation carries a permanent "I need help now" button on every step, so reaching help never depends on the software correctly interpreting what you typed.</p>
-      <p>Any non-zero answer to the PHQ-9 self-harm item surfaces a crisis panel <em>before</em> the score is even discussed — the number can wait, that cannot.</p>
+      <p>Crisis numbers sit in a fixed bar at the top of every page, and inside the app that bar speaks all six languages. The guided conversation carries a permanent "I need help now" button on every step, so reaching help never depends on the software understanding you.</p>
+      <p>Any answer other than "not at all" to the PHQ-9 question about self-harm stops the questionnaire there and shows the helplines straight away, <em>before</em> any score. The number can wait. That cannot.</p>
     </div>
 
     <div class="rule warn">
       <span class="pill">Enforced</span>
       <h3>Screening is not diagnosis, and we never blur it</h3>
       <p>A high score means "talk to a professional." It never means "you have X." Nothing in this interface names a diagnosis for you, and every result restates the limit.</p>
-      <p>Screening instruments trade precision for reach: they are built to over-identify rather than miss people. A positive screen is a reason for a conversation, not a conclusion.</p>
+      <p>Screening questionnaires are wrong in both directions. They flag some people who are well and miss some who are not, and the <a href="evidence.html">evidence register</a> gives the figures. A high score is a reason for a conversation, not a conclusion, and a low score does not rule a problem out.</p>
     </div>
 
     <div class="rule warn">
@@ -201,8 +207,8 @@ document.addEventListener("DOMContentLoaded", function(){
 
     <div class="rule warn">
       <h3>Helpline numbers go stale</h3>
-      <p>Services merge, lose funding, and change numbers. That is why the Get Help page leads with continuously maintained directories — Find A Helpline, IASP, Befrienders — and treats the country numbers underneath as convenience, with a visible review date.</p>
-      <p>An unanswered crisis number is worse than no number, so the reliable path is always shown first.</p>
+      <p>Services merge, lose funding, and change numbers. The Get Help page starts with three services in India: Tele-MANAS, the Vandrevala Foundation and 112. For everyone else it puts directories that others keep up to date first (Find A Helpline, IASP, Befrienders), and lists numbers by region underneath, with the date they were last reviewed.</p>
+      <p>A crisis number that nobody answers is worse than no number. If you find one that has changed, please open an issue.</p>
     </div>
 
     <div class="rule warn">
@@ -213,8 +219,8 @@ document.addEventListener("DOMContentLoaded", function(){
 
     <div class="rule">
       <h3>No conflicts of interest</h3>
-      <p>This project takes no funding, sells nothing, runs no advertising, has no pharmaceutical or clinic affiliation, and receives no referral fees. Nobody profits from your score. The instruments used are public-domain precisely so that access is not gated.</p>
-      <p>The code is MIT-licensed and readable in full, so these claims are auditable rather than promised.</p>
+      <p>This project takes no funding, sells nothing, runs no advertising, has no pharmaceutical or clinic affiliation, and receives no referral fees. Nobody profits from your score. Every questionnaire here is one that is free to use, precisely so that access is not gated.</p>
+      <p>The code is MIT-licensed and readable in full, so these claims are auditable rather than promised. The questionnaires belong to their authors and keep their own terms, which the <a href="evidence.html#references">register</a> credits.</p>
     </div>
   </div>
 </section>

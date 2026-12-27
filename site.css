@@ -216,6 +216,9 @@ body{
 :lang(bn) body{font-family:'Noto Sans Bengali','Shonar Bangla','Vrinda','Nirmala UI',system-ui,sans-serif;line-height:1.8;}
 :lang(ta) body{font-family:'Noto Sans Tamil','Latha','Nirmala UI',system-ui,sans-serif;line-height:1.8;}
 :lang(te) body{font-family:'Noto Sans Telugu','Gautami','Nirmala UI',system-ui,sans-serif;line-height:1.8;}
+/* Letters in these scripts hang from one line or stack into one shape, so
+   spacing them out pulls the word apart. The spaced labels are for Latin. */
+:is(:lang(hi),:lang(mr),:lang(bn),:lang(ta),:lang(te)):not([translate="no"]){letter-spacing:normal!important;}
 h1,h2,h3{text-wrap:balance;}
 /* Ragged last lines read better than a single orphaned word. */
 p,li{text-wrap:pretty;}

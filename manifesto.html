@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <!-- nothing leaves the device: see index.html -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- a page someone opens from here is not told which page they came from -->
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Waiting Room — Why Ronak Exists</title>
 <meta name="description" content="India's mental health treatment gap is 70-92%. The argument for why a five-minute screening, done early and privately, is worth building.">
@@ -159,8 +161,8 @@ document.addEventListener("DOMContentLoaded", function(){
 
 <div class="topstrip noprint" role="region" aria-label="Crisis helplines">
   <div class="wrap">
-    <span>IN DISTRESS? FIND A HELPLINE IN YOUR COUNTRY: <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a></span>
-    <span>INDIA: TELE-MANAS <a href="tel:14416">14416</a> &middot; EMERGENCY <a href="tel:112">112</a></span>
+    <span>IN DISTRESS? TELE-MANAS <a class="dial" href="tel:14416">14416</a> · VANDREVALA <a class="dial" href="tel:+919999666555">9999-666-555</a> · EMERGENCY <a class="dial" href="tel:112">112</a></span>
+    <span><a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a><span class="strip-tail"> · 175+ countries</span></span>
   </div>
 </div>
 <nav class="site noprint" aria-label="Main">
@@ -185,10 +187,10 @@ document.addEventListener("DOMContentLoaded", function(){
     <h1 class="display">The Waiting<br>Room is <span class="accent">Full.</span></h1>
     <p class="lede">In India, one psychiatrist serves a population the size of a small city. The result is three-minute consultations, missed diagnoses, and care reduced to a prescription refill. This is a manifesto for changing that.</p>
 
-    <div class="dotfield" aria-label="Visualization: one psychiatrist among roughly 133,000 people">
+    <div class="dotfield" role="group" aria-label="Visualization: one psychiatrist among roughly 133,000 people">
       <div class="dotgrid" id="dotgrid"></div>
       <p class="dotcaption">Each grey dot ≈ <b>1,000 people</b>. The gold dot is their <b>one psychiatrist</b>. India has roughly <b>0.75 psychiatrists per 100,000 people</b> — the WHO recommends at least 3. Tap the gold dot to see the day's arithmetic.</p>
-      <p class="dotcaption mono" id="dotmath" style="display:none;"><b>The arithmetic:</b> 100+ patients per OPD day ÷ 8 working hours ≈ under 5 minutes per person — history, diagnosis, prescription, counselling, all of it.</p>
+      <p class="dotcaption mono" id="dotmath" style="display:none;"><b>The arithmetic:</b> 100 patients in an OPD day of 8 working hours is under 5 minutes per person — history, diagnosis, prescription, counselling, all of it.</p>
     </div>
   </div>
 </header>
@@ -200,11 +202,11 @@ document.addEventListener("DOMContentLoaded", function(){
     <div class="stats">
       <div class="stat"><div class="num">~0.75</div><div class="lbl">psychiatrists per 100,000 people — vs WHO's recommended 3+</div><div class="src">SRC: Indian J Psychiatry</div></div>
       <div class="stat"><div class="num">10.6%</div><div class="lbl">of Indian adults live with a mental disorder at any given time</div><div class="src">SRC: NMHS 2015–16</div></div>
-      <div class="stat"><div class="num">70–92%</div><div class="lbl">treatment gap — those who need care and never receive it</div><div class="src">SRC: NMHS 2015–16</div></div>
-      <div class="stat"><div class="num">&lt;5 min</div><div class="lbl">typical consultation time in an overloaded government psychiatry OPD</div><div class="src">SRC: OPD workload studies</div></div>
+      <div class="stat"><div class="num">70–92%</div><div class="lbl">treatment gap — people who need care and are not getting it</div><div class="src">SRC: NMHS 2015–16</div></div>
+      <div class="stat"><div class="num">&lt;5 min</div><div class="lbl">for each person when one doctor sees 100 people in an eight-hour OPD day</div><div class="src">SRC: arithmetic, not a survey</div></div>
     </div>
     <div class="crisis-copy">
-      <p>When one doctor sees a hundred patients before lunch, "negligence" stops being a personal failing and becomes a structural certainty. Diagnoses get compressed into checklists. Psychotherapy — the actual treatment for much of psychiatry — becomes a luxury no public hospital can afford to offer. Follow-ups collapse into refills.</p>
+      <p>When one doctor sees a hundred patients in a day, "negligence" stops being a personal failing and becomes a structural certainty. Diagnoses get compressed into checklists. Psychotherapy — the actual treatment for much of psychiatry — becomes a luxury no public hospital can afford to offer. Follow-ups collapse into refills.</p>
       <p>The patient is blamed for not coming back. The doctor is blamed for not listening. The system that made both inevitable is blamed by no one.</p>
     </div>
   </div>
@@ -265,7 +267,7 @@ document.addEventListener("DOMContentLoaded", function(){
     <div class="sol">
       <div class="who">Policy · Central & State</div>
       <h3>Task-sharing, formalized</h3>
-      <p>Train and certify non-specialist health workers (ASHAs, PHC nurses, counsellors) to screen, deliver brief psychological interventions, and follow up — a model proven in Indian trials like the Healthy Activity Program. Specialists supervise; they don't gatekeep.</p>
+      <p>Train and certify non-specialist health workers (ASHAs, PHC nurses, counsellors) to screen, deliver brief psychological interventions, and follow up — a model tested in Indian trials like the <a href="evidence.html#tasksharing">Healthy Activity Program</a>. Specialists supervise; they don't gatekeep.</p>
     </div>
 
     <div class="sol">
@@ -315,13 +317,13 @@ document.addEventListener("DOMContentLoaded", function(){
         <li>I will not judge a doctor or a patient for a broken system — I will name the system.</li>
         <li>I will push for mental-health budgets, staffing, and time — wherever my voice reaches.</li>
       </ul>
-      <button id="pledgeBtn" onclick="takePledge()">I take this pledge</button>
-      <div class="pledge-count" id="pledgeCount">Join the count. Every signature is an argument.</div>
+      <button type="button" id="pledgeBtn" onclick="takePledge()">I take this pledge</button>
+      <div class="pledge-count" id="pledgeCount" role="status">A promise to yourself, kept only on this phone. Nothing is sent and nobody is counting.</div>
       <div class="sharebox" id="sharebox">
         <strong>Spread it.</strong> Copy this and post it:
         <em>"India has ~0.75 psychiatrists per 100,000 people. The waiting room is full. I've pledged to name the system, not blame the people in it. #TheWaitingRoomIsFull"</em>
-        <span class="mono" id="copyStatus"></span>
-        <button style="font-size:.9rem;padding:8px 16px;margin-top:10px;" onclick="copyShare()">Copy text</button>
+        <span class="mono" id="copyStatus" role="status"></span>
+        <button style="font-size:.9rem;padding:8px 16px;margin-top:10px;" type="button" onclick="copyShare()">Copy text</button>
       </div>
     </div>
   </div>
@@ -332,7 +334,7 @@ document.addEventListener("DOMContentLoaded", function(){
 <footer>
   <div class="wrap">
     <span class="stampmark">Urgent — For Public Circulation</span>
-    <p>If you or someone you know is struggling, call <strong>Tele-MANAS: 14416</strong> (toll-free, 24×7, multiple Indian languages). Figures cited from the National Mental Health Survey 2015–16 and published workforce estimates; verify current numbers before formal use.</p>
+    <p>If you or someone you know is struggling, call <strong>Tele-MANAS: <a href="tel:14416" style="color:inherit;">14416</a></strong> (toll-free, 24×7, 20 Indian languages). Figures cited from the National Mental Health Survey 2015–16 and published workforce estimates; verify current numbers before formal use.</p>
     <p style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-family:var(--font-ui);font-size:.8rem;">
       <strong style="color:var(--ink);">Built by Aryan Manhas</strong> ·
       <a href="https://github.com/aryanmanhas12/Psych" style="color:var(--heal);">github.com/aryanmanhas12/Psych</a> ·
@@ -382,66 +384,27 @@ document.addEventListener("DOMContentLoaded", function(){
     seen.observe(grid);
   }
 
-  // ── token ticker (only where the page still has one: the element went
-  //    in an earlier redesign and the timer kept throwing every 3s) ──
-  const ticker = document.getElementById('tokenTicker');
-  let token = 1;
-  if(ticker) setInterval(()=>{
-    token = token >= 120 ? 1 : token + 1;
-    ticker.textContent = 'TOKEN NO. ' + String(token).padStart(3,'0') + ' — NOW SERVING';
-  }, 3000);
-
-  // ── pledge: shared storage when available (artifact runtime), localStorage fallback ──
+  // ── the pledge: a promise, remembered on this phone and nowhere else ──
+  // It used to say "1 pledge taken so far", as if the whole country were
+  // being counted. There is no server, so there was only ever one phone.
   const KEY = 'pledge-total';
-  let localPledged = false;
-  const hasShared = typeof window.storage !== 'undefined' && window.storage;
-
-  async function getCount(){
-    if(hasShared){
-      const r = await window.storage.get(KEY, true);
-      return r ? parseInt(r.value,10) : 0;
-    }
-    return parseInt(localStorage.getItem(KEY) || '0', 10);
-  }
-  async function setCount(n){
-    if(hasShared){ await window.storage.set(KEY, String(n), true); }
-    else{ localStorage.setItem(KEY, String(n)); }
-  }
-
-  async function refreshCount(){
-    try{
-      const n = await getCount();
-      document.getElementById('pledgeCount').textContent =
-        n > 0 ? n + ' pledge' + (n===1?'':'s') + ' taken so far.' : 'Be the first to sign.';
-    }catch(e){
-      document.getElementById('pledgeCount').textContent = 'Be the first to sign.';
-    }
-  }
-
-  async function takePledge(){
-    if(localPledged) return;
-    localPledged = true;
+  function showPledged(){
     document.querySelectorAll('#pledgeLines li').forEach(li=>li.classList.add('done'));
     document.getElementById('pledgeBtn').textContent = 'Pledged ✓';
     document.getElementById('sharebox').classList.add('show');
-    try{
-      let n = 0;
-      try{ n = await getCount(); }catch(e){ n = 0; }
-      await setCount(n+1);
-    }catch(e){ /* storage unavailable — pledge still counts locally */ }
-    refreshCount();
+    document.getElementById('pledgeCount').textContent = 'You took this pledge. It is kept only on this phone.';
   }
-
-  function copyShare(){
-    const text = 'India has ~0.75 psychiatrists per 100,000 people. The waiting room is full. I\'ve pledged to name the system, not blame the people in it. #TheWaitingRoomIsFull';
-    navigator.clipboard.writeText(text).then(()=>{
-      document.getElementById('copyStatus').textContent = 'Copied ✓';
-    }).catch(()=>{
-      document.getElementById('copyStatus').textContent = 'Select and copy the text above manually.';
-    });
+  function takePledge(){
+    try{ localStorage.setItem(KEY, '1'); }catch(e){ /* storage is off: it still counts */ }
+    showPledged();
   }
+  try{ if(localStorage.getItem(KEY)) showPledged(); }catch(e){}
 
-  refreshCount();
+  async function copyShare(){
+    const text = document.querySelector('#sharebox em').textContent.replace(/^"|"$/g, ''), said = document.getElementById('copyStatus');
+    try{ await navigator.clipboard.writeText(text); said.textContent = 'Copied ✓'; }
+    catch(e){ said.textContent = 'Select and copy the text above by hand.'; }
+  }
 </script>
 </body>
 </html>

@@ -4,6 +4,19 @@
 <meta charset="UTF-8">
 <!-- nothing leaves the device: see index.html -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- GitHub Pages answers a missing address with this page, at that address.
+     At /Psych/some/old/link every link and stylesheet here would be looked
+     for under /Psych/some/old/, so the page first takes its own address.
+     Not a base element: Safari then looks for the logo's own shapes in
+     another file. Before anything on the page that has an address. -->
+<script>
+(function(){
+  var at = location.pathname.split("/");
+  if(/\.github\.io$/.test(location.hostname) && at.length > 3) history.replaceState(null, "", "/" + at[1] + "/404.html");
+})();
+</script>
+<!-- a page someone opens from here is not told which page they came from -->
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Page not found — Ronak</title>
 <meta name="description" content="That page does not exist on Ronak. The crisis helplines are on this page, and the screeners are one link away.">
@@ -30,6 +43,12 @@
 
 </head>
 <body data-ooh="notfound">
+<div class="topstrip noprint" role="region" aria-label="Crisis helplines">
+  <div class="wrap">
+    <span>IN DISTRESS? TELE-MANAS <a class="dial" href="tel:14416">14416</a> · VANDREVALA <a class="dial" href="tel:+919999666555">9999-666-555</a> · EMERGENCY <a class="dial" href="tel:112">112</a></span>
+    <span><a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a><span class="strip-tail"> · 175+ countries</span></span>
+  </div>
+</div>
 <nav class="site noprint" aria-label="Main">
   <div class="wrap">
     <a class="brand" href="index.html"><svg class="brand-mark" viewBox="-116 -116 232 232" aria-hidden="true" focusable="false"><defs><linearGradient id="nbPk" x1="0" y1="-16" x2="0" y2="-102" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF1470"/><stop offset=".55" stop-color="#FF4F9A"/><stop offset="1" stop-color="#FFB0D6"/></linearGradient><linearGradient id="nbVi" x1="0" y1="-16" x2="0" y2="-102" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5B16D6"/><stop offset=".55" stop-color="#8D5CFF"/><stop offset="1" stop-color="#D4C0FF"/></linearGradient><linearGradient id="nbGo" x1="0" y1="-32" x2="0" y2="-114" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF8A00"/><stop offset="1" stop-color="#FFE45C"/></linearGradient><radialGradient id="nbCore" cx="0" cy="0" r="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFBE3"/><stop offset=".45" stop-color="#FFD83F"/><stop offset="1" stop-color="#FF9F1C"/></radialGradient><path id="nbPetal" d="M0 -16 C42 -38 48 -84 16 -102 C-12 -90 -38 -50 0 -16Z"/><path id="nbRay" d="M0 -32 C10 -56 10 -86 0 -114 C-10 -86 -10 -56 0 -32Z"/></defs><g fill="url(#nbGo)"><use href="#nbRay" transform="rotate(30)"/><use href="#nbRay" transform="rotate(90)"/><use href="#nbRay" transform="rotate(150)"/><use href="#nbRay" transform="rotate(210)"/><use href="#nbRay" transform="rotate(270)"/><use href="#nbRay" transform="rotate(330)"/></g><g style="mix-blend-mode:screen"><use href="#nbPetal" fill="url(#nbPk)" transform="rotate(0)"/><use href="#nbPetal" fill="url(#nbVi)" transform="rotate(60)"/><use href="#nbPetal" fill="url(#nbPk)" transform="rotate(120)"/><use href="#nbPetal" fill="url(#nbVi)" transform="rotate(180)"/><use href="#nbPetal" fill="url(#nbPk)" transform="rotate(240)"/><use href="#nbPetal" fill="url(#nbVi)" transform="rotate(300)"/></g><circle r="30" fill="url(#nbCore)"/></svg><span class="name" translate="no">Ronak</span></a>
@@ -38,7 +57,7 @@
     <a class="navlink" href="index.html#resources">Get Help</a>
     <a class="navlink sub" href="evidence.html">Evidence</a>
     <a class="navlink sub" href="global.html">Global</a>
-    <a class="navlink sub" href="ethics.html" aria-current="page">Ethics</a>
+    <a class="navlink sub" href="ethics.html">Ethics</a>
     <a class="navlink sub" href="manifesto.html">Manifesto</a>
     <a class="navlink sub" href="poster.html">Poster</a>
   </div>
@@ -65,7 +84,7 @@
         Vandrevala Foundation <a href="tel:+919999666555">9999-666-555</a> (call or WhatsApp) &middot;
         Emergency <a href="tel:112">112</a>.
         Outside India, <a href="https://findahelpline.com" rel="noopener">findahelpline.com</a>
-        lists verified lines in 130+ countries.
+        lists verified lines in 175+ countries.
       </p>
 
       <h2 style="margin-top:2.4rem;font-size:1.2rem;">Where you were probably going</h2>

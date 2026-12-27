@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <!-- nothing leaves the device: see index.html -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- a page someone opens from here is not told which page they came from -->
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Evidence Register — The Research Behind Each Questionnaire | Ronak</title>
 <meta name="description" content="Every screening instrument and design decision in Ronak, with the study behind it: sensitivity, specificity, sample size, and the figures that are weaker.">
@@ -71,6 +73,8 @@ document.addEventListener("DOMContentLoaded", function(){
   .claim .body p{font-size:1rem;margin-bottom:10px;line-height:1.55;}
   .claim .refs{font-family:var(--font-ui);font-size:.8rem;color:var(--heal);}
   .claim .refs a{color:var(--heal);}
+  .nb{white-space:nowrap;}
+  .credit{font-size:.9rem;color:var(--muted);max-width:66ch;margin-top:1.4rem;}
 
   .honesty{
     background:var(--card);border:1px solid var(--line);border-left:.45rem solid var(--marigold);
@@ -83,8 +87,8 @@ document.addEventListener("DOMContentLoaded", function(){
 
 <div class="topstrip noprint" role="region" aria-label="Crisis helplines">
   <div class="wrap">
-    <span>IN DISTRESS? FIND A HELPLINE IN YOUR COUNTRY: <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a></span>
-    <span>INDIA: TELE-MANAS <a href="tel:14416">14416</a> &middot; EMERGENCY <a href="tel:112">112</a></span>
+    <span>IN DISTRESS? TELE-MANAS <a class="dial" href="tel:14416">14416</a> · VANDREVALA <a class="dial" href="tel:+919999666555">9999-666-555</a> · EMERGENCY <a class="dial" href="tel:112">112</a></span>
+    <span><a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a><span class="strip-tail"> · 175+ countries</span></span>
   </div>
 </div>
 <nav class="site noprint" aria-label="Main">
@@ -107,8 +111,8 @@ document.addEventListener("DOMContentLoaded", function(){
   <div class="wrap">
     <span class="eyebrow">Receipts, Not Reassurance</span>
     <h1 class="display">Every question here has <span class="accent">a paper trail.</span></h1>
-    <p class="lede">This screener invents nothing. Every instrument in it is a published, validated questionnaire; every design decision — screen early, track scores, share therapy tasks beyond specialists — follows peer-reviewed trials, several of them run in India. This page is the register.</p>
-    <div class="method"><b>Method:</b> literature identified through the Consensus research engine (200M+ papers) and PubMed (NLM). Each entry below links to the paper. Diagnostic accuracy figures are quoted directly from the cited studies. Compiled 25 July 2026 — re-verify before formal or clinical use.</div>
+    <p class="lede">This screener does not make up its questions. Each check-in is a published, tested questionnaire, and the main design decisions follow published studies, two of the most important of them from Goa. This page lists the studies, including the results that are weaker than we would like.</p>
+    <div class="method"><b>Method:</b> papers were found through the Consensus research engine and PubMed (U.S. National Library of Medicine), and every entry links to its paper. Compiled 25 July 2026. On 27 December 2026 every figure was checked again against the paper's abstract on PubMed, and several were corrected. Those were abstracts, not full papers, so go back to the originals before any formal or clinical use.</div>
   </div>
 </header>
 
@@ -116,31 +120,32 @@ document.addEventListener("DOMContentLoaded", function(){
   <div class="wrap">
     <p class="sec-label">Exhibit A — Depression</p>
     <h2 class="display">PHQ-9</h2>
-    <p class="sec-sub">The nine questions map one-to-one onto the DSM criteria for major depression. They are the most-validated depression screening items in existence — including in Indian primary care, administered by non-specialist health workers.</p>
+    <p class="sec-sub">The nine questions follow the nine DSM criteria for major depression. The PHQ-9 is one of the most widely studied depression questionnaires, and it has been tested in Indian primary care, given by health workers who are not specialists.</p>
 
     <div class="claim">
-      <div class="stat"><span class="num">88%</span><span class="cap">SENSITIVITY &amp; SPECIFICITY AT CUTOFF ≥10 (ORIGINAL VALIDATION, N=6,000)</span></div>
+      <div class="stat"><span class="num">88%</span><span class="cap">SENSITIVITY &amp; SPECIFICITY AT ≥10 (ORIGINAL STUDY, 580 PEOPLE INTERVIEWED)</span></div>
       <div class="body">
         <h3>The original validation</h3>
-        <p>Across 6,000 primary-care and obstetrics patients, a PHQ-9 score of 10 or more detected major depression with 88% sensitivity and 88% specificity, and scores of 5/10/15/20 defined the mild/moderate/moderately-severe/severe bands this app uses.</p>
+        <p>6,000 patients in primary-care and obstetrics clinics filled in the questionnaire, and 580 of them were then interviewed by a mental health professional. Among those 580, a score of 10 or more picked up major depression with 88% sensitivity and 88% specificity. Scores of 5, 10, 15 and 20 mark the mild, moderate, moderately severe and severe bands this app uses.</p>
         <p class="refs">Kroenke, Spitzer &amp; Williams, 2001 — J Gen Intern Med [1]</p>
       </div>
     </div>
 
     <div class="claim">
-      <div class="stat"><span class="num">44,503</span><span class="cap">PARTICIPANTS IN THE LARGEST ACCURACY META-ANALYSIS</span></div>
+      <div class="stat"><span class="num">85%</span><span class="cap">SENSITIVITY &amp; SPECIFICITY AT ≥10, POOLED FROM 100 STUDIES (44,503 PEOPLE)</span></div>
       <div class="body">
-        <h3>Confirmed at scale</h3>
-        <p>Individual-participant-data meta-analyses in The BMJ (100 studies, 44,503 participants) confirm the ≥10 cutoff maximises combined sensitivity and specificity (0.85/0.85), which is why this app draws its clinical-cutoff line at 10.</p>
+        <h3>Pooled at scale, a little lower</h3>
+        <p>When the original data of 100 studies were pooled, a score of 10 or more still gave the best balance: 85% sensitivity and 85% specificity, against an interview by a clinician. That is why this app draws its line at 10.</p>
+        <p>Results vary a lot from place to place. In a separate review of primary-care studies, sensitivity ranged from 37% to 98%. A score below 10 does not rule depression out.</p>
         <p class="refs">Levis et al., 2019 [2]; Negeri et al., 2021 [3]; Costantini et al., 2020 [4]</p>
       </div>
     </div>
 
     <div class="claim">
-      <div class="stat"><span class="num">0.92</span><span class="cap">AUC WHEN ADMINISTERED BY HEALTH WORKERS IN KERALA, INDIA</span></div>
+      <div class="stat"><span class="num">0.92</span><span class="cap">AREA UNDER THE CURVE WHEN GIVEN BY HEALTH WORKERS IN KERALA (238 WOMEN)</span></div>
       <div class="body">
-        <h3>Validated in India, by non-specialists</h3>
-        <p>In Kerala primary care, PHQ-9 administered by public-health workers — not psychiatrists — achieved an area-under-curve of 0.92, with 82.5% sensitivity and 90.1% specificity. Hindi cultural adaptation work is also published, which anchors this project's translation roadmap.</p>
+        <h3>Tested in India, by non-specialists</h3>
+        <p>In Kerala, public-health workers rather than psychiatrists gave the PHQ-9 to 238 women in primary care. The area under the curve was 0.92. At a cut-off of 9 or more it had 82.5% sensitivity and 90.1% specificity; this app uses the international cut-off of 10. A Hindi version has been adapted and published for people with cancer in community palliative care.</p>
         <p class="refs">Indu et al., 2018 — Asian J Psychiatry [5]; Bhardwaj et al., 2023 — Indian J Palliative Care [6]</p>
       </div>
     </div>
@@ -151,23 +156,34 @@ document.addEventListener("DOMContentLoaded", function(){
   <div class="wrap">
     <p class="sec-label">Exhibit B — Anxiety</p>
     <h2 class="display">GAD-7</h2>
-    <p class="sec-sub">Seven questions developed in 2,740 primary-care patients, since tested in 24 languages across 27 countries — and one of the two most-validated anxiety tools in low- and middle-income countries.</p>
+    <p class="sec-sub">Seven questions, first tested with 2,740 primary-care patients. With its two-question version it has since been studied in 24 languages and 27 countries. In low- and middle-income countries it is one of the two anxiety questionnaires tested most often, though most of those studies were of low quality.</p>
 
     <div class="claim">
-      <div class="stat"><span class="num">89/82</span><span class="cap">% SENSITIVITY / SPECIFICITY AT THE OPTIMAL CUT POINT (ORIGINAL STUDY)</span></div>
+      <div class="stat"><span class="num">89 / 82</span><span class="cap">% SENSITIVITY / SPECIFICITY AT ≥10 (ORIGINAL STUDY, 965 PEOPLE INTERVIEWED)</span></div>
       <div class="body">
         <h3>The original validation</h3>
-        <p>The GAD-7's cut point optimised sensitivity (89%) and specificity (82%), and rising scores tracked functional impairment across every domain measured. Meta-analysis pools acceptable accuracy at cutoffs 7–10, and a 2025 Cochrane review across 48 studies confirms acceptable-to-good accuracy.</p>
-        <p class="refs">Spitzer et al., 2006 — Arch Intern Med [7]; Plummer et al., 2016 [8]; Aktürk et al., 2025 — Cochrane [9]</p>
+        <p>2,740 adults filled in the questionnaire and 965 of them were then interviewed. The best cut-off, 10 or more, had 89% sensitivity and 82% specificity for generalised anxiety disorder, and higher scores went with more difficulty in daily life. A later review found similar accuracy at every cut-off from 7 to 10. The largest review since then is less generous.</p>
+        <p class="refs">Spitzer et al., 2006 — Arch Intern Med [7]; Plummer et al., 2016 [8]; Mughal et al., 2020 — review in low- and middle-income countries [11]</p>
       </div>
     </div>
 
     <div class="claim">
-      <div class="stat"><span class="num">−0.41</span><span class="cap">EFFECT SIZE OF PSYCHOLOGICAL TREATMENT ON ANXIETY IN PRIMARY CARE (USPSTF REVIEW)</span></div>
+      <div class="stat"><span class="num">64%</span><span class="cap">SENSITIVITY AT ≥10 IN THE 2025 COCHRANE REVIEW (SPECIFICITY 91%)</span></div>
       <div class="body">
-        <h3>Why screening for anxiety is worth it</h3>
-        <p>The US Preventive Services Task Force evidence review found clear evidence that anxiety treatment works — including psychological therapy alone — and that GAD-7/GAD-2 are the instruments with adequate accuracy to find the people who need it. Finding anxiety early is finding something treatable.</p>
-        <p class="refs">O'Connor et al., 2023 — JAMA [10]; Mughal et al., 2020 — LMIC validation review [11]</p>
+        <h3>What the largest review found</h3>
+        <p>Cochrane reviewed 48 studies with 19,228 people. At 10 or more, the cut-off this app uses, the GAD-7 picked up 64% of people with generalised anxiety disorder (95% confidence interval 56 to 72%) and correctly cleared 91% of people without it. For any anxiety disorder it picked up 48%. The authors call the accuracy acceptable or good overall, and warn that these are rough averages because the studies differed so much. Three studies pooled for the US Preventive Services Task Force gave a sensitivity of 79%.</p>
+        <p>In plain words: about one in three people with generalised anxiety disorder scores below 10. A low score does not prove that nothing is wrong.</p>
+        <p class="refs">Aktürk et al., 2025 — Cochrane [9]; O'Connor et al., 2023 — JAMA [10]</p>
+      </div>
+    </div>
+
+    <div class="claim">
+      <div class="stat"><span class="num">−0.41</span><span class="cap">EFFECT OF PSYCHOLOGICAL TREATMENT ON ANXIETY IN PRIMARY CARE (SMALL; 10 TRIALS, 2,075 PEOPLE)</span></div>
+      <div class="body">
+        <h3>Anxiety is treatable. Screening for it is less certain.</h3>
+        <p>The evidence review for the US Preventive Services Task Force found clear evidence that treating anxiety helps. It could not tell whether anxiety screening programmes do more good than harm, and the two screening studies it found showed no benefit.</p>
+        <p>So this page does not claim that a questionnaire makes anyone better. What matters is the step after it, which is why every result here comes with one.</p>
+        <p class="refs">O'Connor et al., 2023 — JAMA [10]</p>
       </div>
     </div>
   </div>
@@ -175,24 +191,35 @@ document.addEventListener("DOMContentLoaded", function(){
 
 <section id="brief">
   <div class="wrap">
-    <p class="sec-label">Exhibit C — Quick &amp; Alcohol Screens</p>
-    <h2 class="display">PHQ-4 &amp; AUDIT-C</h2>
-    <p class="sec-sub">Triage first, full screen second — the two-stage strategy this app uses is itself evidence-based.</p>
+    <p class="sec-label">Exhibit C — Quick, Wellbeing &amp; Alcohol Check-ins</p>
+    <h2 class="display"><span class="nb">PHQ-4</span>, <span class="nb">WHO-5</span> &amp; <span class="nb">AUDIT-C</span></h2>
+    <p class="sec-sub">A short check first, a longer one if it is needed. Short questionnaires save effort, and they also miss some people.</p>
 
     <div class="claim">
-      <div class="stat"><span class="num">57%</span><span class="cap">REDUCTION IN FULL-QUESTIONNAIRE BURDEN USING A 2-STAGE SCREEN (JAMA)</span></div>
+      <div class="stat"><span class="num">57%</span><span class="cap">FEWER PEOPLE NEED THE FULL PHQ-9 WHEN TWO QUESTIONS COME FIRST (JAMA)</span></div>
       <div class="body">
-        <h3>Ultra-brief screens earn their place</h3>
-        <p>The PHQ-4 (validated in 2,149 patients) reliably flags probable depression and anxiety in under a minute. A JAMA individual-participant meta-analysis showed a two-step approach — brief screen, then full PHQ-9 — keeps sensitivity while cutting respondent burden by more than half. That's exactly this app's PHQ-4 → PHQ-9/GAD-7 flow.</p>
-        <p class="refs">Kroenke et al., 2009 — Psychosomatics [12]; Levis et al., 2020 — JAMA [13]; Arroll et al., 2010 [14]</p>
+        <h3>Short first, longer if needed</h3>
+        <p>The PHQ-4 joins two depression questions (the PHQ-2) and two anxiety questions (the GAD-2), and was tested with 2,149 patients. In a JAMA analysis of pooled patient data, asking the PHQ-2 first and then the PHQ-9 kept nearly the same sensitivity as the PHQ-9 alone (82% against 86%), while 57% fewer people had to answer the longer form.</p>
+        <p>That study moved people on at a PHQ-2 score of 2 or more. This app suggests the longer check-in at 3 or more on either pair, the cut-off from the original PHQ-2 study and the one recommended for the GAD-2. It is stricter, so it misses more people: in the same JAMA analysis the PHQ-2 had 72% sensitivity at 3 or more, against 91% at 2 or more. You can take the longer check-ins whatever the short one says.</p>
+        <p class="refs">Kroenke et al., 2009 — Psychosomatics [12]; Levis et al., 2020 — JAMA [13]; Arroll et al., 2010 [14]; Kroenke et al., 2003 — PHQ-2 [25]; Kroenke et al., 2007 — GAD-2 [26]</p>
       </div>
     </div>
 
     <div class="claim">
-      <div class="stat"><span class="num">0.891</span><span class="cap">AUROC FOR DETECTING HEAVY DRINKING (AUDIT-C VALIDATION)</span></div>
+      <div class="stat"><span class="num">213</span><span class="cap">ARTICLES IN THE SYSTEMATIC REVIEW OF THE WHO-5</span></div>
       <div class="body">
-        <h3>Three questions on alcohol, well-tested</h3>
-        <p>The WHO-derived AUDIT-C detected heavy drinking with an area-under-curve of 0.891 — marginally better than the full 10-item AUDIT — making it a practical, valid primary-care screen for hazardous alcohol use, one of India's most under-recognised mental-health burdens.</p>
+        <h3>Five questions about what is going well</h3>
+        <p>The WHO-5 asks how often you have felt cheerful, calm, active and rested, and whether your days hold things that interest you. A systematic review of 213 articles found it a valid measure of wellbeing, and sensitive and specific as a screen for depression. Here a higher score is better, the opposite of the other check-ins.</p>
+        <p class="refs">Topp et al., 2015 — Psychother Psychosom [24]</p>
+      </div>
+    </div>
+
+    <div class="claim">
+      <div class="stat"><span class="num">0.891</span><span class="cap">AREA UNDER THE CURVE FOR HEAVY DRINKING (243 MALE US VETERANS)</span></div>
+      <div class="body">
+        <h3>Three questions on alcohol</h3>
+        <p>The AUDIT-C is the first three questions of the WHO's ten-question AUDIT. It picked up heavy drinking about as well as all ten (0.891 against 0.881), and was a little weaker for alcohol abuse or dependence (0.786 against 0.811).</p>
+        <p>Everyone in that analysis was a male US veteran. This register does not yet hold a study in women or in India.</p>
         <p class="refs">Bush et al., 1998 — Arch Intern Med [15]</p>
       </div>
     </div>
@@ -202,29 +229,31 @@ document.addEventListener("DOMContentLoaded", function(){
 <section id="followup">
   <div class="wrap">
     <p class="sec-label">Exhibit D — The Follow-Up Problem</p>
-    <h2 class="display">Tracking scores changes outcomes</h2>
-    <p class="sec-sub">The core complaint this project exists to answer — prescriptions without follow-up — has a tested remedy: measurement-based care, where repeated symptom scores drive treatment decisions. This app's private score history is that practice, put in the patient's own hands.</p>
+    <h2 class="display">Scores help when someone acts on them</h2>
+    <p class="sec-sub">The complaint this project answers is prescriptions without follow-up. One tested remedy is measurement-based care: repeated scores that a clinician uses to adjust treatment. This app puts the scores in your own hands, to bring to that conversation. No trial has tested this app itself.</p>
 
     <div class="claim">
-      <div class="stat"><span class="num">74 v 29</span><span class="cap">% REMISSION: MEASUREMENT-BASED CARE VS USUAL CARE (BLIND-RATED RCT)</span></div>
+      <div class="stat"><span class="num">74 v 29</span><span class="cap">% IN REMISSION: MEASUREMENT-BASED CARE V USUAL CARE (120 PEOPLE, BLIND-RATED TRIAL)</span></div>
       <div class="body">
         <h3>The landmark trial</h3>
-        <p>In a randomized trial with blinded raters, depressed outpatients whose treatment was guided by repeated rating scales remitted at 73.8% versus 28.8% with clinician judgement alone — and got there in half the time. Meta-analysis across RCTs confirms measurement-based care increases remission and medication adherence.</p>
+        <p>In a trial of 120 adults with major depression, 73.8% were in remission when repeated rating scales guided their treatment, against 28.8% with clinician judgement alone, and they got there in about half the time (10.2 against 19.2 weeks). The raters did not know who had which care.</p>
+        <p>A meta-analysis of 7 trials (2,019 people) also found more remission and better medication adherence. It found no clear difference in how many people responded, and its authors warn that there are few trials, with a high risk of bias.</p>
         <p class="refs">Guo et al., 2015 — Am J Psychiatry [16]; Zhu et al., 2021 — meta-analysis [17]</p>
       </div>
     </div>
 
     <div class="claim">
-      <div class="stat"><span class="num">2 v 4</span><span class="cap">WEEKS MEDIAN TIME-TO-RESPONSE, MBC VS STANDARD CARE, IN A SOUTH-ASIAN LMIC</span></div>
+      <div class="stat"><span class="num">2 v 4</span><span class="cap">WEEKS TO RESPONSE (MEDIAN): MEASUREMENT-BASED CARE V STANDARD CARE, PAKISTAN</span></div>
       <div class="body">
-        <h3>Proven in our part of the world</h3>
-        <p>A 2025 multicentre RCT across seven Pakistani cities — a health system facing the same specialist scarcity as India — found measurement-based care halved median time to response and remission. Enhanced, measurement-driven care models show the same pattern across 29 trials and 15,255 participants.</p>
+        <h3>Faster, in a neighbouring health system</h3>
+        <p>In a 2025 trial of 154 adults in seven Pakistani cities, people whose scores guided their treatment responded sooner (a median of 2 weeks against 4) and reached remission sooner (4 against 8). By week 24 there was no significant difference in how many had responded or recovered, so what was gained was speed. The journal published a correction to one of its tables in July 2026.</p>
+        <p>Enhanced, evidence-based care more broadly raised remission by about a third in a pooled analysis of 29 studies and 15,255 people (risk ratio 1.35).</p>
         <p class="refs">Husain et al., 2025 — JAMA Network Open [18]; Xiao et al., 2021 — Transl Psychiatry [19]</p>
       </div>
     </div>
 
     <div class="honesty">
-      <b>⚖ An honest caveat:</b> simply collecting scores isn't magic. A Cochrane review found little benefit when questionnaire results are merely fed back without acting on them [20]. The evidence favours scores that <em>drive decisions</em> — which is why this app pairs every result with severity-matched next steps, a fixed re-screen date, and a printable summary designed to change what happens inside the consultation.
+      <b>⚖ An honest caveat:</b> collecting scores is not magic. A Cochrane review found too little evidence to say that routinely feeding questionnaire scores back improves outcomes [20]. A later trial in 141 general practices in England and Wales (529 patients) used the PHQ-9 soon after diagnosis and once more a few weeks later: depression was no better at 12 or 26 weeks, though quality of life was better at 26 [27]. The trials that did find a benefit used scores to <em>change the treatment</em>. That is why each result here comes with next steps, a date to check again, and a summary to hand to a doctor.
     </div>
   </div>
 </section>
@@ -232,24 +261,62 @@ document.addEventListener("DOMContentLoaded", function(){
 <section id="tasksharing">
   <div class="wrap">
     <p class="sec-label">Exhibit E — Beyond the Psychiatrist</p>
-    <h2 class="display">Task-sharing works — proven in India</h2>
-    <p class="sec-sub">The manifesto's central claim — that trained non-specialists can deliver real mental healthcare — is not a hope. It carries two Lancet randomized trials from Goa.</p>
+    <h2 class="display">Task-sharing works, and was tested in India</h2>
+    <p class="sec-sub">The manifesto's central claim is that trained people who are not specialists can deliver real mental healthcare. It rests on two randomised trials from Goa, both published in The Lancet.</p>
 
     <div class="claim">
-      <div class="stat"><span class="num">64 v 39</span><span class="cap">% REMISSION: LAY-COUNSELLOR THERAPY VS USUAL CARE (LANCET RCT, GOA)</span></div>
+      <div class="stat"><span class="num">64 v 39</span><span class="cap">% IN REMISSION: LAY-COUNSELLOR THERAPY V USUAL CARE (LANCET TRIAL, GOA)</span></div>
       <div class="body">
         <h3>The Healthy Activity Program</h3>
-        <p>Lay counsellors delivering brief behavioural-activation therapy in Goan primary health centres raised remission from moderately severe to severe depression by about 60% (64% vs 39% at three months), reduced suicidal thoughts, and was cost-effective. Entry to the trial was a PHQ-9 score — the same instrument, used the same way, as in this app.</p>
-        <p class="refs">Patel et al., 2016/17 — The Lancet [21]</p>
+        <p>Lay counsellors gave a short behavioural-activation therapy in primary health centres in Goa. Three months later 64% of people with moderately severe to severe depression were in remission, against 39% with usual care. Fewer reported suicidal thoughts or attempts, and the programme was cost-effective. People entered the trial with a score above 14 on the PHQ-9, the same questionnaire this app uses.</p>
+        <p class="refs">Patel et al., 2017 — The Lancet [21]</p>
       </div>
     </div>
 
     <div class="claim">
-      <div class="stat"><span class="num">66 v 43</span><span class="cap">% RECOVERY IN PUBLIC CLINICS: COLLABORATIVE STEPPED CARE VS USUAL CARE</span></div>
+      <div class="stat"><span class="num">66 v 43</span><span class="cap">% RECOVERED IN PUBLIC CLINICS: STEPPED CARE V USUAL CARE (NO EFFECT IN PRIVATE CLINICS)</span></div>
       <div class="body">
         <h3>The MANAS trial</h3>
-        <p>Across 24 primary-care facilities in Goa, lay-counsellor-led collaborative stepped care — screen, counsel, escalate to a doctor only when needed — significantly improved recovery from common mental disorders, with the strongest effect in government facilities. India's care-cascade policy literature now builds on exactly this model, alongside Tele-MANAS and the DMHP.</p>
+        <p>In 24 primary-care facilities in Goa, a trained lay counsellor led the care and a doctor or specialist stepped in when needed. In public clinics 65.9% of people recovered, against 42.5% with usual care. In private clinics it made no difference, and across all 24 the overall result was borderline (65.0% against 52.9%; risk ratio 1.22, 95% confidence interval 1.00 to 1.47).</p>
+        <p>A 2025 review of India's mental health policy builds on this kind of care, and describes the reach of today's services as better than before but still fragmented and uneven.</p>
         <p class="refs">Patel et al., 2010 — The Lancet [22]; Debnath, Sagar &amp; Salve, 2025 — Indian J Psychiatry [23]</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="rest">
+  <div class="wrap">
+    <p class="sec-label">Exhibit F — The Rest of the App</p>
+    <h2 class="display">Breathing, the safety plan and the home page figures</h2>
+    <p class="sec-sub">These are not questionnaires, but they are claims too, so they need sources.</p>
+
+    <div class="claim">
+      <div class="stat"><span class="num">−0.35</span><span class="cap">EFFECT OF BREATHING EXERCISES ON STRESS (SMALL TO MEDIUM; 12 TRIALS, 785 ADULTS)</span></div>
+      <div class="body">
+        <h3>A minute of slow breathing</h3>
+        <p>Across 12 randomised trials, people who did breathing exercises reported less stress than people who did not. Most of the trials had a moderate risk of bias, and the authors urge caution about the hype. The app offers breathing as a pause, not as a treatment.</p>
+        <p class="refs">Fincham et al., 2023 — Scientific Reports [28]</p>
+      </div>
+    </div>
+
+    <div class="claim">
+      <div class="stat"><span class="num">3 v 5</span><span class="cap">% WITH SUICIDAL BEHAVIOUR IN SIX MONTHS: SAFETY PLAN AND FOLLOW-UP CALLS V USUAL CARE</span></div>
+      <div class="body">
+        <h3>Writing down a safety plan</h3>
+        <p>In nine US veterans' emergency departments (1,640 patients), a safety plan made with staff, followed by phone calls, went with fewer suicidal acts over the next six months (3.0% against 5.3%). The study compared hospitals, so it was not a randomised trial, and the phone calls were part of it.</p>
+        <p>The plan in this app is a private page to write your own. It does not replace a person who makes one with you.</p>
+        <p class="refs">Stanley et al., 2018 — JAMA Psychiatry [29]</p>
+      </div>
+    </div>
+
+    <div class="claim">
+      <div class="stat"><span class="num">48%</span><span class="cap">OF MENTAL DISORDERS BEGIN BEFORE AGE 18 (192 STUDIES, 708,561 PEOPLE)</span></div>
+      <div class="body">
+        <h3>The figures on the home page</h3>
+        <p>Interviews with 156,331 people in 29 countries suggest that about half of us will have a mental disorder at some point by age 75 (46% of men, 53% of women). A review of 192 studies puts the peak age at which they begin at 14.5 years.</p>
+        <p>In low- and lower-middle-income countries about 3% of people with depression get even minimally adequate treatment, against 23% in high-income countries. That figure is a model's estimate with wide limits (below 1% to 25%), because few of those countries have data.</p>
+        <p class="refs">McGrath et al., 2023 — Lancet Psychiatry [30]; Solmi et al., 2021 — Mol Psychiatry [31]; Moitra et al., 2022 — PLoS Medicine [32]</p>
       </div>
     </div>
   </div>
@@ -261,30 +328,40 @@ document.addEventListener("DOMContentLoaded", function(){
     <h2 class="display">Full references</h2>
     <div class="reflist">
       <ol>
-        <li><a href="https://consensus.app/papers/details/d3e353bcc2645d8594e5f2fc249641c0/?utm_source=claude_desktop">The PHQ-9: validity of a brief depression severity measure</a> — Kroenke, Spitzer &amp; Williams, 2001, J Gen Intern Med. <span class="mono">via Consensus · <a href="https://pubmed.ncbi.nlm.nih.gov/11556941/" target="_blank" rel="noopener">PMID 11556941</a></span></li>
-        <li><a href="https://consensus.app/papers/details/41c86a797089561cb20840f667ca9221/?utm_source=claude_desktop">Accuracy of PHQ-9 for screening to detect major depression: individual participant data meta-analysis</a> — Levis et al., 2019, The BMJ. <span class="mono">via Consensus · <a href="https://pubmed.ncbi.nlm.nih.gov/30967483/" target="_blank" rel="noopener">PMID 30967483</a></span></li>
-        <li><a href="https://consensus.app/papers/details/00aa770758d357b3abbe43f5395be920/?utm_source=claude_desktop">Accuracy of the PHQ-9: updated systematic review and IPD meta-analysis</a> — Negeri et al., 2021, The BMJ. <span class="mono">via Consensus · <a href="https://pubmed.ncbi.nlm.nih.gov/34610915/" target="_blank" rel="noopener">PMID 34610915</a></span></li>
-        <li><a href="https://consensus.app/papers/details/487cffa920e451a097391ae0ad070134/?utm_source=claude_desktop">Screening for depression in primary care with PHQ-9: a systematic review</a> — Costantini et al., 2020, J Affective Disorders. <span class="mono">via Consensus · <a href="https://pubmed.ncbi.nlm.nih.gov/33126078/" target="_blank" rel="noopener">PMID 33126078</a></span></li>
-        <li><a href="https://consensus.app/papers/details/59920917692f55458f77a1bfe1ec5035/?utm_source=claude_desktop">Reliability and validity of PHQ-9 when administered by health workers for depression screening among women in primary care</a> — Indu et al., 2018, Asian J Psychiatry (Kerala, India). <span class="mono">via Consensus · <a href="https://pubmed.ncbi.nlm.nih.gov/30096447/" target="_blank" rel="noopener">PMID 30096447</a></span></li>
-        <li><a href="https://doi.org/10.25259/IJPC_96_2023">Cultural adaptation of PHQ-9 in Hindi for use with patients with cancer in community palliative care settings</a> — Bhardwaj et al., 2023, Indian J Palliative Care. <span class="mono">via PubMed · DOI 10.25259/IJPC_96_2023 · <a href="https://pubmed.ncbi.nlm.nih.gov/37700900/" target="_blank" rel="noopener">PMID 37700900</a></span></li>
-        <li><a href="https://doi.org/10.1001/archinte.166.10.1092">A brief measure for assessing generalized anxiety disorder: the GAD-7</a> — Spitzer, Kroenke, Williams &amp; Löwe, 2006, Arch Intern Med. <span class="mono">via PubMed · DOI 10.1001/archinte.166.10.1092 · <a href="https://pubmed.ncbi.nlm.nih.gov/16717171/" target="_blank" rel="noopener">PMID 16717171</a></span></li>
-        <li><a href="https://consensus.app/papers/details/7d7b8dc07550508e84476caf2042c541/?utm_source=claude_desktop">Screening for anxiety disorders with the GAD-7 and GAD-2: systematic review and diagnostic meta-analysis</a> — Plummer et al., 2016, Gen Hosp Psychiatry. <span class="mono">via Consensus · <a href="https://pubmed.ncbi.nlm.nih.gov/26719105/" target="_blank" rel="noopener">PMID 26719105</a></span></li>
-        <li><a href="https://consensus.app/papers/details/6070436168555086a1d80f7da3d7739e/?utm_source=claude_desktop">GAD-7 and GAD-2 scales for detecting anxiety disorders in adults</a> — Aktürk et al., 2025, Cochrane Database Syst Rev. <span class="mono">via Consensus · <a href="https://pubmed.ncbi.nlm.nih.gov/40130828/" target="_blank" rel="noopener">PMID 40130828</a></span></li>
-        <li><a href="https://consensus.app/papers/details/7d9b04ebef045156ae6201d4f5aa86b4/?utm_source=claude_desktop">Anxiety screening: evidence report for the US Preventive Services Task Force</a> — O'Connor et al., 2023, JAMA. <span class="mono">via Consensus · <a href="https://pubmed.ncbi.nlm.nih.gov/37338868/" target="_blank" rel="noopener">PMID 37338868</a></span></li>
-        <li><a href="https://consensus.app/papers/details/e951551e37995799ac387b838912a7e8/?utm_source=claude_desktop">A systematic review of validated screening tools for anxiety disorders and PTSD in low- to middle-income countries</a> — Mughal et al., 2020, BMC Psychiatry. <span class="mono">via Consensus · <a href="https://pubmed.ncbi.nlm.nih.gov/32605551/" target="_blank" rel="noopener">PMID 32605551</a></span></li>
-        <li><a href="https://doi.org/10.1176/appi.psy.50.6.613">An ultra-brief screening scale for anxiety and depression: the PHQ-4</a> — Kroenke et al., 2009, Psychosomatics. <span class="mono">via PubMed · DOI 10.1176/appi.psy.50.6.613 · <a href="https://pubmed.ncbi.nlm.nih.gov/19996233/" target="_blank" rel="noopener">PMID 19996233</a></span></li>
-        <li><a href="https://consensus.app/papers/details/6ceb082f92f259f59c2fa9d8fa960712/?utm_source=claude_desktop">Accuracy of the PHQ-2 alone and in combination with the PHQ-9: systematic review and meta-analysis</a> — Levis et al., 2020, JAMA. <span class="mono">via Consensus · <a href="https://pubmed.ncbi.nlm.nih.gov/32515813/" target="_blank" rel="noopener">PMID 32515813</a></span></li>
-        <li><a href="https://consensus.app/papers/details/6852943a14a1589c97870ab0f861a680/?utm_source=claude_desktop">Validation of PHQ-2 and PHQ-9 to screen for major depression in the primary care population</a> — Arroll et al., 2010, Ann Fam Med. <span class="mono">via Consensus · <a href="https://pubmed.ncbi.nlm.nih.gov/20644190/" target="_blank" rel="noopener">PMID 20644190</a></span></li>
-        <li><a href="https://doi.org/10.1001/archinte.158.16.1789">The AUDIT alcohol consumption questions (AUDIT-C): an effective brief screening test for problem drinking</a> — Bush et al., 1998, Arch Intern Med. <span class="mono">via PubMed · DOI 10.1001/archinte.158.16.1789 · <a href="https://pubmed.ncbi.nlm.nih.gov/9738608/" target="_blank" rel="noopener">PMID 9738608</a></span></li>
-        <li><a href="https://consensus.app/papers/details/e9ec41b7402558b992846482b80f62f8/?utm_source=claude_desktop">Measurement-based care versus standard care for major depression: a randomized controlled trial with blind raters</a> — Guo et al., 2015, Am J Psychiatry. <span class="mono">via Consensus · <a href="https://pubmed.ncbi.nlm.nih.gov/26315978/" target="_blank" rel="noopener">PMID 26315978</a></span></li>
-        <li><a href="https://consensus.app/papers/details/29132b061cdd50ca91cb526aeff7cd27/?utm_source=claude_desktop">The efficacy of measurement-based care for depressive disorders: systematic review and meta-analysis of RCTs</a> — Zhu et al., 2021, J Clin Psychiatry. <span class="mono">via Consensus · <a href="https://pubmed.ncbi.nlm.nih.gov/34587377/" target="_blank" rel="noopener">PMID 34587377</a></span></li>
-        <li><a href="https://consensus.app/papers/details/a1c9a0c859d9550798a1521751b660e4/?utm_source=claude_desktop">Measurement-based care to enhance antidepressant treatment outcomes in major depressive disorder</a> — Husain et al., 2025, JAMA Network Open (Pakistan, multicentre RCT). <span class="mono">via Consensus · <a href="https://pubmed.ncbi.nlm.nih.gov/40892412/" target="_blank" rel="noopener">PMID 40892412</a></span></li>
-        <li><a href="https://consensus.app/papers/details/f13eee269d615a74984de66437bde15c/?utm_source=claude_desktop">The effectiveness of enhanced evidence-based care for depressive disorders: a meta-analysis of RCTs</a> — Xiao et al., 2021, Translational Psychiatry. <span class="mono">via Consensus · <a href="https://pubmed.ncbi.nlm.nih.gov/34657142/" target="_blank" rel="noopener">PMID 34657142</a></span></li>
-        <li><a href="https://consensus.app/papers/details/912c722a0fae58cfbf62d38eb805d09e/?utm_source=claude_desktop">Routine use of patient-reported outcome measures for improving treatment of common mental health disorders</a> — Kendrick et al., 2016, Cochrane Database Syst Rev. <span class="mono">via Consensus · <a href="https://pubmed.ncbi.nlm.nih.gov/27409972/" target="_blank" rel="noopener">PMID 27409972</a></span></li>
-        <li><a href="https://doi.org/10.1016/S0140-6736(16)31589-6">The Healthy Activity Program (HAP), a lay counsellor-delivered brief psychological treatment for severe depression in primary care in India: an RCT</a> — Patel et al., 2017, The Lancet. <span class="mono">via PubMed · DOI 10.1016/S0140-6736(16)31589-6 · <a href="https://pubmed.ncbi.nlm.nih.gov/27988143/" target="_blank" rel="noopener">PMID 27988143</a></span></li>
-        <li><a href="https://doi.org/10.1016/S0140-6736(10)61508-5">Effectiveness of an intervention led by lay health counsellors for depressive and anxiety disorders in primary care in Goa, India (MANAS): a cluster RCT</a> — Patel et al., 2010, The Lancet. <span class="mono">via PubMed · DOI 10.1016/S0140-6736(10)61508-5 · <a href="https://pubmed.ncbi.nlm.nih.gov/21159375/" target="_blank" rel="noopener">PMID 21159375</a></span></li>
-        <li><a href="https://doi.org/10.4103/indianjpsychiatry_640_25">Bridging the mental health treatment gap in India: a policy-oriented framework using the care cascade approach</a> — Debnath, Sagar &amp; Salve, 2025, Indian J Psychiatry. <span class="mono">via PubMed · DOI 10.4103/indianjpsychiatry_640_25 · <a href="https://pubmed.ncbi.nlm.nih.gov/41019263/" target="_blank" rel="noopener">PMID 41019263</a></span></li>
+        <li><a href="https://doi.org/10.1046/j.1525-1497.2001.016009606.x" target="_blank" rel="noopener">The PHQ-9: validity of a brief depression severity measure</a> — Kroenke, Spitzer &amp; Williams, 2001, J Gen Intern Med. <span class="mono">DOI 10.1046/j.1525-1497.2001.016009606.x · <a href="https://pubmed.ncbi.nlm.nih.gov/11556941/" target="_blank" rel="noopener">PMID 11556941</a></span></li>
+        <li><a href="https://doi.org/10.1136/bmj.l1476" target="_blank" rel="noopener">Accuracy of PHQ-9 for screening to detect major depression: individual participant data meta-analysis</a> — Levis et al., 2019, The BMJ. <span class="mono">DOI 10.1136/bmj.l1476 · <a href="https://pubmed.ncbi.nlm.nih.gov/30967483/" target="_blank" rel="noopener">PMID 30967483</a></span></li>
+        <li><a href="https://doi.org/10.1136/bmj.n2183" target="_blank" rel="noopener">Accuracy of the PHQ-9: updated systematic review and IPD meta-analysis</a> — Negeri et al., 2021, The BMJ. <span class="mono">DOI 10.1136/bmj.n2183 · <a href="https://pubmed.ncbi.nlm.nih.gov/34610915/" target="_blank" rel="noopener">PMID 34610915</a></span></li>
+        <li><a href="https://doi.org/10.1016/j.jad.2020.09.131" target="_blank" rel="noopener">Screening for depression in primary care with PHQ-9: a systematic review</a> — Costantini et al., 2020, J Affective Disorders. <span class="mono">DOI 10.1016/j.jad.2020.09.131 · <a href="https://pubmed.ncbi.nlm.nih.gov/33126078/" target="_blank" rel="noopener">PMID 33126078</a></span></li>
+        <li><a href="https://doi.org/10.1016/j.ajp.2018.07.021" target="_blank" rel="noopener">Reliability and validity of PHQ-9 when administered by health workers for depression screening among women in primary care</a> — Indu et al., 2018, Asian J Psychiatry (Kerala, India). <span class="mono">DOI 10.1016/j.ajp.2018.07.021 · <a href="https://pubmed.ncbi.nlm.nih.gov/30096447/" target="_blank" rel="noopener">PMID 30096447</a></span></li>
+        <li><a href="https://doi.org/10.25259/IJPC_96_2023" target="_blank" rel="noopener">Cultural adaptation of PHQ-9 in Hindi for use with patients with cancer in community palliative care settings</a> — Bhardwaj et al., 2023, Indian J Palliative Care. <span class="mono">DOI 10.25259/IJPC_96_2023 · <a href="https://pubmed.ncbi.nlm.nih.gov/37700900/" target="_blank" rel="noopener">PMID 37700900</a></span></li>
+        <li><a href="https://doi.org/10.1001/archinte.166.10.1092" target="_blank" rel="noopener">A brief measure for assessing generalized anxiety disorder: the GAD-7</a> — Spitzer, Kroenke, Williams &amp; Löwe, 2006, Arch Intern Med. <span class="mono">DOI 10.1001/archinte.166.10.1092 · <a href="https://pubmed.ncbi.nlm.nih.gov/16717171/" target="_blank" rel="noopener">PMID 16717171</a></span></li>
+        <li><a href="https://doi.org/10.1016/j.genhosppsych.2015.11.005" target="_blank" rel="noopener">Screening for anxiety disorders with the GAD-7 and GAD-2: systematic review and diagnostic meta-analysis</a> — Plummer et al., 2016, Gen Hosp Psychiatry. <span class="mono">DOI 10.1016/j.genhosppsych.2015.11.005 · <a href="https://pubmed.ncbi.nlm.nih.gov/26719105/" target="_blank" rel="noopener">PMID 26719105</a></span></li>
+        <li><a href="https://doi.org/10.1002/14651858.CD015455" target="_blank" rel="noopener">GAD-7 and GAD-2 scales for detecting anxiety disorders in adults</a> — Aktürk et al., 2025, Cochrane Database Syst Rev. <span class="mono">DOI 10.1002/14651858.CD015455 · <a href="https://pubmed.ncbi.nlm.nih.gov/40130828/" target="_blank" rel="noopener">PMID 40130828</a></span></li>
+        <li><a href="https://doi.org/10.1001/jama.2023.6369" target="_blank" rel="noopener">Anxiety screening: evidence report for the US Preventive Services Task Force</a> — O'Connor et al., 2023, JAMA. <span class="mono">DOI 10.1001/jama.2023.6369 · <a href="https://pubmed.ncbi.nlm.nih.gov/37338868/" target="_blank" rel="noopener">PMID 37338868</a></span></li>
+        <li><a href="https://doi.org/10.1186/s12888-020-02753-3" target="_blank" rel="noopener">A systematic review of validated screening tools for anxiety disorders and PTSD in low- to middle-income countries</a> — Mughal et al., 2020, BMC Psychiatry. <span class="mono">DOI 10.1186/s12888-020-02753-3 · <a href="https://pubmed.ncbi.nlm.nih.gov/32605551/" target="_blank" rel="noopener">PMID 32605551</a></span></li>
+        <li><a href="https://doi.org/10.1176/appi.psy.50.6.613" target="_blank" rel="noopener">An ultra-brief screening scale for anxiety and depression: the PHQ-4</a> — Kroenke et al., 2009, Psychosomatics. <span class="mono">DOI 10.1176/appi.psy.50.6.613 · <a href="https://pubmed.ncbi.nlm.nih.gov/19996233/" target="_blank" rel="noopener">PMID 19996233</a></span></li>
+        <li><a href="https://doi.org/10.1001/jama.2020.6504" target="_blank" rel="noopener">Accuracy of the PHQ-2 alone and in combination with the PHQ-9: systematic review and meta-analysis</a> — Levis et al., 2020, JAMA. <span class="mono">DOI 10.1001/jama.2020.6504 · <a href="https://pubmed.ncbi.nlm.nih.gov/32515813/" target="_blank" rel="noopener">PMID 32515813</a></span></li>
+        <li><a href="https://doi.org/10.1370/afm.1139" target="_blank" rel="noopener">Validation of PHQ-2 and PHQ-9 to screen for major depression in the primary care population</a> — Arroll et al., 2010, Ann Fam Med. <span class="mono">DOI 10.1370/afm.1139 · <a href="https://pubmed.ncbi.nlm.nih.gov/20644190/" target="_blank" rel="noopener">PMID 20644190</a></span></li>
+        <li><a href="https://doi.org/10.1001/archinte.158.16.1789" target="_blank" rel="noopener">The AUDIT alcohol consumption questions (AUDIT-C): an effective brief screening test for problem drinking</a> — Bush et al., 1998, Arch Intern Med. <span class="mono">DOI 10.1001/archinte.158.16.1789 · <a href="https://pubmed.ncbi.nlm.nih.gov/9738608/" target="_blank" rel="noopener">PMID 9738608</a></span></li>
+        <li><a href="https://doi.org/10.1176/appi.ajp.2015.14050652" target="_blank" rel="noopener">Measurement-based care versus standard care for major depression: a randomized controlled trial with blind raters</a> — Guo et al., 2015, Am J Psychiatry. <span class="mono">DOI 10.1176/appi.ajp.2015.14050652 · <a href="https://pubmed.ncbi.nlm.nih.gov/26315978/" target="_blank" rel="noopener">PMID 26315978</a></span></li>
+        <li><a href="https://doi.org/10.4088/JCP.21r14034" target="_blank" rel="noopener">The efficacy of measurement-based care for depressive disorders: systematic review and meta-analysis of RCTs</a> — Zhu et al., 2021, J Clin Psychiatry. <span class="mono">DOI 10.4088/JCP.21r14034 · <a href="https://pubmed.ncbi.nlm.nih.gov/34587377/" target="_blank" rel="noopener">PMID 34587377</a></span></li>
+        <li><a href="https://doi.org/10.1001/jamanetworkopen.2025.29427" target="_blank" rel="noopener">Measurement-based care to enhance antidepressant treatment outcomes in major depressive disorder</a> — Husain et al., 2025, JAMA Network Open (Pakistan, multicentre RCT). <span class="mono">DOI 10.1001/jamanetworkopen.2025.29427 · <a href="https://pubmed.ncbi.nlm.nih.gov/40892412/" target="_blank" rel="noopener">PMID 40892412</a> · <a href="https://doi.org/10.1001/jamanetworkopen.2026.26785" target="_blank" rel="noopener">correction, July 2026</a></span></li>
+        <li><a href="https://doi.org/10.1038/s41398-021-01638-7" target="_blank" rel="noopener">The effectiveness of enhanced evidence-based care for depressive disorders: a meta-analysis of RCTs</a> — Xiao et al., 2021, Translational Psychiatry. <span class="mono">DOI 10.1038/s41398-021-01638-7 · <a href="https://pubmed.ncbi.nlm.nih.gov/34657142/" target="_blank" rel="noopener">PMID 34657142</a></span></li>
+        <li><a href="https://doi.org/10.1002/14651858.CD011119.pub2" target="_blank" rel="noopener">Routine use of patient-reported outcome measures for improving treatment of common mental health disorders</a> — Kendrick et al., 2016, Cochrane Database Syst Rev. <span class="mono">DOI 10.1002/14651858.CD011119.pub2 · <a href="https://pubmed.ncbi.nlm.nih.gov/27409972/" target="_blank" rel="noopener">PMID 27409972</a></span></li>
+        <li><a href="https://doi.org/10.1016/S0140-6736(16)31589-6" target="_blank" rel="noopener">The Healthy Activity Program (HAP), a lay counsellor-delivered brief psychological treatment for severe depression in primary care in India: an RCT</a> — Patel et al., 2017, The Lancet. <span class="mono">DOI 10.1016/S0140-6736(16)31589-6 · <a href="https://pubmed.ncbi.nlm.nih.gov/27988143/" target="_blank" rel="noopener">PMID 27988143</a></span></li>
+        <li><a href="https://doi.org/10.1016/S0140-6736(10)61508-5" target="_blank" rel="noopener">Effectiveness of an intervention led by lay health counsellors for depressive and anxiety disorders in primary care in Goa, India (MANAS): a cluster RCT</a> — Patel et al., 2010, The Lancet. <span class="mono">DOI 10.1016/S0140-6736(10)61508-5 · <a href="https://pubmed.ncbi.nlm.nih.gov/21159375/" target="_blank" rel="noopener">PMID 21159375</a></span></li>
+        <li><a href="https://doi.org/10.4103/indianjpsychiatry_640_25" target="_blank" rel="noopener">Bridging the mental health treatment gap in India: a policy-oriented framework using the care cascade approach</a> — Debnath, Sagar &amp; Salve, 2025, Indian J Psychiatry. <span class="mono">DOI 10.4103/indianjpsychiatry_640_25 · <a href="https://pubmed.ncbi.nlm.nih.gov/41019263/" target="_blank" rel="noopener">PMID 41019263</a></span></li>
+        <li><a href="https://doi.org/10.1159/000376585" target="_blank" rel="noopener">The WHO-5 Well-Being Index: a systematic review of the literature</a> — Topp, Østergaard, Søndergaard &amp; Bech, 2015, Psychother Psychosom. <span class="mono">DOI 10.1159/000376585 · <a href="https://pubmed.ncbi.nlm.nih.gov/25831962/" target="_blank" rel="noopener">PMID 25831962</a></span></li>
+        <li><a href="https://doi.org/10.1097/01.MLR.0000093487.78664.3C" target="_blank" rel="noopener">The Patient Health Questionnaire-2: validity of a two-item depression screener</a> — Kroenke, Spitzer &amp; Williams, 2003, Medical Care. <span class="mono">DOI 10.1097/01.MLR.0000093487.78664.3C · <a href="https://pubmed.ncbi.nlm.nih.gov/14583691/" target="_blank" rel="noopener">PMID 14583691</a></span></li>
+        <li><a href="https://doi.org/10.7326/0003-4819-146-5-200703060-00004" target="_blank" rel="noopener">Anxiety disorders in primary care: prevalence, impairment, comorbidity, and detection</a> — Kroenke et al., 2007, Ann Intern Med. <span class="mono">DOI 10.7326/0003-4819-146-5-200703060-00004 · <a href="https://pubmed.ncbi.nlm.nih.gov/17339617/" target="_blank" rel="noopener">PMID 17339617</a></span></li>
+        <li><a href="https://doi.org/10.3310/PLRQ4216" target="_blank" rel="noopener">Patient-reported outcome measures for monitoring primary care patients with depression: the PROMDEP cluster RCT and economic evaluation</a> — Kendrick et al., 2024, Health Technol Assess. <span class="mono">DOI 10.3310/PLRQ4216 · <a href="https://pubmed.ncbi.nlm.nih.gov/38551155/" target="_blank" rel="noopener">PMID 38551155</a></span></li>
+        <li><a href="https://doi.org/10.1038/s41598-022-27247-y" target="_blank" rel="noopener">Effect of breathwork on stress and mental health: a meta-analysis of randomised-controlled trials</a> — Fincham et al., 2023, Scientific Reports. <span class="mono">DOI 10.1038/s41598-022-27247-y · <a href="https://pubmed.ncbi.nlm.nih.gov/36624160/" target="_blank" rel="noopener">PMID 36624160</a></span></li>
+        <li><a href="https://doi.org/10.1001/jamapsychiatry.2018.1776" target="_blank" rel="noopener">Comparison of the Safety Planning Intervention with follow-up vs usual care of suicidal patients treated in the emergency department</a> — Stanley et al., 2018, JAMA Psychiatry. <span class="mono">DOI 10.1001/jamapsychiatry.2018.1776 · <a href="https://pubmed.ncbi.nlm.nih.gov/29998307/" target="_blank" rel="noopener">PMID 29998307</a></span></li>
+        <li><a href="https://doi.org/10.1016/S2215-0366(23)00193-1" target="_blank" rel="noopener">Age of onset and cumulative risk of mental disorders: a cross-national analysis of population surveys from 29 countries</a> — McGrath et al., 2023, Lancet Psychiatry. <span class="mono">DOI 10.1016/S2215-0366(23)00193-1 · <a href="https://pubmed.ncbi.nlm.nih.gov/37531964/" target="_blank" rel="noopener">PMID 37531964</a></span></li>
+        <li><a href="https://doi.org/10.1038/s41380-021-01161-7" target="_blank" rel="noopener">Age at onset of mental disorders worldwide: large-scale meta-analysis of 192 epidemiological studies</a> — Solmi et al., 2021 (in print 2022), Mol Psychiatry. <span class="mono">DOI 10.1038/s41380-021-01161-7 · <a href="https://pubmed.ncbi.nlm.nih.gov/34079068/" target="_blank" rel="noopener">PMID 34079068</a></span></li>
+        <li><a href="https://doi.org/10.1371/journal.pmed.1003901" target="_blank" rel="noopener">The global gap in treatment coverage for major depressive disorder in 84 countries from 2000–2019</a> — Moitra et al., 2022, PLoS Medicine. <span class="mono">DOI 10.1371/journal.pmed.1003901 · <a href="https://pubmed.ncbi.nlm.nih.gov/35167593/" target="_blank" rel="noopener">PMID 35167593</a></span></li>
       </ol>
+      <p class="credit">The questionnaires belong to their authors. The WHO-5 is © World Health Organization 2024, used under the <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/igo/" target="_blank" rel="noopener">CC BY-NC-SA 3.0 IGO</a> licence: <em>The World Health Organization-Five Well-Being Index (WHO-5)</em>, Geneva, 2024. The Hindi, Marathi, Bengali, Tamil and Telugu versions in this app were not created by the World Health Organization (WHO). WHO is not responsible for the content or accuracy of these translations. The original English edition shall be the binding and authentic edition.</p>
     </div>
   </div>
 </section>
@@ -293,7 +370,7 @@ document.addEventListener("DOMContentLoaded", function(){
 
 <footer>
   <div class="wrap">
-    <p>Literature sourced through the Consensus research engine and PubMed (U.S. National Library of Medicine). Links lead to the papers or their DOIs, and every entry carries its PubMed ID; all 23 were checked against their PubMed records in September 2026; figures are quoted from the cited studies and should be re-verified against the originals before clinical or formal use. This page is education, not medical advice.</p>
+    <p>Papers found through the Consensus research engine and PubMed (U.S. National Library of Medicine). Every entry links to its DOI and its PubMed record, and all 32 were checked against their PubMed abstracts in December 2026. Go back to the originals before clinical or formal use. This page is education, not medical advice.</p>
     <p style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-family:var(--font-ui);font-size:.8rem;">
       <strong style="color:var(--ink);">Built by Aryan Manhas</strong> ·
       <a href="https://github.com/aryanmanhas12/Psych" style="color:var(--heal);">github.com/aryanmanhas12/Psych</a> ·

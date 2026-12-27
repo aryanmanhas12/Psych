@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <!-- nothing leaves the device: see index.html -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- a page someone opens from here is not told which page they came from -->
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Global Frameworks — WHO and UN Alignment | Ronak</title>
 <meta name="description" content="How Ronak maps to WHO's Comprehensive Mental Health Action Plan 2013-2030, SDG target 3.4, mhGAP task-sharing and QualityRights.">
@@ -80,8 +82,8 @@ table.map .ok{color:var(--heal);font-weight:700;}
 
 <div class="topstrip noprint" role="region" aria-label="Crisis helplines">
   <div class="wrap">
-    <span>IN DISTRESS? FIND A HELPLINE IN YOUR COUNTRY: <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a></span>
-    <span>INDIA: TELE-MANAS <a href="tel:14416">14416</a> &middot; EMERGENCY <a href="tel:112">112</a></span>
+    <span>IN DISTRESS? TELE-MANAS <a class="dial" href="tel:14416">14416</a> · VANDREVALA <a class="dial" href="tel:+919999666555">9999-666-555</a> · EMERGENCY <a class="dial" href="tel:112">112</a></span>
+    <span><a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a><span class="strip-tail"> · 175+ countries</span></span>
   </div>
 </div>
 <nav class="site noprint" aria-label="Main">
@@ -134,13 +136,13 @@ table.map .ok{color:var(--heal);font-weight:700;}
   <div class="wrap">
     <p class="sec-label">Part II — The Commitments</p>
     <h2 class="display">Four frameworks this was built against</h2>
-    <p class="sec-sub">These are not aspirations invented for this project. They are instruments adopted by member states, including India, and they define what "good" means in this field.</p>
+    <p class="sec-sub">These are not aspirations invented for this project. The first two were adopted by member states, including India. The other two are WHO programmes that help put them into practice.</p>
 
     <div class="fw">
       <p class="tag">United Nations · Agenda 2030</p>
       <h3>Sustainable Development Goal target 3.4</h3>
       <p>SDG 3.4 commits every member state, by 2030, to <em>"reduce by one third premature mortality from non-communicable diseases through prevention and treatment, and promote mental health and well-being."</em> Indicator <strong>3.4.2</strong> tracks it by suicide mortality rate.</p>
-      <p>Mental health is therefore not a soft add-on to the development agenda. It is a numbered, measured target with a deadline four years away.</p>
+      <p>Mental health is therefore not a soft add-on to the development agenda. It is a numbered, measured target with a deadline of 2030.</p>
     </div>
 
     <div class="fw">
@@ -181,12 +183,12 @@ table.map .ok{color:var(--heal);font-weight:700;}
         <tbody role="rowgroup">
           <tr role="row">
             <td role="cell" data-label="Commitment">Community-based access to care<span class="src">WHO Action Plan, Objective 2</span></td>
-            <td role="cell" data-label="What this project actually does">Validated screening delivered free on any phone, offline-capable, in six languages, with no account, cost or clinic visit required to begin.</td>
+            <td role="cell" data-label="What this project actually does">Validated screening delivered free on any phone, offline-capable, in six languages, with no account, cost or clinic visit required to begin. It is a way in to care, not care itself.</td>
             <td class="ok" role="cell" data-label="Contribution">Direct</td>
           </tr>
           <tr role="row">
             <td role="cell" data-label="Commitment">Prevention and early identification<span class="src">WHO Action Plan, Objective 3</span></td>
-            <td role="cell" data-label="What this project actually does">Targets the pre-clinical window. Peak age of onset is 14.5 years and 48% of conditions begin before 18, yet first contact with services typically lags onset by years.</td>
+            <td role="cell" data-label="What this project actually does">Targets the pre-clinical window. Peak age of onset is 14.5 years and 48% of conditions begin before 18.</td>
             <td class="ok" role="cell" data-label="Contribution">Direct</td>
           </tr>
           <tr role="row">
@@ -201,7 +203,7 @@ table.map .ok{color:var(--heal);font-weight:700;}
           </tr>
           <tr role="row">
             <td role="cell" data-label="Commitment">Reduce suicide mortality by one third<span class="src">SDG 3.4 / indicator 3.4.2</span></td>
-            <td role="cell" data-label="What this project actually does">Surfaces crisis helplines on every page in every language, and triggers a crisis panel on any positive response to the PHQ-9 self-harm item, before the score is shown.</td>
+            <td role="cell" data-label="What this project actually does">Shows crisis helplines on every page, in all six languages inside the app, and stops for them on any positive answer to the PHQ-9 self-harm question, before a score is shown.</td>
             <td role="cell" data-label="Contribution">Contributory only</td>
           </tr>
           <tr role="row">
@@ -217,7 +219,7 @@ table.map .ok{color:var(--heal);font-weight:700;}
         </tbody>
       </table>
     </div>
-    <p class="sec-sub" style="margin-bottom:0;">Two of seven commitments this project cannot touch, and one it deliberately forgoes. A tool that claimed all seven would be worth less, not more.</p>
+    <p class="sec-sub" style="margin-bottom:0;">Four of the seven directly, one in part, and two not at all: one by choice, and one that no website can. A tool that claimed all seven would be worth less, not more.</p>
   </div>
 </section>
 
@@ -244,7 +246,7 @@ table.map .ok{color:var(--heal);font-weight:700;}
     <div class="fw">
       <p class="tag">Access</p>
       <h3>Tele-MANAS</h3>
-      <p>India's national tele-mental-health service offers free, 24×7, confidential support in 20+ languages, with escalation to specialists and linkage to district services — a direct instrument of the digital-access strand of global mental health policy.</p>
+      <p>India's national tele-mental-health service offers free, 24×7, confidential support in 20 languages, with escalation to specialists and linkage to district services — a direct instrument of the digital-access strand of global mental health policy.</p>
       <p>Tele-MANAS appears on every page of this project and at every step of the guided conversation, because for most users it is a better first action than anything the software itself can offer.</p>
     </div>
 
@@ -265,7 +267,7 @@ table.map .ok{color:var(--heal);font-weight:700;}
     <div class="reflist">
       <ol>
         <li><a href="https://www.who.int/news/item/02-09-2025-over-a-billion-people-living-with-mental-health-conditions-services-require-urgent-scale-up" target="_blank" rel="noopener">Over a billion people living with mental health conditions — services require urgent scale-up</a> — World Health Organization, 2 September 2025. <span class="mono">Prevalence, spending and workforce figures.</span></li>
-        <li><a href="https://iris.who.int/" target="_blank" rel="noopener">Mental Health Atlas 2024</a> — World Health Organization. <span class="mono">Median 2% of health budgets; 13 mental health workers per 100,000.</span></li>
+        <li><a href="https://www.who.int/publications/i/item/9789240114487" target="_blank" rel="noopener">Mental Health Atlas 2024</a> — World Health Organization. <span class="mono">Median 2% of health budgets; 13 mental health workers per 100,000.</span></li>
         <li><a href="https://www.who.int/publications/i/item/9789240031029" target="_blank" rel="noopener">Comprehensive Mental Health Action Plan 2013–2030</a> — World Health Organization. <span class="mono">The four objectives and their global targets.</span></li>
         <li><a href="https://www.who.int/teams/mental-health-and-substance-use/treatment-care/mental-health-gap-action-programme" target="_blank" rel="noopener">Mental Health Gap Action Programme (mhGAP)</a> — World Health Organization. <span class="mono">Task-sharing and non-specialist delivery.</span></li>
         <li><a href="https://www.who.int/publications/i/item/9789240084278" target="_blank" rel="noopener">mhGAP guideline for mental, neurological and substance use disorders</a> — World Health Organization, 2023.</li>
@@ -283,7 +285,7 @@ table.map .ok{color:var(--heal);font-weight:700;}
 
 <footer>
   <div class="wrap">
-    <p>Policy summaries on this page are the author's reading of public documents and carry no official status. Where a precise commitment matters — for a grant application, a policy submission, or a clinical service — read the source document rather than this summary. Figures were compiled in July 2026 and should be re-verified against the latest editions.</p>
+    <p>Policy summaries on this page are the author's reading of public documents and carry no official status. Where a precise commitment matters — for a grant application, a policy submission, or a clinical service — read the source document rather than this summary. Figures were compiled in July 2026, and the workforce and budget figures were checked again in December 2026. Re-verify against the latest editions.</p>
     <p style="margin-top:12px;"><strong>Built by Aryan Manhas</strong> ·
       <a href="https://github.com/aryanmanhas12/Psych">github.com/aryanmanhas12/Psych</a> ·
       MIT licensed · 2026</p>

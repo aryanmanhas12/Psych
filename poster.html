@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <!-- nothing leaves the device: see index.html -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- a page someone opens from here is not told which page they came from -->
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Printable Poster — Ronak for Clinics and Campuses</title>
 <meta name="description" content="A printable A4 sheet with the screening link and India's crisis helplines, for a clinic wall, campus noticeboard or waiting room.">
@@ -71,6 +73,7 @@ body{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans',Roboto,Arial,san
 .bar label{font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace;}
 select,button.act{font-family:system-ui,sans-serif;font-size:14px;padding:7px 14px;background:#FFF6EE;color:#1B1030;border:2px solid #FFF6EE;border-radius:999px;cursor:pointer;}
 button.act{background:#FFD166;background-image:none;color:#1B1030;border-color:#FFD166;font-weight:800;}
+.oohrow{max-width:1000px;margin:0 auto;padding:0 20px;}
 .hint{max-width:1000px;margin:16px auto 0;padding:0 20px;font-size:14px;color:var(--muted);}
 
 /* ── the sheet: exact A4 ── */
@@ -115,6 +118,7 @@ button.act{background:#FFD166;background-image:none;color:#1B1030;border-color:#
 .lines table{width:100%;border-collapse:collapse;font-size:10.5pt;}
 .lines td{padding:1.5mm 0;border-bottom:1px solid var(--line);}
 .lines tr:last-child td{border-bottom:none;}
+.lines .hrs{font-size:9.5pt;color:var(--muted);text-align:right;white-space:nowrap;padding-right:5mm;}
 .lines .num{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:12.5pt;text-align:right;white-space:nowrap;}
 .foot{display:flex;justify-content:space-between;gap:6mm;align-items:flex-end;margin-top:6mm;
   font-family:ui-monospace,Menlo,Consolas,monospace;font-size:8pt;color:var(--muted);}
@@ -138,6 +142,12 @@ button.act{background:#FFD166;background-image:none;color:#1B1030;border-color:#
 </head>
 <body data-ooh="poster">
 
+<div class="topstrip noprint" role="region" aria-label="Crisis helplines">
+  <div class="wrap">
+    <span>IN DISTRESS? TELE-MANAS <a class="dial" href="tel:14416">14416</a> · VANDREVALA <a class="dial" href="tel:+919999666555">9999-666-555</a> · EMERGENCY <a class="dial" href="tel:112">112</a></span>
+    <span><a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a><span class="strip-tail"> · 175+ countries</span></span>
+  </div>
+</div>
 <nav class="site noprint" aria-label="Main">
   <div class="wrap-wide">
     <a class="brand" href="index.html"><svg class="brand-mark" viewBox="-116 -116 232 232" aria-hidden="true" focusable="false"><defs><linearGradient id="nbPk" x1="0" y1="-16" x2="0" y2="-102" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF1470"/><stop offset=".55" stop-color="#FF4F9A"/><stop offset="1" stop-color="#FFB0D6"/></linearGradient><linearGradient id="nbVi" x1="0" y1="-16" x2="0" y2="-102" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5B16D6"/><stop offset=".55" stop-color="#8D5CFF"/><stop offset="1" stop-color="#D4C0FF"/></linearGradient><linearGradient id="nbGo" x1="0" y1="-32" x2="0" y2="-114" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF8A00"/><stop offset="1" stop-color="#FFE45C"/></linearGradient><radialGradient id="nbCore" cx="0" cy="0" r="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFBE3"/><stop offset=".45" stop-color="#FFD83F"/><stop offset="1" stop-color="#FF9F1C"/></radialGradient><path id="nbPetal" d="M0 -16 C42 -38 48 -84 16 -102 C-12 -90 -38 -50 0 -16Z"/><path id="nbRay" d="M0 -32 C10 -56 10 -86 0 -114 C-10 -86 -10 -56 0 -32Z"/></defs><g fill="url(#nbGo)"><use href="#nbRay" transform="rotate(30)"/><use href="#nbRay" transform="rotate(90)"/><use href="#nbRay" transform="rotate(150)"/><use href="#nbRay" transform="rotate(210)"/><use href="#nbRay" transform="rotate(270)"/><use href="#nbRay" transform="rotate(330)"/></g><g style="mix-blend-mode:screen"><use href="#nbPetal" fill="url(#nbPk)" transform="rotate(0)"/><use href="#nbPetal" fill="url(#nbVi)" transform="rotate(60)"/><use href="#nbPetal" fill="url(#nbPk)" transform="rotate(120)"/><use href="#nbPetal" fill="url(#nbVi)" transform="rotate(180)"/><use href="#nbPetal" fill="url(#nbPk)" transform="rotate(240)"/><use href="#nbPetal" fill="url(#nbVi)" transform="rotate(300)"/></g><circle r="30" fill="url(#nbCore)"/></svg><span class="name" translate="no">Ronak</span></a>
@@ -172,6 +182,8 @@ button.act{background:#FFD166;background-image:none;color:#1B1030;border-color:#
     <button class="act" onclick="window.print()">Print / Save as PDF</button>
   </div>
 </div>
+<!-- under the controls, not among them -->
+<div class="oohrow noprint"><div class="ooh-slot" data-ooh="poster"></div></div>
 <p class="hint">Pick a language, then print at <strong>A4, 100% scale, no margins</strong>. The QR code has been decode-tested down to 18&nbsp;mm, so it scans reliably at this size. Put it where people wait.</p>
 
 <div class="sheetwrap"><div class="sheet" id="sheet" lang="en">
@@ -228,7 +240,7 @@ button.act{background:#FFD166;background-image:none;color:#1B1030;border-color:#
 </main>
 
 <script>
-/* Poster copy. Deliberately separate from the app's i18n.js: a printed
+/* Poster copy. Deliberately separate from the app's i18n files: a printed
    sheet needs shorter, blunter sentences than a screen does. */
 const P = {
  en:{label:"English",
@@ -299,20 +311,25 @@ const P = {
   disc:"ఇది పరీక్షా సాధనం, రోగ నిర్ధారణ కాదు. అర్హత గల వైద్యులు మాత్రమే మానసిక అనారోగ్యాన్ని నిర్ధారించగలరు. తక్షణ ప్రమాదంలో ఉంటే అత్యవసర నంబర్‌కు కాల్ చేయండి."}
 };
 
-/* Numbers are language-neutral. India first (where this ships), then the
-   always-current international directory for everyone else. */
-const LINES = [
-  ["Tele-MANAS", "14416"],
-  ["Vandrevala Foundation", "9999-666-555"],
-  ["Emergency", "112"],
-  ["Anywhere in the world", "findahelpline.com"]
-];
+/* India first (where this ships), then the always-current international
+   directory for everyone else. The words are the ones the app uses. All
+   three Indian lines answer day and night, which is worth ink: a poster is
+   read at any hour. */
+const LINE_WORDS = {
+  en:["Tele-MANAS", "Vandrevala Foundation", "Emergency", "Outside India"],
+  hi:["टेली-मानस", "वांद्रेवाला फ़ाउंडेशन", "आपातकाल", "भारत से बाहर"],
+  mr:["टेली-मानस", "वांद्रेवाला फाउंडेशन", "आपत्कालीन", "भारताबाहेर"],
+  bn:["টেলি-মানস", "ভান্দ্রেওয়ালা ফাউন্ডেশন", "জরুরি", "ভারতের বাইরে"],
+  ta:["டெலி-மானஸ்", "வாண்ட்ரேவாலா அறக்கட்டளை", "அவசரம்", "இந்தியாவுக்கு வெளியே"],
+  te:["టెలి-మానస్", "వాండ్రేవాలా ఫౌండేషన్", "అత్యవసరం", "భారత్ వెలుపల"]
+};
+const LINE_NUMS = [["14416", "24×7"], ["9999-666-555", "24×7"], ["112", "24×7"], ["findahelpline.com", ""]];
 
 function render(code){
-  const t = P[code] || P.en;
-  const s = document.getElementById("sheet");
-  s.lang = code;
-  document.documentElement.lang = code;
+  const t = P[code];
+  /* the sheet's language, not the page's: the controls above it stay in
+     English, and a screen reader should read them as English */
+  document.getElementById("sheet").lang = code;
   document.getElementById("pEyebrow").textContent = t.eyebrow;
   document.getElementById("pHead").innerHTML = t.head;
   document.getElementById("pSub").textContent = t.sub;
@@ -323,15 +340,18 @@ function render(code){
   document.getElementById("pChecks").innerHTML = t.checks.map((c,i)=>
     `<div class="c"><div class="nm">${NAMES[i]}</div><div class="lb">${c}</div></div>`).join("");
   document.getElementById("pLinesTitle").textContent = t.linesTitle;
-  document.getElementById("pLines").innerHTML = LINES.map(([n,v])=>
-    `<tr><td>${n}</td><td class="num">${v}</td></tr>`).join("");
+  document.getElementById("pLines").innerHTML = LINE_NUMS.map(([v,h],i)=>
+    `<tr><td>${LINE_WORDS[code][i]}</td><td class="hrs">${h}</td><td class="num">${v}</td></tr>`).join("");
   document.getElementById("pDisc").textContent = t.disc;
 }
 const sel = document.getElementById("lang");
 Object.keys(P).forEach(c=>{ const o=document.createElement("option"); o.value=c; o.textContent=P[c].label; sel.appendChild(o); });
 sel.addEventListener("change", ()=> render(sel.value));
-render((navigator.language||"en").slice(0,2) in P ? (navigator.language||"en").slice(0,2) : "en");
-sel.value = document.getElementById("sheet").lang;
+/* the language chosen in the app, then the phone's own */
+let chosen = "";
+try{ chosen = JSON.parse(localStorage.getItem("psych-prefs")).lang; }catch(e){}
+sel.value = [chosen, (navigator.language || "").slice(0,2), "en"].find(c=> c && P.hasOwnProperty(c));
+render(sel.value);
 
 /* fit the A4 preview to narrow screens; print output is unaffected */
 function fitSheet(){
