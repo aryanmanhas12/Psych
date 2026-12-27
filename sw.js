@@ -130,6 +130,14 @@
    result's interval has passed (28, 14 or 7 days by band, the same figure
    the result screen gives) says "Due again" on its card, and History
    shows the next date; taking it clears it. Local only, no streaks. */
+/* v42: an audit of every screen on small phones and in every language. The
+   self-harm step now opens at its own first words with nothing else on it
+   (it opened part-way down, past the message and Tele-MANAS), and each
+   question with all of its text and its answers (the tab bar lay over the
+   last one). An answer is saved before the safety step, not after it. The
+   phone's Back goes back. Help starts with the numbers. The clinician's
+   sheet and the PHQ-4 say which half was high. Four languages had 45 lines
+   still in English. */
 /* ── the release number, in one place ──
    The page's own CSS and JS moved out of index.html into app.css and
    app.js, and every page now asks for its shared files by versioned URL
@@ -139,10 +147,10 @@
    script still in this cache for one load. A new version is a new URL,
    which this cache has never seen, so it is always fetched. When a release
    changes any of those files: bump REL here AND the ?v= in every page. */
-const REL = "41";
+const REL = "42";
 const CACHE = "ronak-v" + REL;
 const ASSETS = [
-  "./", "./index.html", "./helplines.js", "./nav.js?v=" + REL,
+  "./", "./index.html", "./nav.js?v=" + REL,
   "./app.js?v=" + REL, "./app.css?v=" + REL, "./site.css?v=" + REL,
   "./companion.js?v=" + REL, "./ooh.mjs?v=" + REL, "./music.js?v=" + REL,
   /* the valley (your stars are drawn by it on every device). The motion

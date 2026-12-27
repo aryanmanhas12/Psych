@@ -8,6 +8,9 @@
      WHO, a helpline) still open. Inline script stays allowed because the
      pages use it; what the policy closes is every road out. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- and a link you do tap does not tell the site it opens where you came
+     from: that you were on a mental-health page is yours to say -->
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ronak — Free, Private Mental Wellbeing Check-ins</title>
 <meta name="description" content="Free, private mental wellbeing check-ins you can do on your own phone, in six languages, offline. PHQ-9, GAD-7, PHQ-4, WHO-5 and AUDIT-C, scored on your device. Screening is not diagnosis.">
@@ -27,7 +30,7 @@
 <meta name="author" content="Aryan Manhas">
 <meta name="theme-color" content="#140A26">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="nav.js?v=41" defer></script>
+<script src="nav.js?v=42" defer></script>
 <!-- The 192px PNG was fetched as the favicon on every page: 11.4KB gzip
      on the critical path, for something drawn at 16px. The SVG is 1.6KB
      and sharp at every size. No PNG fallback link: Chromium fetches every
@@ -100,7 +103,7 @@
     (function go(){
       var s = document.createElement("script");
       /* versioned like every other file this page loads — see REL in sw.js */
-      s.src = "i18n." + code + ".js?v=41";
+      s.src = "i18n." + code + ".js?v=42";
       s.async = false;
       s.onload  = function(){ settle(window.I18N && window.I18N[code] ? code : null); };
       s.onerror = function(){ if(++tries < 2) go(); else settle(null); };
@@ -122,8 +125,8 @@
 })();
 </script>
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="site.css?v=41">
-<link rel="stylesheet" href="app.css?v=41">
+<link rel="stylesheet" href="site.css?v=42">
+<link rel="stylesheet" href="app.css?v=42">
 </head>
 <body>
 
@@ -446,8 +449,8 @@
          reads textContent and rebuilds the whole span, so it flattens
          these and re-creates them with the right aria-label once the
          translations land — no double-wrapping. -->
-    <span><span data-i18n="crisis">IN DISTRESS? TELE-MANAS <a class="dial" href="tel:14416">14416</a> · VANDREVALA <a class="dial" href="tel:9999666555">9999-666-555</a> · EMERGENCY <a class="dial" href="tel:112">112</a></span></span>
-    <span><a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a><span class="strip-tail"> · 130+ countries</span></span>
+    <span><span data-i18n="crisis">IN DISTRESS? TELE-MANAS <a class="dial" href="tel:14416">14416</a> · VANDREVALA <a class="dial" href="tel:+919999666555">9999-666-555</a> · EMERGENCY <a class="dial" href="tel:112">112</a></span></span>
+    <span><a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a><span class="strip-tail"> · <span data-i18n="stripTail">175+ countries</span></span></span>
   </div>
 </div>
 
@@ -459,10 +462,10 @@
     <a class="navlink" href="#resources" data-view="resources" data-i18n="navHelp">Get Help</a>
     <a class="navlink" href="#history" data-view="history" data-i18n="navHistory">My History</a>
     <a class="navlink sub" href="evidence.html" data-i18n="navEvidence">Evidence</a>
-    <a class="navlink sub" href="global.html">Global</a>
+    <a class="navlink sub" href="global.html" data-i18n="navGlobal">Global</a>
     <a class="navlink sub" href="ethics.html" data-i18n="navEthics">Ethics</a>
     <a class="navlink sub" href="manifesto.html" data-i18n="navManifesto">Manifesto</a>
-    <a class="navlink sub" href="poster.html">Poster</a>
+    <a class="navlink sub" href="poster.html" data-i18n="navPoster">Poster</a>
     <div class="setwrap">
       <button type="button" class="setbtn" id="setBtn" aria-expanded="false" aria-controls="setPanel">
         <!-- "EN" is here rather than left for setLang to fill in, because
@@ -656,14 +659,14 @@
       </details>
     </div>
 
-    <div class="statband" id="statBand" role="region" tabindex="0" aria-label="Global mental health figures" data-lenis-prevent-horizontal></div>
+    <div class="statband" id="statBand" role="region" tabindex="0" data-i18n-label="statLabel" aria-label="Global mental health figures" data-lenis-prevent-horizontal></div>
 
     <div class="mood reveal">
       <div>
         <span class="moodhead" data-i18n="moodTitle"></span>
         <span class="mono moodpriv" data-i18n="moodPrivate"></span>
       </div>
-      <div class="moodbtns" id="moodBtns" role="group" aria-label="Mood check-in"></div>
+      <div class="moodbtns" id="moodBtns" role="group" data-i18n-label="moodTitle" aria-label="Mood check-in"></div>
       <div class="moodstrip" id="moodStrip" aria-hidden="true"></div>
       <p class="mono moodmsg" id="moodMsg" aria-live="polite"></p>
     </div>
@@ -734,16 +737,13 @@
       <p class="lede" id="testIntro" style="margin-bottom:0;"></p>
       <div class="period mono" id="testPeriod"></div>
     </div>
-    <!-- Ooh's one line before a first check-in: under the instructions,
-         above the questions, never beside them -->
-    <div class="ooh-slot" data-ooh="test"></div>
     <!-- Shown once per instrument, before the first question. Four facts,
          one button: how long, where the answers go, what you get, and that
          it is not a diagnosis. Those are the things people are actually
          holding when they hesitate, and none of them were answered
          anywhere before you were already inside the questionnaire. -->
     <div class="primer" id="primer" hidden>
-      <h1 id="primerHead"></h1>
+      <h1 id="primerHead" tabindex="-1"></h1>
       <ul>
         <li id="primerPrivate"></li>
         <li id="primerGet"></li>
@@ -754,6 +754,10 @@
         <button type="button" class="secondary" id="primerBack"></button>
       </div>
     </div>
+    <!-- Ooh's one line before a first check-in: under the four facts and the
+         button, above the questions, never beside them. Above the facts it
+         pushed them, or the button, off a small phone's screen. -->
+    <div class="ooh-slot" data-ooh="test"></div>
     <!-- Shown the moment the self-harm item is endorsed, not after scoring.
          Someone who has just said they have thought about being better off
          dead should not have to finish a questionnaire, or read a score,
@@ -761,7 +765,7 @@
          a real choice and the answer is already recorded. -->
     <div class="safenow" id="safeNow" role="alertdialog" aria-modal="false"
          aria-labelledby="safeNowTitle" aria-describedby="safeNowBody" hidden>
-      <h1 id="safeNowTitle" data-i18n="safeNowTitle">Thank you for telling us.</h1>
+      <h1 id="safeNowTitle" tabindex="-1" data-i18n="safeNowTitle">Thank you for telling us.</h1>
       <p id="safeNowBody" data-i18n="safeNowBody">You do not have to sit with this on your own. These lines are free, open now, and answered by people trained for exactly this conversation.</p>
       <div class="safenow-lines" id="safeNowLines"></div>
       <div class="safenow-go">
@@ -786,41 +790,23 @@
     <span class="eyebrow noprint" data-i18n="yourResult">Your Result</span>
     <h1 class="display" id="resTitle" style="font-size:clamp(1.6rem,4.5vw,2.8rem);"></h1>
 
-    <div class="safety" id="safetyBox" style="display:none;" role="alert">
-      <h2 data-i18n="safetyTitle"></h2>
-      <p data-i18n="safety1"></p>
-      <p><strong data-i18n="safety2"></strong></p>
-      <div class="lines">
-        <a href="tel:14416" data-i18n="lineTelemanas"></a><br>
-        <a href="tel:+919999666555" data-i18n="lineVandrevala"></a><br>
-        <a href="tel:112" data-i18n="lineEmergency"></a>
-      </div>
-      <p style="margin-top:.6rem;" data-i18n="safety3"></p>
-
-      <details class="safetyplan-acc" style="margin-top:1.1rem;background:rgba(0,0,0,0.18);padding:.9rem 1.1rem;border-radius:var(--r-md);border:1px solid rgba(255,255,255,0.25);">
-        <summary style="cursor:pointer;font-weight:700;color:#fff;font-size:1rem;" data-i18n="spTitle">Make a safety plan</summary>
-        <div style="margin-top:.85rem;font-size:.96rem;line-height:1.55;color:#fff;">
-          <p style="margin-bottom:.7rem;" data-i18n="spIntro">A short private list you write for yourself now, so that a worse hour later has something to follow. It is saved only on this phone.</p>
-          <div style="display:flex;flex-direction:column;gap:.7rem;">
-            <label style="font-size:.94rem;display:flex;flex-direction:column;gap:4px;"><span data-i18n="sp1">1. Warning signs — what it feels like when it starts</span>
-              <input type="text" id="spWarning" name="safety-warning" autocomplete="off" spellcheck="false" data-i18n-placeholder="spPh1" placeholder="restless, not sleeping, shutting people out…" style="width:100%;padding:.5rem;border-radius:4px;border:none;background:#fff;color:#1c2033;font-size:.96rem;">
-            </label>
-            <label style="font-size:.94rem;display:flex;flex-direction:column;gap:4px;"><span data-i18n="sp2">2. What helps me on my own</span>
-              <input type="text" id="spCoping" name="safety-coping" autocomplete="off" spellcheck="false" data-i18n-placeholder="spPh2" placeholder="a walk, a warm shower, slow breathing, music…" style="width:100%;padding:.5rem;border-radius:4px;border:none;background:#fff;color:#1c2033;font-size:.96rem;">
-            </label>
-            <label style="font-size:.94rem;display:flex;flex-direction:column;gap:4px;"><span data-i18n="sp3">3. Places and people that steady me</span>
-              <input type="text" id="spSocial" name="safety-social" autocomplete="off" spellcheck="false" data-i18n-placeholder="spPh3" placeholder="the terrace, the park, my sister's place…" style="width:100%;padding:.5rem;border-radius:4px;border:none;background:#fff;color:#1c2033;font-size:.96rem;">
-            </label>
-            <label style="font-size:.94rem;display:flex;flex-direction:column;gap:4px;"><span data-i18n="sp4">4. Someone I can call</span>
-              <input type="text" id="spTrusted" name="safety-trusted" autocomplete="off" spellcheck="false" data-i18n-placeholder="spPh4" placeholder="a name and a number…" style="width:100%;padding:.5rem;border-radius:4px;border:none;background:#fff;color:#1c2033;font-size:.96rem;">
-            </label>
-            <div style="display:flex;align-items:center;gap:.8rem;margin-top:.3rem;">
-              <button type="button" id="spSaveBtn" data-i18n="spSave" style="padding:.6rem 1.1rem;min-height:44px;background:#fff;color:#80161a;border:none;font-weight:700;border-radius:4px;cursor:pointer;font-size:.96rem;">Save plan</button>
-              <span id="spMsg" style="font-size:.88rem;color:#ffe6e6;"></span>
-            </div>
-          </div>
+    <!-- The alert is the message and the numbers. The plan sits in the same
+         panel but outside it: inside, every word typed into it was read out
+         again as an emergency. -->
+    <div class="safety" id="safetyBox" style="display:none;">
+      <div role="alert">
+        <h2 data-i18n="safetyTitle"></h2>
+        <p data-i18n="safety1"></p>
+        <p><strong data-i18n="safety2"></strong></p>
+        <div class="lines">
+          <a href="tel:14416" data-i18n="lineTelemanas"></a><br>
+          <a href="tel:+919999666555" data-i18n="lineVandrevala"></a><br>
+          <a href="tel:112" data-i18n="lineEmergency"></a>
         </div>
-      </details>
+        <p style="margin-top:.6rem;" data-i18n="safety3"></p>
+      </div>
+      <!-- #spPlan moves in here from Help while this is on screen -->
+      <div id="spSlotResults"></div>
     </div>
 
     <div class="scoreboard">
@@ -837,6 +823,10 @@
     </div>
 
     <div class="sevscale" id="sevScale" aria-hidden="true"></div>
+
+    <!-- after a PHQ-4: the full questionnaire for whichever half of it
+         reached its own cut point -->
+    <div class="resnext noprint" id="resNext" hidden></div>
 
     <div class="timecard" id="timeCard" style="display:none;">
       <div class="t" id="timeTaken"></div>
@@ -943,10 +933,10 @@
     <div class="breathe" id="breathe" hidden>
       <h3 data-i18n="breatheTitle">Slow breathing</h3>
       <p data-i18n="breatheNote"></p>
-      <div style="display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap;">
-        <button type="button" class="breathe-proto" id="protoVagal" style="padding:5px 13px;min-height:44px;font-size:.88rem;font-weight:600;border-radius:6px;border:1px solid var(--heal);background:color-mix(in srgb, var(--heal) 15%, var(--card));color:var(--ink);cursor:pointer;" data-proto="vagal" data-i18n="protoVagal" data-i18n-title="protoVagalT" title="4-7-8 breathing (vagal reset): in for 4, hold 7, out 8">4-7-8 · calming</button>
-        <button type="button" class="breathe-proto" id="protoBox" style="padding:5px 13px;min-height:44px;font-size:.88rem;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;" data-proto="box" data-i18n="protoBox" data-i18n-title="protoBoxT" title="Box breathing: 4 in, 4 hold, 4 out, 4 hold">Box · steady</button>
-        <button type="button" class="breathe-proto" id="protoCoh" style="padding:5px 13px;min-height:44px;font-size:.88rem;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;" data-proto="coh" data-i18n="protoCoh" data-i18n-title="protoCohT" title="Resonance breathing at 5.5 seconds each way">5.5 · even</button>
+      <div class="protos">
+        <button type="button" class="breathe-proto" id="protoCoh" aria-pressed="true" data-proto="coh" data-i18n="protoCoh" data-i18n-title="protoCohT" title="Resonance breathing at 5.5 seconds each way">5.5 · even</button>
+        <button type="button" class="breathe-proto" id="protoVagal" aria-pressed="false" data-proto="vagal" data-i18n="protoVagal" data-i18n-title="protoVagalT" title="4-7-8 breathing (vagal reset): in for 4, hold 7, out 8">4-7-8 · calming</button>
+        <button type="button" class="breathe-proto" id="protoBox" aria-pressed="false" data-proto="box" data-i18n="protoBox" data-i18n-title="protoBoxT" title="Box breathing: 4 in, 4 hold, 4 out, 4 hold">Box · steady</button>
       </div>
       <div class="breathestage">
         <div class="orb" id="orb" aria-hidden="true"><span id="orbLabel"></span></div>
@@ -981,8 +971,46 @@
 <!-- ══════════ RESOURCES ══════════ -->
 <section class="view" id="view-resources" tabindex="-1" aria-labelledby="resH1">
   <div class="wrap">
-    <span class="eyebrow" data-i18n="resEyebrow"></span>
-    <h1 class="display" id="resH1" style="font-size:clamp(1.6rem,4.5vw,2.8rem);" data-i18n="resTitle"></h1>
+    <div class="reshead">
+      <span class="eyebrow" data-i18n="resEyebrow">Get Help · India</span>
+      <button type="button" class="textbtn" id="awayBtn" data-i18n="awayTitle">Outside India?</button>
+    </div>
+    <h1 class="display" id="resH1" style="font-size:clamp(1.6rem,4.5vw,2.8rem);" data-i18n="resTitle">Where to turn</h1>
+    <!-- Written out here as well as in app.js, like the strip at the top: this
+         is a page someone may be sent straight to, on a slow connection, and
+         the numbers must not have to wait for a translation file. -->
+    <div id="resIndia">
+      <div class="res line"><h2>Tele-MANAS</h2><div class="callrow"><a class="btn" href="tel:14416"><span>Call</span> <span class="num">14416</span></a><a class="btn secondary" href="tel:18008914416"><span>Call</span> <span class="num">1-800-891-4416</span></a></div></div>
+      <div class="res line"><h2>Vandrevala Foundation</h2><div class="callrow"><a class="btn secondary" href="tel:+919999666555"><span>Call</span> <span class="num">9999-666-555</span></a></div></div>
+      <div class="res line"><h2>Emergency</h2><div class="callrow"><a class="btn secondary" href="tel:112"><span>Call</span> <span class="num">112</span></a></div></div>
+    </div>
+    <!-- under the numbers, not above them: on the page someone opens to make a
+         call, a speech bubble must not push the call further down -->
+    <div class="ooh-slot" data-ooh="resources"></div>
+    <!-- the person's own plan: here to stay, and moved into the panel on a
+         result that has one (planPlace in app.js) -->
+    <div id="spSlotHelp">
+      <details class="acc safetyplan-acc noprint" id="spPlan">
+        <summary><span id="spTitle" data-i18n="spTitle">Make a safety plan</span></summary>
+        <div class="accbody">
+          <p data-i18n="spIntro">A short private list you write for yourself now, so that a worse hour later has something to follow. It is saved only on this phone.</p>
+          <label for="spWarning" data-i18n="sp1">1. Warning signs — what it feels like when it starts</label>
+          <textarea id="spWarning" name="safety-warning" rows="2" autocomplete="off" spellcheck="false" data-i18n-placeholder="spPh1" placeholder="restless, not sleeping, shutting people out…"></textarea>
+          <label for="spCoping" data-i18n="sp2">2. What helps me on my own</label>
+          <textarea id="spCoping" name="safety-coping" rows="2" autocomplete="off" spellcheck="false" data-i18n-placeholder="spPh2" placeholder="a walk, a warm shower, slow breathing, music…"></textarea>
+          <label for="spSocial" data-i18n="sp3">3. Places and people that steady me</label>
+          <textarea id="spSocial" name="safety-social" rows="2" autocomplete="off" spellcheck="false" data-i18n-placeholder="spPh3" placeholder="the terrace, the park, my sister's place…"></textarea>
+          <label for="spTrusted" data-i18n="sp4">4. Someone I can call</label>
+          <textarea id="spTrusted" name="safety-trusted" rows="2" autocomplete="off" spellcheck="false" data-i18n-placeholder="spPh4" placeholder="a name and a number…"></textarea>
+          <!-- a number written in step 4 becomes a button here -->
+          <div class="callrow" id="spCalls"></div>
+          <div class="spsave">
+            <button type="button" id="spSaveBtn" data-i18n="spSave">Save plan</button>
+            <span id="spMsg" role="status"></span>
+          </div>
+        </div>
+      </details>
+    </div>
     <div id="resList"></div>
   </div>
 </section>
@@ -1040,10 +1068,10 @@
 </footer>
 
 <!-- before app.js: the opening asks it whether to wait for Begin -->
-<script src="music.js?v=41"></script>
-<script src="app.js?v=41"></script>
+<script src="music.js?v=42"></script>
+<script src="app.js?v=42"></script>
 <!-- not deferred: Ooh's first line has to be in the page before the first paint -->
-<script src="companion.js?v=41"></script>
+<script src="companion.js?v=42"></script>
 <!-- the motion layer, after everything above has run: GSAP and two small
      plugins, the shared motion core, then the valley's interactions. All
      self-hosted (vendor/README.md); heavier pieces load on demand. It is
@@ -1056,8 +1084,8 @@
 (function(){
   var still = document.documentElement.classList.contains("lite") ||
     !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-  (still ? [] : ["vendor/gsap.min.js?v=41", "vendor/CustomEase.min.js?v=41", "vendor/SplitText.min.js?v=41", "motion.js?v=41"])
-    .concat("valley.js?v=41").forEach(function(f){
+  (still ? [] : ["vendor/gsap.min.js?v=42", "vendor/CustomEase.min.js?v=42", "vendor/SplitText.min.js?v=42", "motion.js?v=42"])
+    .concat("valley.js?v=42").forEach(function(f){
       var s = document.createElement("script"); s.src = f; s.async = false; document.body.appendChild(s);
     });
 })();

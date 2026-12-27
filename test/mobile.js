@@ -25,6 +25,16 @@ let FAILS = [];
 const fail = m => { FAILS.push(m); console.log('   \x1b[31m✗\x1b[0m ' + m); };
 const ok   = m => console.log('   \x1b[32m✓\x1b[0m ' + m);
 const head = m => console.log('\n\x1b[1m' + m + '\x1b[0m');
+/* The sections do not depend on each other, so they can be run a few at a
+   time, side by side: ONLY=4,16 node test/mobile.js. Without ONLY every one
+   of them runs, which is what CI does and what counts. 12, the list of
+   uncaught exceptions, always runs. */
+const ONLY = (process.env.ONLY || '').split(',').map(x=>x.trim()).filter(Boolean);
+const section = title => {
+  if (ONLY.length && !ONLY.includes(title.split('.')[0])) return false;
+  head(title);
+  return true;
+};
 /* the opening now plays once per visit (a tab session), so "seen" also
    has to mark this visit as opened */
 const seen = ()=>{ ['psych-seen-overture','psych-seen-tour','psych-seen-intro']
@@ -181,7 +191,7 @@ const OVERFLOW = `(()=>{
   /* 1 ── reflow: no sideways scrolling at any width or text size.
          Reported with a recording: menu links cut off, "Start →" sliced,
          "History" clipped to "Histo". WCAG 1.4.10. */
-  head('1. REFLOW — 7 widths × 3 text sizes × menu open/closed');
+  if (section('1. REFLOW — 7 widths × 3 text sizes × menu open/closed'))
   {
     let bad = 0, n = 0;
     for (const open of [false,true])
@@ -205,7 +215,7 @@ const OVERFLOW = `(()=>{
   }
 
   /* 2 ── the opening sequence, including the states that broke it */
-  head('2. OPENING SEQUENCE');
+  if (section('2. OPENING SEQUENCE'))
   {
     const ctx = await b.newContext(phone()); const p = await ctx.newPage();
     const errs=[]; p.on('pageerror',e=>errs.push(e.message));
@@ -253,7 +263,7 @@ const OVERFLOW = `(()=>{
   }
 
   /* 3 ── the opening must never block someone who came for a number */
-  head('3. CRISIS PATH IS NEVER INTERRUPTED');
+  if (section('3. CRISIS PATH IS NEVER INTERRUPTED'))
   {
     const ctx = await b.newContext(phone()); const p = await ctx.newPage();
     await p.goto(BASE+'index.html#resources',{waitUntil:'networkidle'});
@@ -265,7 +275,7 @@ const OVERFLOW = `(()=>{
 
   /* 4 ── contrast, both themes and high contrast. The crisis strip was
          2.90:1 in dark mode; the No button was 1:1 in high contrast. */
-  head('4. CONTRAST');
+  if (section('4. CONTRAST'))
   for (const [scheme,hc] of [['light',false],['dark',false],['light',true]]) {
     const ctx = await b.newContext(phone({colorScheme:scheme})); const p = await ctx.newPage();
     await p.goto(URL); await p.evaluate(seen);
@@ -305,7 +315,7 @@ const OVERFLOW = `(()=>{
   }
 
   /* 5 ── a screener, end to end, plus the self-harm safety box */
-  head('5. SCREENERS');
+  if (section('5. SCREENERS'))
   {
     const ctx = await b.newContext(phone()); const p = await ctx.newPage();
     const errs=[]; p.on('pageerror',e=>errs.push(e.message));
@@ -346,7 +356,7 @@ const OVERFLOW = `(()=>{
          It is i18n.en.js now rather than one 283KB i18n.js, and the retry
          moved into loadLang in the head — so this blocks every i18n.*.js
          to prove the split did not quietly drop the recovery with it. */
-  head('6. DEGRADATION');
+  if (section('6. DEGRADATION'))
   {
     const ctx = await b.newContext(phone()); const p = await ctx.newPage();
     const errs=[]; p.on('pageerror',e=>errs.push(e.message));
@@ -373,7 +383,7 @@ const OVERFLOW = `(()=>{
   }
 
   /* 7 ── offline is the project's stated promise */
-  head('7. OFFLINE');
+  if (section('7. OFFLINE'))
   {
     const ctx = await b.newContext(phone({serviceWorkers:'allow'})); const p = await ctx.newPage();
     await p.goto(URL,{waitUntil:'networkidle'});
@@ -408,7 +418,7 @@ const OVERFLOW = `(()=>{
   }
 
   /* 8 ── layout shift. The nav used to render 229px then collapse to 64. */
-  head('8. LAYOUT STABILITY');
+  if (section('8. LAYOUT STABILITY'))
   {
     const ctx = await b.newContext(phone()); const p = await ctx.newPage();
     await p.goto(URL); await p.evaluate(seen);
@@ -422,7 +432,7 @@ const OVERFLOW = `(()=>{
   }
 
   /* 9 ── every page carries the same reachable crisis strip */
-  head('9. EVERY PAGE');
+  if (section('9. EVERY PAGE'))
   {
     const ctx = await b.newContext(phone()); const p = await ctx.newPage();
     for (const f of ['index.html','evidence.html','ethics.html','manifesto.html','global.html','poster.html']) {
@@ -476,13 +486,13 @@ const OVERFLOW = `(()=>{
           strings fall back to the English in the markup rather than
           rendering empty, which is the failure mode data-i18n has when a
           key is missing. */
-  head('9b. THE HOME PAGE IN HINDI');
+  if (section('9b. THE HOME PAGE IN HINDI'))
   {
     const ctx = await b.newContext(phone()); const p = await ctx.newPage();
     const DEV = /[\u0900-\u097F]/;
     await p.goto(URL);
     await p.evaluate(l=>{['psych-seen-overture','psych-seen-tour','psych-seen-intro']
-      .forEach(k=>localStorage.setItem(k,'2'));
+      .forEach(k=>localStorage.setItem(k,'2')); sessionStorage.setItem('ronak-visit-opened','1');
       localStorage.setItem('psych-prefs',JSON.stringify({lang:l}));}, 'hi');
     await p.goto(URL,{waitUntil:'networkidle'}); await p.waitForTimeout(700);
     const r = await p.evaluate(()=>{
@@ -510,7 +520,7 @@ const OVERFLOW = `(()=>{
     const c2 = await b.newContext(phone()); const p2 = await c2.newPage();
     await p2.goto(URL);
     await p2.evaluate(l=>{['psych-seen-overture','psych-seen-tour','psych-seen-intro']
-      .forEach(k=>localStorage.setItem(k,'2'));
+      .forEach(k=>localStorage.setItem(k,'2')); sessionStorage.setItem('ronak-visit-opened','1');
       localStorage.setItem('psych-prefs',JSON.stringify({lang:l}));}, 'mr');
     await p2.goto(URL,{waitUntil:'networkidle'}); await p2.waitForTimeout(700);
     const e2 = await p2.evaluate(()=>[...document.querySelectorAll('.behind .bcard h3, .behind .bcard p, .behind .bcard .go')]
@@ -524,13 +534,13 @@ const OVERFLOW = `(()=>{
           language. Telugu at 320px/135% caught a horizontal scrollbar
           flickering on each question: the card slides in from 14px right,
           which extended the document for the length of the animation. */
-  head('10. QUESTION SCREEN — all six languages');
+  if (section('10. QUESTION SCREEN — all six languages'))
   {
     for (const lang of ['en','hi','mr','bn','ta','te']) {
       const ctx = await b.newContext({ viewport:{width:320,height:800}, isMobile:true, hasTouch:true });
       const p = await ctx.newPage();
       await p.goto(URL);
-      await p.evaluate(l=>{['psych-seen-overture','psych-seen-tour','psych-seen-intro'].forEach(k=>localStorage.setItem(k,'2'));
+      await p.evaluate(l=>{['psych-seen-overture','psych-seen-tour','psych-seen-intro'].forEach(k=>localStorage.setItem(k,'2')); sessionStorage.setItem('ronak-visit-opened','1');
         localStorage.setItem('psych-prefs',JSON.stringify({lang:l,scale:1.35}));},lang);
       await p.goto(URL,{waitUntil:'networkidle'}); await p.waitForTimeout(400);
       await p.evaluate(()=>startTest('phq9')); await p.waitForTimeout(400);
@@ -556,7 +566,7 @@ const OVERFLOW = `(()=>{
 
   /* 11 ── the five features that were merged without ever being run.
            Every check below is one tap that nobody took. */
-  head('11. THE FEATURES NOBODY TAPPED');
+  if (section('11. THE FEATURES NOBODY TAPPED'))
   {
     const ctx = await b.newContext(phone());
     try { await ctx.grantPermissions(['clipboard-read','clipboard-write'],{origin:BASE.replace(/\/$/,'')}); }
@@ -661,7 +671,7 @@ const OVERFLOW = `(()=>{
       const box = document.getElementById('safetyBox');
       return { shown: box && box.style.display !== 'none',
                title: (document.querySelector('.safetyplan-acc summary')||{}).textContent||'',
-               ph: [...document.querySelectorAll('.safetyplan-acc input')].map(i=>i.placeholder) };
+               ph: [...document.querySelectorAll('.safetyplan-acc textarea')].map(i=>i.placeholder) };
     });
     sp.shown ? ok('crisis panel is shown after an item-9 endorsement')
              : fail('crisis panel did not appear');
@@ -670,14 +680,14 @@ const OVERFLOW = `(()=>{
 
   /* 11b ── the same screens in a language that has none of the new strings,
             and in the one that has all of them */
-  head('11b. THE NEW STRINGS IN HINDI, AND THE FALLBACK IN MARATHI');
+  if (section('11b. THE NEW STRINGS IN HINDI, AND THE FALLBACK IN MARATHI'))
   {
     const DEV = /[\u0900-\u097F]/;
     for (const lang of ['mr','hi']) {
       const ctx = await b.newContext(phone()); const p = await ctx.newPage();
       await p.goto(URL);
       await p.evaluate(l=>{['psych-seen-overture','psych-seen-tour','psych-seen-intro']
-          .forEach(k=>localStorage.setItem(k,'2'));
+          .forEach(k=>localStorage.setItem(k,'2')); sessionStorage.setItem('ronak-visit-opened','1');
         localStorage.removeItem('psych-seen-primer');
         localStorage.setItem('psych-prefs',JSON.stringify({lang:l}));}, lang);
       await p.goto(URL,{waitUntil:'networkidle'});
@@ -702,7 +712,7 @@ const OVERFLOW = `(()=>{
       /* the crisis panel's safety plan, and the breathing protocols */
       const txt = await p.evaluate(()=>({
         sp: (document.querySelector('.safetyplan-acc summary')||{}).textContent||'',
-        ph: ([...document.querySelectorAll('.safetyplan-acc input')][0]||{}).placeholder||'',
+        ph: ([...document.querySelectorAll('.safetyplan-acc textarea')][0]||{}).placeholder||'',
         proto: [...document.querySelectorAll('.breathe-proto')].map(b=>b.textContent.trim())
       }));
       if(lang==='hi'){
@@ -726,7 +736,7 @@ const OVERFLOW = `(()=>{
            nav had been TWO ROWS at every width, on desktop as well as
            tablet, with Settings marooned at the left of the second row and
            its popover opening 44px off the left edge of an iPad. */
-  head('13. TABLET AND DESKTOP — the nav row and the settings popover');
+  if (section('13. TABLET AND DESKTOP — the nav row and the settings popover'))
   {
     const SIZES = [
       [768,1024,'iPad portrait'], [820,1180,'iPad 10.9 portrait'],
@@ -776,13 +786,13 @@ const OVERFLOW = `(()=>{
            settings popover, and it only exists when the browser has
            actually offered an install — two conditions nothing else in
            this suite covers. */
-  head('14. THE TOUR REACHES THE INSTALL STEP');
+  if (section('14. THE TOUR REACHES THE INSTALL STEP'))
   {
     for (const lang of ['en','hi','mr']) {
       const ctx = await b.newContext(phone()); const p = await ctx.newPage();
       await p.goto(URL);
       await p.evaluate(l=>{
-        ['psych-seen-overture','psych-seen-intro'].forEach(k=>localStorage.setItem(k,'2'));
+        ['psych-seen-overture','psych-seen-intro'].forEach(k=>localStorage.setItem(k,'2')); sessionStorage.setItem('ronak-visit-opened','1');
         localStorage.removeItem('psych-seen-tour');
         localStorage.setItem('psych-prefs',JSON.stringify({lang:l}));
       }, lang);
@@ -886,7 +896,7 @@ const OVERFLOW = `(()=>{
     /* and when the browser cannot install, the step is simply not there */
     const ctx = await b.newContext(phone()); const p = await ctx.newPage();
     await p.goto(URL);
-    await p.evaluate(()=>{['psych-seen-overture','psych-seen-intro'].forEach(k=>localStorage.setItem(k,'2'));
+    await p.evaluate(()=>{['psych-seen-overture','psych-seen-intro'].forEach(k=>localStorage.setItem(k,'2')); sessionStorage.setItem('ronak-visit-opened','1');
                           localStorage.removeItem('psych-seen-tour');});
     await p.goto(URL,{waitUntil:'networkidle'});
     await p.waitForSelector('#cardGrid .card',{timeout:15000}); await p.waitForTimeout(500);
@@ -910,7 +920,7 @@ const OVERFLOW = `(()=>{
            transform:translateZ(0)). The page rendered straight through it.
            Nothing here had ever opened the panel and asked what was on
            top of it. */
-  head('15. THE SETTINGS PANEL SITS OVER THE PAGE');
+  if (section('15. THE SETTINGS PANEL SITS OVER THE PAGE'))
   {
     for (const [view, scheme] of [['home','light'], ['resources','dark'], ['history','dark']]) {
       const ctx = await b.newContext(phone({colorScheme:scheme}));
@@ -959,7 +969,7 @@ const OVERFLOW = `(()=>{
   /* 16 ── clinical safety: the two things a screening tool must not get
            wrong — what it does when someone discloses self-harm, and
            whether its output reads as a diagnosis. */
-  head('16. CLINICAL SAFETY');
+  if (section('16. CLINICAL SAFETY'))
   {
     /* (a) the self-harm item interrupts immediately, in every language */
     for (const lang of ['en','hi','ta']) {
@@ -967,7 +977,7 @@ const OVERFLOW = `(()=>{
       await p.goto(URL);
       await p.evaluate(l=>{seenKeys(); localStorage.setItem('psych-prefs',JSON.stringify({lang:l}));
         function seenKeys(){['psych-seen-overture','psych-seen-tour','psych-seen-intro']
-          .forEach(k=>localStorage.setItem(k,'2'));}}, lang);
+          .forEach(k=>localStorage.setItem(k,'2')); sessionStorage.setItem('ronak-visit-opened','1');}}, lang);
       await p.goto(URL,{waitUntil:'networkidle'});
       await p.waitForSelector('#cardGrid .card',{timeout:15000}); await p.waitForTimeout(400);
       await p.evaluate(()=>startTest('phq9')); await p.waitForTimeout(350);
@@ -1006,8 +1016,10 @@ const OVERFLOW = `(()=>{
                           : fail(`${lang}: ${m.smallTarget} crisis number(s) under 44px`);
       m.answerKept === 1 ? ok(`${lang}: the disclosed answer is kept, not discarded`)
                          : fail(`${lang}: the answer was lost (got ${m.answerKept})`);
-      m.focused === 'safeNowHelp' ? ok(`${lang}: focus moves to the help button`)
-                                  : fail(`${lang}: focus went to "${m.focused}"`);
+      /* the message first, then the numbers: focus on the button below them
+         scrolled a phone past both (see 22) */
+      m.focused === 'safeNowTitle' ? ok(`${lang}: focus moves to the first words of the safety step`)
+                                   : fail(`${lang}: focus went to "${m.focused}"`);
 
       /* continuing must still work and must still score */
       await p.evaluate(()=>document.getElementById('safeNowGo').click());
@@ -1068,7 +1080,7 @@ const OVERFLOW = `(()=>{
            the override that turns it off, at equal specificity, so the
            later one won and vestibular readers kept getting smooth
            scrolling. Nothing noticed, because nothing asked. */
-  head('17. REDUCED MOTION AND THE CRISIS STEP IN EVERY LANGUAGE');
+  if (section('17. REDUCED MOTION AND THE CRISIS STEP IN EVERY LANGUAGE'))
   {
     const ctx = await b.newContext(phone({reducedMotion:'reduce'}));
     const p = await ctx.newPage();
@@ -1108,7 +1120,7 @@ const OVERFLOW = `(()=>{
       const c2 = await b.newContext(phone()); const q = await c2.newPage();
       await q.goto(URL);
       await q.evaluate(l=>{['psych-seen-overture','psych-seen-tour','psych-seen-intro']
-        .forEach(k=>localStorage.setItem(k,'2'));
+        .forEach(k=>localStorage.setItem(k,'2')); sessionStorage.setItem('ronak-visit-opened','1');
         localStorage.setItem('psych-prefs',JSON.stringify({lang:l}));}, lang);
       await q.goto(URL,{waitUntil:'networkidle'});
       await q.waitForSelector('#cardGrid .card',{timeout:15000}); await q.waitForTimeout(400);
@@ -1140,7 +1152,7 @@ const OVERFLOW = `(()=>{
            questions (music is a mood-induction method; it must not colour
            a PHQ-9), no Ooh in the corner beside them, and neither Ooh nor
            music at the self-harm safety step, which gets the whole screen. */
-  head('18. OOH AND THE MUSIC STEP ASIDE WHERE IT MATTERS');
+  if (section('18. OOH AND THE MUSIC STEP ASIDE WHERE IT MATTERS'))
   {
     /* a new visit opens on Begin, and Begin starts music and sunrise together */
     {
@@ -1247,7 +1259,7 @@ const OVERFLOW = `(()=>{
          (15px on a phone, and deaf to the text-size setting), the crisis
          numbers were 11px, and the primer's Start button was focused into
          the space behind the floating tab bar. Each is held here. */
-  head('20. READABLE TEXT ON A PHONE');
+  if (section('20. READABLE TEXT ON A PHONE'))
   {
     const ctx = await b.newContext(phone({ serviceWorkers:'block', reducedMotion:'reduce' })); const p = await ctx.newPage();
     p.on('pageerror', e=>PAGE_ERRORS.push(e.message));
@@ -1287,9 +1299,10 @@ const OVERFLOW = `(()=>{
                    : fail(`text at ${home.min.toFixed(1)}px on the home screen (${home.where})`);
     await p.evaluate(()=>startTest('phq9')); await p.waitForTimeout(700);
     const st = await p.evaluate(()=>{ const s = document.getElementById('primerStart').getBoundingClientRect(),
-                                         t = document.querySelector('.tabbar').getBoundingClientRect();
-                                      return { visible: s.bottom <= Math.min(innerHeight, t.top) + 1 && s.top >= 0 }; });
-    st.visible ? ok('the primer’s Start button is on screen, clear of the tab bar') : fail('the primer’s Start button is hidden behind the tab bar');
+                                         bar = document.querySelector('.tabbar'), t = bar.getBoundingClientRect(),
+                                         foot = getComputedStyle(bar).display === 'none' ? innerHeight : t.top;
+                                      return { visible: s.bottom <= Math.min(innerHeight, foot) + 1 && s.top >= 0 }; });
+    st.visible ? ok('the primer’s Start button is on screen, with nothing over it') : fail('the primer’s Start button is off the screen or behind the tab bar');
     await ctx.close();
   }
 
@@ -1300,7 +1313,7 @@ const OVERFLOW = `(()=>{
          "Less motion" no flock, nothing waiting hidden, no glide. The
          laptop's glide stops at the door of a check-in. And on the reading
          pages, everything that waits to rise has risen by the end. */
-  head('21. THE VALLEY, YOUR STARS AND THE MOTION LAYER');
+  if (section('21. THE VALLEY, YOUR STARS AND THE MOTION LAYER'))
   {
     const BASE = URL.replace(/[^/]*$/, '');
     const seed = ()=>{
@@ -1549,7 +1562,7 @@ const OVERFLOW = `(()=>{
          themes plus two Indic scripts. Any WCAG 2.2 AA or best-practice
          violation fails the run; the clean state was reached by fixing the
          page, never by disabling a rule. */
-  head('19. ACCESSIBILITY ENGINE (axe-core, WCAG 2.2 AA)');
+  if (section('19. ACCESSIBILITY ENGINE (axe-core, WCAG 2.2 AA)'))
   {
     let AXE = null;
     try { AXE = require('fs').readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); }

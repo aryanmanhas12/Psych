@@ -348,6 +348,9 @@ function wordBoxes(){
 function drawStars(freshKind){
   if(!host) return;
   var hist = readJSON("psych-screener-history", []), mood = readJSON("psych-mood", {});
+  /* what is on a phone can be damaged; the sky is then empty, not broken */
+  if(!Array.isArray(hist)) hist = [];
+  if(!mood || typeof mood !== "object") mood = {};
   var since = Date.now() - 1000 * 60 * 60 * 24 * 120;
   var items = [];
   Object.keys(mood).sort().slice(-60).forEach(function(d){ items.push({ k: "m" + d, ck: false, d: d }); });

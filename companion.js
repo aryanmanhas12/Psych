@@ -63,6 +63,8 @@ function tuckedThisVisit(k){ try{ return sessionStorage.getItem("ronak-ooh-tuck-
 function markTucked(k){ try{ sessionStorage.setItem("ronak-ooh-tuck-" + k, "1"); }catch(e){} }
 
 function crisisUp(){ const s = document.getElementById("safeNow"); return !!(s && !s.hidden); }
+/* the four facts shown before someone's first check-in of each kind */
+function primerUp(){ const p = document.getElementById("primer"); return !!(p && !p.hidden); }
 
 /* ══════════════ sounds ══════════════ */
 const CORE = ["press","select","typing","forward","back","open","close","progress-step","wake"];
@@ -491,6 +493,7 @@ function slotFor(k){
 function clearStrip(){
   if(!strip) return;
   stopTalk(strip.run);
+  if(eyes){ eyes.disconnect(); eyes = null; }
   strip.el.remove(); strip = null;
 }
 function showStrip(k, sc){
@@ -518,8 +521,28 @@ function showStrip(k, sc){
     run.i++; play("progress-step"); talk(run);
   });
   bubble.querySelector(".ooh-x").addEventListener("click", ()=> tuck(k));
-  if(busy()) holdFirstLetter(run); else { play("wake"); talk(run); }
+  if(k === "resources") waitToBeSeen(run);
+  else if(busy()) holdFirstLetter(run); else { play("wake"); talk(run); }
   return true;
+}
+/* On Help, Ooh sits under the numbers and can be below the edge of the
+   screen: no voice until the bubble is on it. Where nothing is typed out
+   (reduced motion, lite) the words are simply there from the start. */
+let eyes = null;
+function waitToBeSeen(run){
+  if(STILL || isLite() || !window.IntersectionObserver){ talk(run); return; }
+  holdFirstLetter(run);
+  eyes = new IntersectionObserver(es=>{
+    run.offScreen = !es[es.length - 1].isIntersecting;
+    speakUp();
+  }, { threshold:.4 });
+  run.offScreen = true;
+  eyes.observe(run.bubble);
+}
+/* a waiting bubble starts once nothing covers the page and it can be seen */
+function speakUp(){
+  if(!strip || !strip.run.waiting || strip.run.offScreen || busy()) return;
+  play("wake"); talk(strip.run);
 }
 /* behind the opening or the tour, Ooh waits with a bubble already the
    right size, and starts from the first letter when they lift */
@@ -620,7 +643,7 @@ function onView(name){
   if(k){
     const sc = scriptFor(k);
     const quiet = !sc || sc.quiet || !oohPref.on || tuckedThisVisit(k) ||
-                  (k === "test" && oohPref.seen.test);
+                  (k === "test" && (oohPref.seen.test || !primerUp()));
     if(!quiet) showStrip(k, sc); else clearStrip();
   }
   dockState();
@@ -630,15 +653,20 @@ function watchBusy(){
   if(!window.MutationObserver) return;
   let wasBusy = busy();
   const mo = new MutationObserver(()=>{
+    /* Ooh's line about answering belongs beside the four facts, before the
+       first question. It used to stay through the whole of a first check-in:
+       above every question, and above the self-harm step, still talking about
+       how to answer. */
+    if(strip && strip.key === "test" && !primerUp()) clearStrip();
     const b = busy();
     if(b !== wasBusy){
       wasBusy = b;
-      if(!b && strip && strip.run.waiting){ play("wake"); talk(strip.run); }
+      if(!b) speakUp();
       if(b) closeFloat();
       dockState();
     }
   });
-  BUSY.forEach(id=>{ const n = document.getElementById(id); if(n) mo.observe(n, { attributes:true, attributeFilter:["hidden"] }); });
+  BUSY.concat("primer").forEach(id=>{ const n = document.getElementById(id); if(n) mo.observe(n, { attributes:true, attributeFilter:["hidden"] }); });
   const sp = document.getElementById("setPanel");
   if(sp) mo.observe(sp, { attributes:true, attributeFilter:["class"] });
 }
@@ -691,6 +719,9 @@ function init(){
 }
 
 window.Ooh = {
+  /* the breathing exercise has tones and buzzes of its own, and asks here
+     whether it may use them */
+  feel(k){ return feel[k]; },
   view(name){ onView(name); sweep(); buzz("nav"); revealHeading(name); if(window.RonakMusic) RonakMusic.view(name); },
   /* results decide calm or risk only once they have rendered */
   results(){ if(pageKey() === "results") onView("results"); },

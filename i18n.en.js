@@ -3,7 +3,7 @@
    Languages: English, हिन्दी, मराठी, বাংলা, தமிழ், తెలుగు
 
    NOTE ON CLINICAL USE: the English items are the original published
-   instruments (PHQ-4/9, GAD-7 — Kroenke/Spitzer/Williams; AUDIT-C — WHO).
+   instruments (PHQ-4/9, GAD-7 — Kroenke/Spitzer/Williams; WHO-5, AUDIT-C — WHO).
    The Indian-language item sets here are working translations provided
    for accessibility. Officially validated translations exist for several
    of these instruments and should be preferred for research or formal
@@ -40,7 +40,6 @@
     breatheIn: "Breathe in",
     breatheHold: "Hold",
     breatheOut: "Breathe out",
-    breatheRounds: "{n} rounds",
     breatheDone: "That's enough for now. If the feeling is still heavy, please make the call.",
     install: "Install app",
     offline: "Works offline",
@@ -212,7 +211,7 @@
       "<b>Ask about non-drug options</b>: psychotherapy (CBT, counselling) is first-line treatment for mild–moderate depression and anxiety, not a luxury add-on.",
       "<b>If medication is prescribed:</b> ask what it's for, how long until it works, side effects, and how long you'll take it.",
       "<b>Before leaving, fix a follow-up date.</b> \"When should I come back, and what should improve by then?\" If the OPD can't book one, book your own re-screen here.",
-      "<b>Bring your score history</b>. Use \"Print summary\" below. Numbers over time are exactly what a rushed OPD consultation is missing."
+      "<b>Bring your score history</b>. Use \"Sheet for your clinician\" below. Numbers over time are exactly what a rushed OPD consultation is missing."
     ],
 
     sheetBtn: "Sheet for your clinician",
@@ -256,13 +255,13 @@
     trendDown: "improving since last screen", trendUp: "worse than last screen", trendFlat: "unchanged since last screen",
     colDate: "Date", colScore: "Score", colResult: "Result",
     exportBtn: "Export data (JSON)", importBtn: "Import data", deleteBtn: "Delete all my data",
-    confirmDelete: "Delete all saved screening history from this device? This cannot be undone.",
-    importOk: "Imported {n} saved screenings.", importFail: "That file didn't look like a Ronak export.",
+    confirmDelete: "Delete everything this app has saved on this phone: your check-ins, your daily moods and your safety plan? This cannot be undone.",
+    importOk: "Restored from your file. Check-ins: {c} · Days with a mood: {m}", importFail: "That file didn't look like a Ronak export.",
     chartAria: "{name} scores over time; clinical cutoff at {cut}",
 
     resTitle: "Where to turn", resEyebrow: "Get Help · India",
     resources: [
-      ["Tele-MANAS: 14416 or 1-800-891-4416", "The Government of India's national tele-mental-health service. Free, 24×7, confidential, available in 20+ languages. Trained counsellors handle the call and can escalate to mental-health specialists and link you to services in your district. This is the single best first call for most people."],
+      ["Tele-MANAS: 14416 or 1-800-891-4416", "The Government of India's national tele-mental-health service. Free, 24×7, confidential, available in 20 languages. Trained counsellors handle the call and can escalate to mental-health specialists and link you to services in your district. This is the single best first call for most people."],
       ["Vandrevala Foundation: 9999-666-555", "Free, confidential counselling by phone or WhatsApp, 24×7, in 11 languages including Hindi, Urdu and Punjabi. Support for stress, anxiety, depression, loneliness, abuse, and thoughts of suicide."],
       ["Emergency: 112", "If you or someone else is in immediate danger of harm, call 112 or go to the nearest hospital emergency department. Say the words \"psychiatric emergency.\""],
       ["District Mental Health Programme (DMHP)", "Most districts run a DMHP clinic at the district hospital with a psychiatrist or trained medical officer, free or near-free medicines, and counselling. Ask at your district hospital for the mental health clinic. Under the Mental Healthcare Act 2017, affordable mental healthcare is your legal right."],
@@ -271,7 +270,36 @@
       ["What \"good follow-up\" looks like", "A named diagnosis (or an honest \"we're not sure yet, here's the plan\"). A treatment plan with a review date, typically 2–4 weeks after starting or changing treatment. Symptom scores repeated over time. A clear answer on therapy, not just tablets. Someone to call between visits: save 14416 in your phone."]
     ],
 
-    disclaimer: "<strong>Disclaimer:</strong> This tool uses public-domain screening instruments (PHQ-4, PHQ-9, GAD-7 — Kroenke, Spitzer &amp; Williams; AUDIT-C — WHO). It provides education and screening only; it does not provide medical advice, diagnosis, or treatment, and it is not a substitute for consultation with a qualified health professional. All data stays on your device.",
+    spMine: "My safety plan",
+    spFail: "This phone could not save it. For now, keep a copy on paper.",
+    statLabel: "Mental health in numbers",
+    statHalf: "1 in 2",
+    stats: [
+      "of people will develop a mental disorder at some point by age 75",
+      "years — the peak age at which mental disorders first begin",
+      "of all mental disorders have already begun before age 18",
+      "of people with depression in low- and lower-middle-income countries get minimally adequate treatment. In high-income countries it is 23%."
+    ],
+    navGlobal: "Global",
+    navPoster: "Poster",
+    navMenu: "Menu",
+    stripTail: "175+ countries",
+    awayTitle: "Outside India?",
+    rg_sa: "South Asia",
+    rg_ap: "Asia-Pacific",
+    rg_eu: "Europe",
+    rg_am: "The Americas",
+    rg_af: "Africa and the Middle East",
+    hnFree: "free",
+    hnVary: "hours vary",
+    hnText: "call or text",
+    dirFind: "Free, checked helplines in 175+ countries. Pick your country to get numbers, live chat and text options.",
+    dirIasp: "The International Association for Suicide Prevention's directory of crisis centres, listed country by country.",
+    dirBefrienders: "Emotional-support centres in over 40 countries, offering confidential listening in local languages.",
+    reviewedNote: "Numbers reviewed {date}. Services change. If one does not connect, the directories above are kept up to date.",
+    flagAria: "Self-harm question answered yes",
+
+    disclaimer: "<strong>Disclaimer:</strong> This tool uses screening instruments that are free to use (PHQ-4, PHQ-9, GAD-7 — Kroenke, Spitzer &amp; Williams; WHO-5, AUDIT-C — WHO). It provides education and screening only; it does not provide medical advice, diagnosis, or treatment, and it is not a substitute for consultation with a qualified health professional. All data stays on your device.",
     builtBy: "Built by Aryan Manhas"
   },
   inst: {

@@ -10,63 +10,87 @@
    gzipped, every time), and browsers keep compiled code for external
    scripts but not for inline ones, so a repeat visit starts sooner.
    ══════════════════════════════════════════════════════════════ */
+/* ════════ crisis and support lines ════════
+   SAFETY ARCHITECTURE. Read this before editing.
+
+   Helpline numbers change, merge and get discontinued. A list written into
+   a static site WILL go stale, so outside India this is deliberately
+   directory-first: the maintained international directories come before any
+   number, because they are kept by organisations whose job that is, and the
+   numbers under them are a convenience, never the only path to help.
+
+   If you add a number: find it on the service's own page or a maintained
+   directory, and update LAST_REVIEWED. If you cannot verify a number, do
+   not add it. An unanswered crisis number is worse than no number. The
+   hours are part of the number: a line that is open 9 to 5 has to say so,
+   because someone calling at night will hear it ring out.
+
+   Names, numbers and organisations are not translated: they are proper
+   nouns and dialable strings, the same in every language. Country names
+   come from the browser in the reader's own language (`cc`, or the English
+   `country` where it cannot), and the notes are built from a few translated
+   words: `h` is the hours, `n` the rest, as keys of T.ui; a region's name
+   is T.ui["rg_" + id].
+
+   This list used to exist twice, here and in helplines.js, and only this
+   copy was ever read. There is now one. */
 window.HELP = {
-  LAST_REVIEWED: "2026-07",
+  LAST_REVIEWED: "2026-12",
+  /* India's own lines, in the order T.ui.resources tells about them */
+  india: [
+    [["14416","14416"], ["1-800-891-4416","18008914416"]],
+    [["9999-666-555","+919999666555"]],
+    [["112","112"]]
+  ],
   directories: [
-    { name: "Find A Helpline",
-      url:  "https://findahelpline.com",
-      note: "Free, verified helplines in 130+ countries. Pick your country, get numbers, live chat and text options that are checked and kept current." },
-    { name: "IASP — Crisis Centres",
-      url:  "https://www.iasp.info/crisis-centres-helplines/",
-      note: "The International Association for Suicide Prevention's global directory of crisis centres, listed country by country." },
-    { name: "Befrienders Worldwide",
-      url:  "https://befrienders.org",
-      note: "Emotional-support centres across 30+ countries offering confidential listening, in local languages." }
+    { name: "Find A Helpline",         url: "https://findahelpline.com",                       note: "dirFind" },
+    { name: "IASP — Crisis Centres",   url: "https://www.iasp.info/crisis-centres-helplines/", note: "dirIasp" },
+    { name: "Befrienders Worldwide",   url: "https://befrienders.org",                         note: "dirBefrienders" }
   ],
   emergency: [
-    { where: "India, EU, and much of the world", num: "112" },
-    { where: "United States & Canada",           num: "911" },
-    { where: "United Kingdom",                   num: "999" },
-    { where: "Australia",                        num: "000" },
-    { where: "New Zealand",                      num: "111" }
+    { cc:["IN","EU"], where:"India, European Union", num:"112" },
+    { cc:["US","CA"], where:"United States, Canada", num:"911" },
+    { cc:["GB"],      where:"United Kingdom",        num:"999" },
+    { cc:["AU"],      where:"Australia",             num:"000" },
+    { cc:["NZ"],      where:"New Zealand",           num:"111" }
   ],
   regions: [
-    { id: "sa", label: "South Asia", lines: [
-      { country:"India",       org:"Tele-MANAS (Govt. of India)", num:"14416",          tel:"14416",        note:"24×7, free, 20+ languages" },
-      { country:"India",       org:"Vandrevala Foundation",       num:"+91 9999-666-555",tel:"+919999666555",note:"24×7, free, call or WhatsApp" },
-      { country:"India",       org:"AASRA",                       num:"+91 98204 66726",tel:"+919820466726",note:"24×7 volunteer-run" },
-      { country:"Bangladesh",  org:"Kaan Pete Roi",               num:"09612-119911",   tel:"09612119911",  note:"Emotional support" },
-      { country:"Pakistan",    org:"Umang",                       num:"0311-7786264",   tel:"03117786264",  note:"Trained volunteers" },
-      { country:"Sri Lanka",   org:"CCCline",                     num:"1333",           tel:"1333",         note:"24×7 free" },
-      { country:"Nepal",       org:"TUTH Suicide Hotline",        num:"1166",           tel:"1166",         note:"24×7" }
+    { id:"sa", lines: [
+      { cc:["IN"], country:"India",       org:"Tele-MANAS (Govt. of India)", num:"14416",           tel:"14416",         h:"24×7", n:["hnFree"] },
+      { cc:["IN"], country:"India",       org:"Vandrevala Foundation",       num:"+91 9999-666-555", tel:"+919999666555", h:"24×7", n:["hnFree"] },
+      { cc:["IN"], country:"India",       org:"AASRA",                       num:"+91 98204 66726", tel:"+919820466726", h:"24×7" },
+      { cc:["BD"], country:"Bangladesh",  org:"Kaan Pete Roi",               num:"09612-119911",    tel:"09612119911",   h:"15:00–03:00" },
+      { cc:["PK"], country:"Pakistan",    org:"Umang",                       num:"0311-7786264",    tel:"03117786264",   h:"24×7", n:["hnFree"] },
+      { cc:["LK"], country:"Sri Lanka",   org:"CCCline",                     num:"1333",            tel:"1333",          h:"24×7", n:["hnFree"] },
+      { cc:["NP"], country:"Nepal",       org:"National Suicide Prevention Helpline", num:"1166",   tel:"1166",          n:["hnVary"] }
     ]},
-    { id: "ap", label: "Asia-Pacific", lines: [
-      { country:"Australia",   org:"Lifeline",                    num:"13 11 14",       tel:"131114",       note:"24×7 crisis support" },
-      { country:"Australia",   org:"Beyond Blue",                 num:"1300 22 4636",   tel:"1300224636",   note:"24×7" },
-      { country:"New Zealand", org:"Need to Talk?",               num:"1737",           tel:"1737",         note:"Call or text, 24×7" },
-      { country:"Japan",       org:"TELL Lifeline",               num:"03-5774-0992",   tel:"0357740992",   note:"English-language support" },
-      { country:"Singapore",   org:"Samaritans of Singapore",     num:"1767",           tel:"1767",         note:"24×7" },
-      { country:"Philippines", org:"NCMH Crisis Hotline",         num:"1553",           tel:"1553",         note:"24×7 toll-free" },
-      { country:"Malaysia",    org:"Befrienders KL",              num:"03-7627 2929",   tel:"0376272929",   note:"24×7" }
+    { id:"ap", lines: [
+      { cc:["AU"], country:"Australia",   org:"Lifeline",                    num:"13 11 14",        tel:"131114",        h:"24×7" },
+      { cc:["AU"], country:"Australia",   org:"Beyond Blue",                 num:"1300 22 4636",    tel:"1300224636",    h:"24×7" },
+      { cc:["NZ"], country:"New Zealand", org:"Need to Talk?",               num:"1737",            tel:"1737",          h:"24×7", n:["hnFree","hnText"] },
+      { cc:["JP"], country:"Japan",       org:"TELL Lifeline (English)",     num:"03-5774-0992",    tel:"0357740992",    n:["hnVary"] },
+      { cc:["SG"], country:"Singapore",   org:"Samaritans of Singapore",     num:"1767",            tel:"1767",          h:"24×7", n:["hnFree"] },
+      { cc:["PH"], country:"Philippines", org:"NCMH Crisis Hotline",         num:"1553",            tel:"1553",          h:"24×7" },
+      { cc:["MY"], country:"Malaysia",    org:"Befrienders KL",              num:"03-7627 2929",    tel:"0376272929",    h:"24×7", n:["hnFree"] }
     ]},
-    { id: "eu", label: "Europe", lines: [
-      { country:"UK & Ireland",org:"Samaritans",                  num:"116 123",        tel:"116123",       note:"24×7, free" },
-      { country:"Many EU states", org:"Emotional support line",   num:"116 123",        tel:"116123",       note:"EU-harmonised number; availability varies by country" },
-      { country:"France",      org:"3114 — Souffrance & prévention", num:"3114",       tel:"3114",         note:"24×7 national line" },
-      { country:"Germany",     org:"Telefonseelsorge",            num:"0800 111 0 111", tel:"08001110111",  note:"24×7, free" },
-      { country:"Netherlands", org:"113 Zelfmoordpreventie",      num:"113",            tel:"113",          note:"24×7" }
+    { id:"eu", lines: [
+      { cc:["GB","IE"], country:"United Kingdom, Ireland", org:"Samaritans", num:"116 123",         tel:"116123",        h:"24×7", n:["hnFree"] },
+      { cc:["EU"], country:"European Union", org:"Emotional support line",   num:"116 123",         tel:"116123",        n:["hnVary"] },
+      { cc:["FR"], country:"France",      org:"3114 — Souffrance & prévention", num:"3114",         tel:"3114",          h:"24×7", n:["hnFree"] },
+      { cc:["DE"], country:"Germany",     org:"TelefonSeelsorge",            num:"0800 111 0 111",  tel:"08001110111",   h:"24×7", n:["hnFree"] },
+      { cc:["NL"], country:"Netherlands", org:"113 Zelfmoordpreventie",      num:"0800-0113",       tel:"08000113",      h:"24×7", n:["hnFree"] }
     ]},
-    { id: "am", label: "Americas", lines: [
-      { country:"USA & Canada",org:"Suicide & Crisis Lifeline",   num:"988",            tel:"988",          note:"Call or text, 24×7" },
-      { country:"Brazil",      org:"CVV",                         num:"188",            tel:"188",          note:"24×7, free" },
-      { country:"Mexico",      org:"Línea de la Vida",            num:"800 911 2000",   tel:"8009112000",   note:"24×7" },
-      { country:"Argentina",   org:"Salud Mental Responde",       num:"0800-345-1435",  tel:"08003451435",  note:"Free" }
+    { id:"am", lines: [
+      { cc:["US","CA"], country:"United States, Canada", org:"988 Suicide & Crisis Lifeline", num:"988", tel:"988",     h:"24×7", n:["hnFree","hnText"] },
+      { cc:["BR"], country:"Brazil",      org:"CVV",                         num:"188",             tel:"188",           h:"24×7", n:["hnFree"] },
+      { cc:["MX"], country:"Mexico",      org:"Línea de la Vida",            num:"800 911 2000",    tel:"8009112000",    h:"24×7", n:["hnFree"] },
+      { cc:["AR"], country:"Argentina",   org:"Centro de Asistencia al Suicida", num:"011 5275-1135", tel:"01152751135", n:["hnVary"] }
     ]},
-    { id: "af", label: "Africa & Middle East", lines: [
-      { country:"South Africa",org:"SADAG",                       num:"0800 567 567",   tel:"0800567567",   note:"24×7 free" },
-      { country:"Kenya",       org:"Befrienders Kenya",           num:"+254 722 178 177",tel:"+254722178177",note:"Emotional support" },
-      { country:"Nigeria",     org:"SURPIN",                      num:"+234 806 210 6493",tel:"+2348062106493",note:"Suicide research & prevention" },
-      { country:"Israel",      org:"ERAN",                        num:"1201",           tel:"1201",         note:"24×7" }
+    { id:"af", lines: [
+      { cc:["ZA"], country:"South Africa", org:"SADAG",                      num:"0800 567 567",    tel:"0800567567",    h:"24×7", n:["hnFree"] },
+      { cc:["KE"], country:"Kenya",       org:"Befrienders Kenya",           num:"+254 722 178 177", tel:"+254722178177", h:"09:00–17:00" },
+      { cc:["NG"], country:"Nigeria",     org:"SURPIN",                      num:"0800 078 7746",   tel:"08000787746",   h:"24×7", n:["hnFree"] },
+      { cc:["IL"], country:"Israel",      org:"ERAN",                        num:"1201",            tel:"1201",          h:"24×7", n:["hnFree"] }
     ]}
   ]
 };
@@ -118,13 +142,41 @@ const STORE_KEY = "psych-screener-history";
 const MOOD_KEY  = "psych-mood";
 const PREF_KEY  = "psych-prefs";
 let LANG = "en", T = null;
-let current = null, lastResult = null, advancing = false;
+let current = null, lastResult = null;
 
-function prefs(){ try{ return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; }catch(e){ return {}; } }
+/* What is on the phone is not a trusted source: it can be hand-edited, cut
+   short by a full disk, or written by another version of this app. So each
+   reader hands back the shape the rest of the page expects, or an empty
+   one, never simply whatever parsed. A history that was not a list used to
+   stop the home screen drawing its cards at all. */
+function readStore(key, ok, empty){
+  try{ const v = JSON.parse(localStorage.getItem(key)); return ok(v) ? v : empty; }catch(e){ return empty; }
+}
+function isObj(v){ return !!v && typeof v === "object" && !Array.isArray(v); }
+function prefs(){ return readStore(PREF_KEY, isObj, {}); }
 function savePrefs(p){ try{ localStorage.setItem(PREF_KEY, JSON.stringify(p)); }catch(e){} }
-function loadHistory(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }catch(e){ return []; } }
+/* hasOwnProperty, not a truthiness test: META["constructor"] is truthy too,
+   and is not an instrument */
+function known(inst){ return typeof inst === "string" && Object.prototype.hasOwnProperty.call(META, inst); }
+function bandIndex(inst, score){ return META[inst].bands.findIndex(([lo,hi])=> score >= lo && score <= hi); }
+function rawHistory(){ return readStore(STORE_KEY, Array.isArray, []); }
+/* Only what this version can draw. An entry from an instrument it does not
+   know stays in storage, untouched, for the version that does. The band is
+   worked out from the score every time, never read back: an entry saved
+   without one used to be labelled with the mildest band there is. */
+function loadHistory(){
+  return rawHistory().filter(e=>
+      isObj(e) && known(e.inst) && Number.isInteger(e.score) && e.score >= 0 && e.score <= META[e.inst].max &&
+      !!e.date && !isNaN(new Date(e.date).getTime()))
+    .map(e=>{
+      const bi = bandIndex(e.inst, e.score);
+      return Object.assign({}, e, { bandIdx:bi, sev:META[e.inst].bands[bi][2] });
+    });
+}
 function saveEntry(e){
-  const h = loadHistory(); h.push(e);
+  /* the same check-in saved again (an answer changed after the safety step)
+     takes its own place instead of being counted twice */
+  const h = rawHistory().filter(x=> !(x && x.inst === e.inst && x.date === e.date)); h.push(e);
   try{ localStorage.setItem(STORE_KEY, JSON.stringify(h)); }catch(err){}
   /* the card just taken is no longer due: redraw before home is seen again */
   renderCards();
@@ -154,6 +206,15 @@ const LANGS = [
   ["te", "తెలుగు",   "te"]
 ];
 
+/* A key a translation does not have yet reads in English, never in the
+   language the reader has just left: the loops below fill a node only when
+   there is something to fill it with, so switching from Hindi to Tamil used
+   to leave the Hindi words standing in a Tamil page. */
+function uiStr(k){
+  const en = window.I18N && window.I18N.en, v = T && T.ui[k];
+  return v !== undefined ? v : en ? en.ui[k] : undefined;
+}
+
 /* `after` runs once the language is on screen — otBuildLangs needs it,
    because replaying the opening before its caption exists shows the
    scene in the language the reader just rejected. */
@@ -173,25 +234,25 @@ function setLang(code, after){
   const p = prefs(); p.lang = code; savePrefs(p);
 
   document.querySelectorAll("[data-i18n]").forEach(el=>{
-    const v = T.ui[el.dataset.i18n];
+    const v = uiStr(el.dataset.i18n);
     if(typeof v === "string") el.textContent = v;
   });
   document.querySelectorAll("[data-i18n-html]").forEach(el=>{
-    const v = T.ui[el.dataset.i18nHtml];
+    const v = uiStr(el.dataset.i18nHtml);
     if(typeof v === "string") el.innerHTML = v;
   });
   /* placeholders and tooltips are text a person reads too — the safety plan
      is four inputs whose only instruction is the placeholder inside them. */
   document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{
-    const v = T.ui[el.dataset.i18nPlaceholder];
+    const v = uiStr(el.dataset.i18nPlaceholder);
     if(typeof v === "string") el.placeholder = v;
   });
   document.querySelectorAll("[data-i18n-title]").forEach(el=>{
-    const v = T.ui[el.dataset.i18nTitle];
+    const v = uiStr(el.dataset.i18nTitle);
     if(typeof v === "string") el.title = v;
   });
   document.querySelectorAll("[data-i18n-label]").forEach(el=>{
-    const v = T.ui[el.dataset.i18nLabel];
+    const v = uiStr(el.dataset.i18nLabel);
     if(typeof v === "string") el.setAttribute("aria-label", v);
   });
   document.getElementById("langsel").value = code;
@@ -212,11 +273,11 @@ function setLang(code, after){
   if(setBtn) setBtn.setAttribute("aria-label",
     code.toUpperCase() + " " + (T.ui.settings || "Settings") + " — " + (T.ui.langLabel || "Language") + ": " + T.label);
 
-  renderCards(); renderMood(); renderResources();
-  if(document.getElementById("transcript").childElementCount) guideStart();
+  renderCards(); renderMood(); renderResources(); renderStats(); planCall();
+  guideRedraw();
   if(typeof syncLede === "function") setTimeout(syncLede, 30);
   if(document.getElementById("view-history").classList.contains("active")) renderHistory();
-  if(current) renderQ();
+  if(current && testOpen()) redrawTest();
   if(lastResult && document.getElementById("view-results").classList.contains("active")) renderResults(false);
   hideMissing();
   if(window.Ooh) Ooh.lang();
@@ -285,19 +346,33 @@ function applyTheme(mode){
 }
 
 /* ════════ views ════════ */
+function viewNow(){ const v = document.querySelector(".view.active"); return v ? v.id.slice(5) : "home"; }
 function showView(name){
+  const from = viewNow();
+  hush();
+  /* before anything moves: where home was, for when Back returns to it */
+  if(from === "home" && name !== "home") homeY = window.scrollY;
+  if(from === "test" && name !== "test") leaveTest(name);
+  if(name === "home" && current) current.under = false;
+  /* paced breathing belongs to the screen it is on: it used to go on
+     sounding and buzzing underneath whatever was opened next, including
+     the questions of a check-in */
+  if(from === "guide" && name !== "guide") breatheStop();
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
   const v = document.getElementById("view-"+name);
   v.classList.add("active");
+  document.body.dataset.view = name;
   document.querySelectorAll("nav a[data-view]").forEach(a=>
     a.setAttribute("aria-current", a.dataset.view === name ? "page" : "false"));
   if(name === "history") renderHistory(true);
   if(name === "home") requestAnimationFrame(deckPaint);
   if(name === "summary") renderSummary();
-  if(name === "guide" && !document.getElementById("transcript").childElementCount) guideStart();
-  if(name !== "test"){ stopClock(); }
-  window.scrollTo(0,0);
-  v.focus();
+  if(name === "guide" && !document.getElementById("transcript").childElementCount) guideStart(true);
+  if(name === "results" || name === "resources") planPlace(name);
+  clockSync();
+  window.scrollTo({ top: name === "home" && backHome ? homeY : 0, behavior:"instant" });
+  backHome = false;
+  v.focus({ preventScroll:true });
   observeReveals();
   /* for motion.js (the wheel glide must not carry on past a screen change) */
   document.dispatchEvent(new CustomEvent("rk:view", { detail:name }));
@@ -306,6 +381,116 @@ function showView(name){
      anyone's answers. */
   if(window.RonakMusic){ if(name === "test") RonakMusic.hold("questions"); else RonakMusic.release("questions"); }
   if(window.Ooh) Ooh.view(name);
+  navSync();
+}
+
+/* ════════ the browser's Back ════════
+   This app never changes its address, so to the browser it was one page
+   with one entry, and Back meant leave: someone on question six who pressed
+   it to change question five landed on whatever site they had come from,
+   with their answers gone. On an Android phone it is the most used button
+   there is.
+
+   Now the browser's entries follow the screen. What is on screen decides
+   which places lie behind it (navWant), and navSync makes the browser's
+   entries match, by adding the ones that are missing or stepping back over
+   the ones that are not there any more. It never does both: browsers skip
+   an entry that a page moved on from without a tap. An entry carries only
+   its depth; what each depth stands for is kept here (navNames). The
+   address stays exactly as it was, and the last Back still leaves. */
+const VIEW_LINKS = ["home","guide","history","resources"];
+let navDepth = 0, navNames = ["home"], navRoot = "home", navMoving = 0;
+let homeY = 0, backHome = false;
+
+/* the places behind a check-in: where it was opened from, then each
+   question seen this time round */
+function testNames(){
+  const names = current.from ? ["home", current.from] : ["home"], stage = testStage();
+  if(stage === "primer") return names.concat("primer");
+  for(let i = current.base; i <= current.idx; i++) names.push(i);
+  return stage === "safe" ? names.concat("safe") : names;
+}
+function navWant(){
+  const v = viewNow();
+  if(v === navRoot) return [v];
+  navRoot = "home";
+  if(v === "home") return [v];
+  if(v === "test" && current) return testNames();
+  /* a look at Help in the middle of a check-in: Back returns to the
+     question, not past it */
+  const under = current && current.under ? testNames() : ["home"];
+  return under.concat(v === "summary" ? [sheetBack, v] : v);
+}
+function navSync(){
+  if(navMoving) return;
+  const want = navWant(), depth = want.length - 1;
+  if(depth < navDepth){
+    /* popstate ends the move; the timer is for a browser that sends none */
+    navMoving = setTimeout(()=>{ navMoving = 0; }, 800);
+    history.go(depth - navDepth);
+    return;
+  }
+  try{
+    while(navDepth < depth){
+      /* home's own scroll position is put back by showView, so the browser
+         must not have a second opinion about it */
+      history.scrollRestoration = "manual";
+      history.pushState({ rk:1, d:navDepth + 1 }, "");
+      navDepth++;
+    }
+    navNames = want;
+  }catch(e){ /* a browser refusing more entries: Back leaves, as it used to */ }
+}
+function navTo(name, drawn){
+  if(typeof name === "number" && current){
+    if(testOpen()){
+      current.goingBack = name < current.idx; current.idx = name;
+      testStage("question"); renderQ(); focusQ();
+    } else startTest(current.id, current.base);
+    return;
+  }
+  const v = name === "primer" && current ? null : document.getElementById("view-" + name) ? name : "home";
+  if(!v){ startTest(current.id); return; }
+  backHome = v === "home";
+  /* a phone that already slid the page across for a swipe does not need it
+     faded as well */
+  if(drawn) showView(v); else goView(v);
+}
+addEventListener("popstate", e=>{
+  const st = e.state;
+  if(!st || !st.rk){
+    /* a # typed into the address or followed from a link: the browser has
+       added an entry of its own. Take it over, and go where it points. */
+    navDepth++;
+    try{ history.replaceState({ rk:1, d:navDepth }, ""); }catch(err){}
+    if(VIEW_LINKS.includes(location.hash.slice(1))) showView(location.hash.slice(1)); else navSync();
+    return;
+  }
+  const from = navDepth;
+  navDepth = st.d;
+  if(!navDepth) try{ history.scrollRestoration = "auto"; }catch(err){}
+  if(navMoving){ clearTimeout(navMoving); navMoving = 0; navSync(); return; }
+  if(navDepth < from){ toggleSettings(false); navTo(navNames[navDepth], e.hasUAVisualTransition); return; }
+  /* Forward: on to a question already answered, or nowhere */
+  if(navDepth === from + 1 && testOpen() && current && testStage() === "question" &&
+     current.answers[current.idx] !== null && current.idx < current.answers.length - 1){
+    current.idx++; renderQ(); focusQ();
+  } else navSync();
+});
+/* a reload in the middle of something starts again from home, so the entries
+   above it go too */
+function navStart(){
+  const st = history.state;
+  if(st && st.rk && st.d > 0){ navDepth = st.d; navSync(); return; }
+  try{ history.replaceState({ rk:1, d:0 }, ""); }catch(e){}
+}
+
+/* On Android, Back closes what is open on top of the page before it moves
+   the page. The browser says so through a CloseWatcher; where there is none
+   this does nothing, and Escape and the buttons work as they always did. */
+function backCloses(close){
+  try{ if("CloseWatcher" in window){ const w = new CloseWatcher(); w.onclose = close; return w; } }catch(e){}
+  return { destroy(){} };
 }
 
 /* ════════ home cards ════════ */
@@ -673,28 +858,80 @@ function optsFor(id, qi){
     : t.opts.map((label,i)=>[label,i]);
 }
 
-function startTest(id){
-  const t = T.inst[id];
-  current = { id, answers:new Array(t.q.length).fill(null), idx:0, t0:Date.now(), goingBack:false };
+/* `current` is the check-in in progress: its answers, where it is, and how
+   long it has really taken (the clock, below). It outlives a look at another
+   screen. Someone five answers into a PHQ-9 who opens Help to read a number,
+   and comes back to the same check-in within half an hour, finds their
+   answers where they left them; they used to be thrown away without a word.
+   Cancel ends it, and so does finishing it. */
+const RESUME_MS = 30 * 60 * 1000;
+function testOpen(){ return document.getElementById("view-test").classList.contains("active"); }
+
+/* The check-in screen is in one of three states: the primer, a question, or
+   the safety step. The number, the progress rail and Back/Cancel all
+   describe a question, so they are only there with one: on the primer an
+   empty numbered box and a zero-length bar read as something failing to
+   load, and Back/Cancel would be a third and fourth way to leave a panel
+   that already offers one. */
+function testStage(stage){
+  if(!stage) return !document.getElementById("primer").hidden ? "primer"
+                  : !document.getElementById("safeNow").hidden ? "safe" : "question";
+  document.getElementById("primer").hidden = stage !== "primer";
+  document.querySelector(".tokenbar").hidden = stage !== "question";
+  document.querySelector("#view-test .actionrow").hidden = stage !== "question";
+  document.body.dataset.step = stage;
+  if(stage !== "safe") hideSafeNow();
+  return stage;
+}
+
+function startTest(id, base){
+  const t = T.inst[id], from = viewNow();
+  const resume = current && current.id === id && current.leftAt &&
+                 Date.now() - current.leftAt < RESUME_MS && current.answers.some(v=> v !== null);
+  if(!resume) current = { id, answers:new Array(t.q.length).fill(null), idx:0, ms:0, since:0, leftAt:0, savedAt:null };
+  current.leftAt = 0;
+  current.under = false;
+  current.goingBack = false;
+  /* what lies behind this check-in for the browser's Back: the first
+     question shown this time round, and the screen it was opened from.
+     `base` is only passed by Back itself, returning to one that was left. */
+  if(base === undefined || !resume){
+    current.base = current.idx;
+    current.from = ["guide","results"].includes(from) ? from : null;
+  }
   document.getElementById("testTag").textContent = t.tag + " · " + t.name;
   document.getElementById("testIntro").textContent = t.intro;
   document.getElementById("testPeriod").textContent = t.period;
-  startClock();
   /* The primer sits between setup and the first question. It reuses this
      same view, so there is no new route and the token bar and Cancel are
      the ones already here. Counts and duration are read from the
      instrument itself, so the panel cannot drift out of sync with it.
      Shown the first time each instrument is opened, not on every run —
      a person taking PHQ-9 weekly does not need telling four times. */
-  if(primerSeen(id)){
-    document.getElementById("primer").hidden = true;
-    document.querySelector(".tokenbar").hidden = false;
-    document.querySelector(".actionrow").hidden = false;
-    renderQ();
-  } else {
-    showPrimer(id);
-  }
+  if(primerSeen(id)){ testStage("question"); renderQ(); }
+  else showPrimer(id);
   showView("test");
+}
+
+/* the language changed under an open check-in: the same state, in new words.
+   It used to draw a question over whichever state was showing, so the primer
+   and the safety step ended up with one underneath them. */
+function redrawTest(){
+  const stage = testStage();
+  if(stage === "primer") showPrimer(current.id, true);
+  else if(stage === "safe") document.getElementById("safeNowLines").innerHTML = dialLines();
+  else renderQ();
+}
+
+/* Leaving the questions, whichever way: quiet, with the clock stopped and
+   the safety step put away. It used to stay up, so the next check-in opened
+   underneath it. */
+function leaveTest(to){
+  hideSafeNow();
+  stopClock();
+  if(!current) return;
+  if(current.savedAt) current = null;
+  else { current.leftAt = Date.now(); current.under = to !== "home"; }
 }
 
 const PRIMER_KEY = "psych-seen-primer";
@@ -725,13 +962,16 @@ function fillLi(id, key){
   el.textContent = v;
   el.hidden = !v;
 }
-function showPrimer(id){
+/* quiet: redrawn in place (a language change, English arriving), so the
+   focus stays wherever the reader has it */
+function showPrimer(id, quiet){
   const t = T.inst[id];
   /* English is not guaranteed loaded for a Hindi reader — one language is
      the whole point of the split — so fetch it if the fallback needs it,
-     the same way the clinical sheet does. */
+     the same way the clinical sheet does. Only if the primer is still up
+     when it arrives: it used to come back on top of question one. */
   if(typeof T.ui.primerPrivate !== "string" && !(window.I18N && window.I18N.en)){
-    loadLang("en", ()=> showPrimer(id));
+    loadLang("en", ()=>{ if(current && current.id === id && testStage() === "primer") showPrimer(id, true); });
   }
   document.getElementById("primerHead").textContent = t.meta;
   fillLi("primerPrivate", "primerPrivate");
@@ -739,53 +979,78 @@ function showPrimer(id){
   fillLi("primerNot",     "primerNot");
   document.getElementById("primerStart").textContent   = T.ui.start;
   document.getElementById("primerBack").textContent    = primerText("primerBack") || T.ui.cancel;
-  document.getElementById("primer").hidden = false;
+  testStage("primer");
   document.getElementById("qcard").innerHTML = "";
   document.getElementById("progress").textContent = "";
   document.getElementById("testHead").style.display = "none";
-  /* The token chip, the progress rail and the Back/Cancel row all describe
-     a question that is not on screen yet — an empty numbered box and a
-     zero-length bar read as something failing to load. They come back with
-     the first question. Back/Cancel would also be a third and fourth way
-     to leave a panel that already offers one. */
-  document.querySelector(".tokenbar").hidden = true;
-  document.querySelector(".actionrow").hidden = true;
-  setTimeout(()=> document.getElementById("primerStart").focus(), 80);
+  /* the heading, not the button: focus on the button scrolled the page down to
+     it, past the facts this screen exists to say */
+  if(!quiet){
+    openAt("primer", true);
+    setTimeout(()=> document.getElementById("primerHead").focus({ preventScroll:true }), 80);
+  }
+}
+/* Puts the top of a panel just under the helpline strip. `ifNeeded` leaves
+   the page alone when the whole panel is on the screen already. */
+let stripH = 0;                    /* kept by trackChrome; 0 where it scrolls away */
+function openAt(id, ifNeeded){
+  const r = document.getElementById(id).getBoundingClientRect();
+  if(ifNeeded && r.top >= 0 && r.bottom <= innerHeight - 8) return;
+  window.scrollBy({ top: r.top - stripH - 12, behavior:"instant" });
 }
 document.getElementById("primerStart").addEventListener("click", ()=>{
   if(!current) return;
   primerMark(current.id);
-  document.getElementById("primer").hidden = true;
-  document.querySelector(".tokenbar").hidden = false;
-  document.querySelector(".actionrow").hidden = false;
+  testStage("question");
   renderQ();
-  setTimeout(()=>{ const b=document.querySelector("#qcard .bigopts button"); if(b) b.focus(); }, 60);
+  setTimeout(focusQ, 60);
 });
 document.getElementById("primerBack").addEventListener("click", ()=>{
   /* Same exit the Cancel button takes — going back to the list before you
      have answered anything is not a cancellation worth ceremony. */
-  document.getElementById("primer").hidden = true;
-  stopClock(); current = null; showView("home");
+  testStage("question");
+  current = null; showView("home");
 });
 
-/* elapsed clock — quiet, monospace, no pressure; feeds the results reveal */
+/* Elapsed clock — quiet, monospace, no pressure; feeds the results reveal.
+   It counts time spent with the questions and nothing else. The primer, a
+   phone in a pocket, a look at Help and the safety step all used to count,
+   so a result could thank someone for 41 minutes of attention that was
+   mostly a bus ride. */
 let clockTimer = null;
 function mmss(ms){
   const s = Math.max(0, Math.round(ms/1000));
   return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
 }
-function startClock(){
-  stopClock();
-  const el = document.getElementById("tkClock");
-  const tick = ()=>{ if(current) el.textContent = mmss(Date.now() - current.t0); };
-  tick();
-  clockTimer = setInterval(tick, 1000);
+function clockTick(){
+  if(current) document.getElementById("tkClock").textContent =
+    mmss(current.ms + (current.since ? Date.now() - current.since : 0));
 }
-function stopClock(){ if(clockTimer){ clearInterval(clockTimer); clockTimer = null; } }
+function stopClock(){
+  if(clockTimer){ clearInterval(clockTimer); clockTimer = null; }
+  if(current && current.since){ current.ms += Date.now() - current.since; current.since = 0; }
+}
+/* running exactly while a question is on the screen and the screen is on */
+function clockSync(){
+  if(!current || document.hidden || !testOpen() || !document.getElementById("qcard").firstChild){ stopClock(); return; }
+  if(!current.since) current.since = Date.now();
+  if(!clockTimer) clockTimer = setInterval(clockTick, 1000);
+  clockTick();
+}
+document.addEventListener("visibilitychange", clockSync);
+
+/* the voice stops when the question it was reading is answered or left. It
+   used to go on reading the last one over the next, over the safety step and
+   over the results. */
+let spoke = false;
+function hush(){ if(spoke) window.speechSynthesis.cancel(); }
 
 function readQuestionAloud(text){
   if(!('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
+  /* a second tap while it is speaking is a request for quiet */
+  const btn = document.getElementById("qSpeakBtn"), again = btn && btn.classList.contains("speaking");
+  hush();
+  if(again){ btn.classList.remove("speaking"); return; }
   const utter = new SpeechSynthesisUtterance(text);
   const langMap = { en:'en-IN', hi:'hi-IN', mr:'mr-IN', bn:'bn-IN', ta:'ta-IN', te:'te-IN' };
   /* LANG is the app's language variable, set by setLang. The name this line
@@ -797,16 +1062,37 @@ function readQuestionAloud(text){
   /* Some of these voices are not installed on every phone, and a silent
      button is indistinguishable from a broken one — which is exactly how
      this feature spent its whole life. Mark it while it runs. */
-  const btn = document.getElementById("qSpeakBtn");
   if(btn){
     utter.onstart = ()=> btn.classList.add("speaking");
     utter.onend   = ()=> btn.classList.remove("speaking");
     utter.onerror = ()=> btn.classList.remove("speaking");
   }
+  spoke = true;
   window.speechSynthesis.speak(utter);
 }
 
+/* Focus goes to the answer already given, or to the first one. "The first
+   button in the card" was the speaker, so anyone using a keyboard or a
+   screen reader had to step past it on every question. And if the last
+   question was tall enough to scroll, the next one starts from its first
+   line, clear of the bar above it, not from wherever the thumb was. */
+function focusQ(){
+  const b = document.querySelector('#qcard .bigopts button[tabindex="0"]');
+  if(!b) return;
+  b.focus({ preventScroll:true });
+  /* A question opens with its first words under the bar and as many of its
+     answers as the screen has room for. The first one opens a little higher,
+     at "over the last 2 weeks": that line is part of every question after it,
+     and a small phone used to scroll straight past it. */
+  const first = current.idx ? document.querySelector("#qcard .qbox") : document.getElementById("testHead");
+  const under = stripH + document.querySelector(".tokenbar").offsetHeight + 10;
+  const top = first.getBoundingClientRect().top;
+  if(top < under || document.querySelector("#qcard .qbox").getBoundingClientRect().bottom > innerHeight)
+    window.scrollBy({ top: top - under, behavior:"instant" });
+}
+
 function renderQ(){
+  hush();
   const t = T.inst[current.id], i = current.idx, n = t.q.length;
   const opts = optsFor(current.id, i);
   document.getElementById("testTag").textContent = t.tag + " · " + t.name;
@@ -848,7 +1134,10 @@ function renderQ(){
   card.innerHTML = '<p class="qtext" id="qLabel"><span class="qnum">Q'+(i+1)+'</span>'+esc(t.q[i])+'</p>'+speechBtn;
   if(speechAvail){
     const sb = card.querySelector("#qSpeakBtn");
-    if(sb) sb.addEventListener("click", (e)=>{ e.stopPropagation(); readQuestionAloud(t.q[i]); });
+    /* the answers too: someone who cannot read the question cannot read
+       what they are choosing between either */
+    if(sb) sb.addEventListener("click", (e)=>{ e.stopPropagation();
+      readQuestionAloud([t.q[i]].concat(opts.map(o=> o[0])).join(". ")); });
   }
   const group = document.createElement("div");
   group.className = "bigopts";
@@ -876,12 +1165,16 @@ function renderQ(){
   const holder = document.getElementById("qcard");
   holder.innerHTML = "";
   holder.appendChild(card);
+  clockSync();
+  if(testOpen()) navSync();
 }
 
 function selectOpt(val, btn){
-  if(advancing) return;
-  advancing = true;
-  current.answers[current.idx] = val;
+  const run = current, at = run ? run.idx : 0;
+  if(!run || run.busy) return;
+  run.busy = true;
+  hush();
+  run.answers[at] = val;
   btn.parentElement.querySelectorAll("button").forEach(b=>{
     b.setAttribute("aria-checked","false"); b.classList.remove("picked");
   });
@@ -897,20 +1190,29 @@ function selectOpt(val, btn){
      motionless screen, nine times over in a PHQ-9. They get the aria
      state change immediately and the next question straight after. */
   setTimeout(()=>{
-    advancing = false;
-    const n = T.inst[current.id].q.length;
-    /* The self-harm item, endorsed at any level, interrupts here — before
-       the next question and before any score. The answer is already in
-       current.answers, so nothing is lost whichever way they go. */
-    const meta = META[current.id];
-    if(meta && meta.safetyIdx === current.idx && val > 0){ showSafeNow(); return; }
-    if(current.idx < n-1){ current.idx++; renderQ(); document.querySelector("#qcard button").focus(); }
-    else scoreTest();
+    run.busy = false;
+    /* cancelled, stepped back or replaced by another check-in in that beat:
+       this answer is no longer what the screen is waiting for */
+    if(current !== run || run.idx !== at) return;
+    const last = at === run.answers.length - 1;
+    /* Recorded first, whatever is shown next. The self-harm item is the last
+       question of the PHQ-9, so answering it completes the check-in, and the
+       safety step tells the person their answer "has been recorded either
+       way". It was not: choosing the helplines from there saved nothing. */
+    if(last) recordTest();
+    if(!testOpen()){ if(last) current = null; return; }
+    /* The self-harm item, endorsed at any level, interrupts here: before the
+       next question and before any score. */
+    if(META[run.id].safetyIdx === at && val > 0) showSafeNow();
+    else if(last) showResult();
+    else { run.idx++; renderQ(); focusQ(); }
   }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 60 : 240);
 }
 
 document.addEventListener("keydown", e=>{
-  if(!current || !document.getElementById("view-test").classList.contains("active")) return;
+  if(!current || !testOpen()) return;
+  /* Ctrl+2 is "the second tab" and a held-down key is one press, not nine */
+  if(e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
   if(e.target.matches("input,select,textarea")) return;
   const k = parseInt(e.key,10);
   const btns = document.querySelectorAll("#qcard .bigopts button");
@@ -924,7 +1226,7 @@ function dialLines(){
   return [["tel:14416", T.ui.lineTelemanas],
           ["tel:+919999666555", T.ui.lineVandrevala],
           ["tel:112", T.ui.lineEmergency]]
-    .map(([href,label])=> '<a href="'+href+'">'+esc(label||href.replace("tel:",""))+'</a>')
+    .map(([href,label])=> '<a href="'+href+'"><span>'+wholeNumbers(label||href.replace("tel:",""))+'</span></a>')
     .join("");
 }
 
@@ -933,62 +1235,87 @@ function dialLines(){
    number, and the crisis strip at the top of every page stays reachable
    throughout. */
 function showSafeNow(){
-  const box = document.getElementById("safeNow");
+  hush();
   document.getElementById("safeNowLines").innerHTML = dialLines();
   document.getElementById("qcard").innerHTML = "";
   document.getElementById("progress").textContent = "";
-  document.querySelector(".tokenbar").hidden = true;
-  document.querySelector("#view-test .actionrow").hidden = true;
-  box.hidden = false;
+  testStage("safe");
+  document.getElementById("safeNow").hidden = false;
+  clockSync();
   /* the safety step gets silence: no music under it */
   if(window.RonakMusic) RonakMusic.hold("crisis");
-  setTimeout(()=> document.getElementById("safeNowHelp").focus(), 80);
+  /* It opens at its first words. Focus used to go to the button at the foot
+     of the panel, and on every phone that scrolled the message, and the first
+     number under it, off the top of the screen. The heading takes it instead:
+     a screen reader starts at the beginning, and the next stop is Tele-MANAS. */
+  openAt("safeNow");
+  setTimeout(()=> document.getElementById("safeNowTitle").focus({ preventScroll:true }), 80);
+  navSync();
 }
 function hideSafeNow(){
   document.getElementById("safeNow").hidden = true;
   if(window.RonakMusic) RonakMusic.release("crisis");
-  document.querySelector(".tokenbar").hidden = false;
-  document.querySelector("#view-test .actionrow").hidden = false;
 }
 document.getElementById("safeNowGo").addEventListener("click", ()=>{
   if(!current) return;
-  hideSafeNow();
-  const n = T.inst[current.id].q.length;
-  if(current.idx < n-1){ current.idx++; renderQ();
-    const b = document.querySelector("#qcard button"); if(b) b.focus(); }
-  else scoreTest();
+  if(current.savedAt){ showResult(); return; }
+  testStage("question");
+  current.idx++; renderQ(); focusQ();
 });
-document.getElementById("safeNowHelp").addEventListener("click", ()=>{
-  hideSafeNow();
-  /* Leaving mid-screener is allowed and costs them nothing: the answers so
-     far are not scored, because a partial screener has no valid score. */
-  stopClock(); current = null;
-  showView("resources");
-});
+/* Going to the helplines from here costs nothing: a completed check-in is
+   already saved and waiting in History, and one that is not complete is
+   kept, unscored, because a partial screener has no valid score. */
+document.getElementById("safeNowHelp").addEventListener("click", ()=> showView("resources"));
 
-function scoreTest(){
-  const id = current.id, meta = META[id], t = T.inst[id];
-  let score = 0, safetyFlag = false;
-  current.answers.forEach((v,i)=>{
-    score += v;
-    if(meta.safetyIdx === i && v > 0) safetyFlag = true;
-  });
-  const bi = meta.bands.findIndex(([lo,hi])=> score >= lo && score <= hi);
-  const sev = meta.bands[bi][2];
+/* Scores the answers and saves them, the moment the last question is
+   answered. If an answer is changed after that (back out of the safety step
+   to the question before it), the same check-in is saved again in its own
+   place: the date is its identity, so it keeps the one it first got. */
+function recordTest(){
+  const run = current, id = run.id, meta = META[id];
   stopClock();
+  const score = run.answers.reduce((sum,v)=> sum + v, 0);
+  const safetyFlag = meta.safetyIdx != null && run.answers[meta.safetyIdx] > 0;
+  const bi = bandIndex(id, score), sev = meta.bands[bi][2];
+  if(!run.savedAt) run.savedAt = new Date().toISOString();
   lastResult = {
-    inst:id, score, sev, bandIdx:bi, safetyFlag, elapsedMs:Date.now() - current.t0,
-    date:new Date().toISOString(), rescreenDays:RESCREEN_DAYS[sev]
+    inst:id, score, sev, bandIdx:bi, safetyFlag, elapsedMs:run.ms,
+    date:run.savedAt, rescreenDays:RESCREEN_DAYS[sev], lang:LANG
   };
   /* Item-level answers are stored, not just the total. A clinician can do
      very little with "PHQ-9 = 14"; the same 14 built from sleep and appetite
      is a different consultation from one built from hopelessness and
-     anhedonia. This is the whole point of the clinical summary. */
-  lastResult.answers = current.answers.slice();
-  saveEntry({ inst:id, score, sev, bandIdx:bi, safetyFlag, date:lastResult.date,
-              ans:current.answers.slice() });
+     anhedonia. This is the whole point of the clinical summary. The language
+     goes with them, because the summary states which one was used. */
+  lastResult.answers = run.answers.slice();
+  saveEntry({ inst:id, score, sev, bandIdx:bi, safetyFlag, date:lastResult.date, lang:LANG,
+              ans:run.answers.slice() });
+}
+function showResult(){
+  hideSafeNow();
+  current = null;
   renderResults(true);
   showView("results");
+}
+
+/* The PHQ-4 is two screens in one: two questions about anxiety (the GAD-2)
+   and two about low mood (the PHQ-2), each out of 6 with a cut point of its
+   own at 3. A total under 6 can hide a pair well over its cut point: 2 and 2
+   on the anxiety questions and nothing else totals 4. */
+const PAIR_CUT = 3;
+function pairs(r){
+  const a = r.answers || r.ans;
+  return r.inst === "phq4" && Array.isArray(a) && a.length === 4 ? { gad2:a[0] + a[1], phq2:a[2] + a[3] } : null;
+}
+function screenPositive(r){
+  const meta = META[r.inst], p = pairs(r);
+  return (meta.inverse ? r.score <= meta.cutoff : r.score >= meta.cutoff) ||
+         !!p && (p.gad2 >= PAIR_CUT || p.phq2 >= PAIR_CUT);
+}
+/* the full questionnaire for whichever pair reached its cut point */
+function nextScreens(r){
+  const p = pairs(r);
+  return p ? [p.gad2 >= PAIR_CUT && "gad7", p.phq2 >= PAIR_CUT && "phq9"].filter(Boolean) : [];
 }
 
 function renderResults(animate){
@@ -1017,6 +1344,19 @@ function renderResults(animate){
   document.getElementById("resMeaning").textContent = T.ui.meanings[r.sev] + extra;
   document.getElementById("safetyBox").style.display = r.safetyFlag ? "block" : "none";
 
+  /* "If it flags anything, it points you to the full screeners": it named
+     them in a sentence and left the reader to go and find them. */
+  const next = document.getElementById("resNext");
+  next.textContent = "";
+  nextScreens(r).forEach(id=>{
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = '<span class="resnext-k">' + esc(T.inst[id].tag) + '</span>' + esc(fmt(T.ui.guideTake, { name:T.inst[id].name }));
+    b.addEventListener("click", ()=> startTest(id));
+    next.appendChild(b);
+  });
+  next.hidden = !next.firstChild;
+
   document.getElementById("accStepsSum").textContent  = T.ui.whatToDo;
   document.getElementById("accDoctorSum").textContent = T.ui.doctorTitle;
   document.getElementById("resSteps").innerHTML  = T.guidance[r.sev].map(s=>"<li>"+esc(s)+"</li>").join("");
@@ -1033,7 +1373,7 @@ function renderResults(animate){
     tc.style.display = "";
   } else tc.style.display = "none";
 
-  const d = new Date(); d.setDate(d.getDate() + r.rescreenDays);
+  const d = dueDate(r);
   document.getElementById("resRescreen").innerHTML =
     "<b>"+esc(fmt(T.ui.rescreenOn,{date:dateStr(d,{weekday:"long",day:"numeric",month:"long"})}))+"</b> " +
     esc(fmt(T.ui.rescreenTail,{n:r.rescreenDays}));
@@ -1089,23 +1429,48 @@ function animateScore(target){
   })(t0);
 }
 
-/* ════════ .ics reminder ════════ */
+/* ════════ the reminder, as a calendar file ════════
+   A calendar is a shared place: a lock screen, a family tablet, a work
+   account that syncs. The event used to carry the questionnaire's name as
+   its title and the score in its notes, from the app that promises nothing
+   leaves the phone. It says now only that there is a follow-up, and where.
+
+   And it goes off in the morning. It was an all-day event with an alarm one
+   hour before, which is eleven at night. */
+function dueDate(r){
+  const d = new Date(r.date);
+  d.setDate(d.getDate() + (r.rescreenDays || RESCREEN_DAYS[r.sev] || 28));
+  return d;
+}
+function saveFile(name, type, text){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; a.click();
+  setTimeout(()=> URL.revokeObjectURL(a.href), 10000);
+}
+function icsText(v){ return String(v).replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n"); }
+/* 75 bytes to a line, and no letter split across two: a Hindi one is three */
+function icsFold(line){
+  const enc = new TextEncoder();
+  let out = "", n = 0;
+  for(const ch of line){
+    const w = enc.encode(ch).length;
+    if(n + w > 75){ out += "\r\n "; n = 1; }
+    out += ch; n += w;
+  }
+  return out;
+}
 function downloadReminder(){
   if(!lastResult) return;
-  const t = T.inst[lastResult.inst], meta = META[lastResult.inst];
-  const d = new Date(); d.setDate(d.getDate() + lastResult.rescreenDays);
-  const stamp = d.toISOString().slice(0,10).replace(/-/g,"");
-  const now = new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
-  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Ronak//EN","BEGIN:VEVENT",
-    "UID:"+Date.now()+"@psych-screener","DTSTAMP:"+now,"DTSTART;VALUE=DATE:"+stamp,
-    "SUMMARY:"+t.name+" — "+T.ui.histEyebrow,
-    "DESCRIPTION:"+T.ui.whyRescreen.replace(/[,;\\]/g,"\\$&").slice(0,400)+" ("+lastResult.score+"/"+meta.max+")",
-    "BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY","DESCRIPTION:"+t.name,"END:VALARM",
-    "END:VEVENT","END:VCALENDAR"].join("\r\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));
-  a.download = "rescreen-reminder.ics"; a.click();
-  URL.revokeObjectURL(a.href);
+  const day = dkey(dueDate(lastResult)).replace(/-/g, ""), title = icsText("Ronak — " + T.ui.histEyebrow);
+  const now = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  saveFile("ronak-reminder.ics", "text/calendar", ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ronak//EN", "BEGIN:VEVENT",
+    "UID:" + Date.now() + "@ronak", "DTSTAMP:" + now,
+    /* no time zone: nine in the morning wherever the phone is */
+    "DTSTART:" + day + "T090000", "DURATION:PT10M", "TRANSP:TRANSPARENT",
+    "SUMMARY:" + title, "URL:" + SITE_URL, "DESCRIPTION:" + icsText(SITE_URL),
+    "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:" + title, "END:VALARM",
+    "END:VEVENT", "END:VCALENDAR"].map(icsFold).join("\r\n") + "\r\n");
 }
 
 /* ════════ clinical summary ════════
@@ -1133,9 +1498,9 @@ const PROV = {
   phq4: {
     full:"PHQ-4 — ultra-brief combined screen",
     domain:"Depression and anxiety, triage only",
-    cut:"≥6",
+    cut:"≥6 in total, or ≥3 on either pair of items",
     bands:"3 / 6 / 9 = mild / moderate / severe",
-    ops:"Validated in 2,149 patients (Kroenke et al., Psychosomatics 2009). A JAMA individual-participant meta-analysis found two-stage screening — brief screen, then full PHQ-9 — retains sensitivity while cutting respondent burden by more than half (Levis et al., JAMA 2020).",
+    ops:"Validated in 2,149 patients (Kroenke et al., Psychosomatics 2009). Each pair also stands alone at a cut point of 3 out of 6: the depression pair (PHQ-2) had 83% sensitivity and 92% specificity for major depression (Kroenke et al., Med Care 2003), and the anxiety pair (GAD-2) an AUC of 0.80 to 0.91 across four anxiety disorders (Kroenke et al., Ann Intern Med 2007). A JAMA individual-participant meta-analysis found two-stage screening — brief screen, then full PHQ-9 — retains sensitivity while cutting respondent burden by more than half (Levis et al., JAMA 2020).",
     lic:"Public domain. No permission required.",
     caveat:"This is a triage instrument. It indicates whether a fuller screen is warranted; it does not itself estimate severity."
   },
@@ -1144,7 +1509,7 @@ const PROV = {
     domain:"Well-being (positively framed)",
     cut:"≤50 on the 0–100 scale, i.e. a raw score of 12 or below",
     bands:"Raw 0–25, multiplied by 4 for the 0–100 percentage. 18+ / 13–17 / 7–12 / 0–6 = good / moderate / low / very low",
-    ops:"Reported as free to use and among the most widely applied well-being measures in mental health settings (Lara-Cabrera et al., J Adv Nurs 2020). A cut-off below 50 identified psychological symptoms with 84% sensitivity and 59% specificity, AUC 0.82, in a validation of the Farsi version (Mortazavi et al., 2015).",
+    ops:"A systematic review of 213 articles found it a sensitive and specific screen for depression, applied successfully across many fields of study (Topp et al., Psychother Psychosom 2015). In 341 pregnant women in Iran, a score below 50 on the 0–100 scale identified psychological symptoms with 84% sensitivity and 59% specificity, AUC 0.82 (Farsi version; Mortazavi et al., Turk Psikiyatri Derg 2015).",
     lic:"Free to use. Derived from WHO material; this project is not affiliated with, endorsed by, or connected to the World Health Organization.",
     /* The direction reversal is the single most likely thing to be misread
        on a sheet full of instruments that run the other way. */
@@ -1165,13 +1530,26 @@ const PROV = {
   }
 };
 
+const ANSWERED_IN = { en:"English", hi:"Hindi", mr:"Marathi", bn:"Bengali", ta:"Tamil", te:"Telugu" };
+function answeredIn(r){ return Object.prototype.hasOwnProperty.call(ANSWERED_IN, r.lang) ? ANSWERED_IN[r.lang] : ""; }
+
+/* What this screen can and cannot say about risk when nothing was endorsed.
+   Four of the five instruments never ask about self-harm, and the note to a
+   doctor used to report "critical safety flags: none endorsed" for them:
+   reassurance about a question nobody had been asked. */
+function selfHarmLine(r){
+  return META[r.inst].safetyIdx != null
+    ? "Item "+(META[r.inst].safetyIdx + 1)+" (thoughts of being better off dead or of self-harm): not endorsed."
+    : "Not asked. This instrument has no question about self-harm or suicide, so this result says nothing about that risk.";
+}
+
 function buildSheet(r){
   const meta = META[r.inst], t = T.inst[r.inst], p = PROV[r.inst];
   const en = window.I18N.en, ten = en.inst[r.inst];
   const bi = r.bandIdx, band = t.bands[bi], bandEn = ten.bands[bi];
   /* fresh results carry `answers`; entries read back from storage carry `ans` */
   const ans = r.answers || r.ans || [];
-  const crossed = meta.inverse ? r.score <= meta.cutoff : r.score >= meta.cutoff;
+  const crossed = screenPositive(r), pr = pairs(r);
   const dt = new Date(r.date);
   const dstr = dt.toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
   const bilingual = LANG !== "en";
@@ -1181,17 +1559,31 @@ function buildSheet(r){
      +   '<div class="sh-kicker">Clinical summary · self-administered screen · not a diagnosis</div>'
      +   "<h2>"+esc(p.full)+"</h2>"
      +   '<div class="sh-meta">'+esc(p.domain)+" · completed "+esc(dstr)
-     +     " · answered in "+esc(en.label ? (window.I18N[LANG].label || LANG) : LANG)+"</div>"
+     /* the language it was answered in, saved with the answers. This used to
+        print whichever language the app happens to be in now, so a check-in
+        done in Hindi and printed in English claimed to have been answered
+        in English: which translation was used changes how it is read. */
+     +     (answeredIn(r) ? " · answered in "+answeredIn(r) : "")+"</div>"
      + "</div>";
 
   h += "<h3>Result</h3>"
      + '<div class="sh-score"><span class="n">'+r.score+"</span>"
      +   '<span class="sh-meta">out of '+meta.max+" · clinical cut point "+esc(p.cut)+"</span></div>"
      + '<p class="sh-verdict">'+esc(bandEn)+(bilingual ? ' <span class="alt">'+esc(band)+"</span>" : "")+"</p>"
+     /* WHO-5 is positive at or BELOW its cut point, and this sentence used to
+        be written for scales that run the other way: a score of 3 out of 25,
+        very low well-being, was described as "above the cut point". */
      + '<p class="sh-prov">'+(crossed
-         ? "At or above the published cut point. A screen is not a diagnosis; it indicates that a clinical assessment is warranted."
-         : "Below the published cut point. A negative screen does not rule out a condition, particularly where the patient reports distress.")
+         ? (meta.inverse ? "At or below" : pr && r.score < meta.cutoff ? "The total is below 6, but one pair of items is at or above"
+                                         : "At or above")
+           + " the published cut point. A screen is not a diagnosis; it indicates that a clinical assessment is warranted."
+         : (meta.inverse ? "Above" : "Below")
+           + " the published cut point. A negative screen does not rule out a condition, particularly where the patient reports distress.")
      + "</p>";
+
+  if(pr) h += '<p class="sh-prov">Anxiety pair (GAD-2, items 1–2): <strong>'+pr.gad2+" of 6</strong>. "
+            + "Depression pair (PHQ-2, items 3–4): <strong>"+pr.phq2+" of 6</strong>. Each has its own cut point of 3; "
+            + "where one is reached, the full questionnaire for it (GAD-7 or PHQ-9) is the next screen.</p>";
 
   if(p.caveat) h += '<div class="sh-note"><strong>Read with care.</strong> '+esc(p.caveat)+"</div>";
 
@@ -1203,7 +1595,8 @@ function buildSheet(r){
       const optsEn = meta.perQuestionOpts ? ten.optsets[i] : ten.opts;
       const optsLo = meta.perQuestionOpts ? t.optsets[i]   : t.opts;
       const isFlag = meta.safetyIdx === i && v > 0;
-      const isHit  = !isFlag && v >= 2;
+      /* on a well-being scale the low answers are the ones to look at */
+      const isHit  = !isFlag && (meta.inverse ? v <= 1 : v >= 2);
       const lblEn = optsEn && optsEn[v], lblLo = optsLo && optsLo[v];
       h += '<tr class="'+(isFlag ? "flag" : isHit ? "hit" : "")+'">'
          +   '<td class="n">'+(i+1)+"</td>"
@@ -1214,7 +1607,7 @@ function buildSheet(r){
          + "</tr>";
     });
     h += "</tbody></table>";
-    h += '<p class="sh-prov">Shaded rows scored 2 or more. '
+    h += '<p class="sh-prov">Shaded rows scored '+(meta.inverse ? "0 or 1" : "2 or more")+". "
        + (meta.safetyIdx != null
           ? "Item "+(meta.safetyIdx+1)+" is the self-harm item and is highlighted whenever it is endorsed at all."
           : "") + "</p>";
@@ -1228,6 +1621,8 @@ function buildSheet(r){
     h += '<div class="sh-note"><strong>Self-harm item endorsed.</strong> The patient reported '
        + "thoughts of being better off dead or of hurting themselves. This warrants direct enquiry "
        + "in the consultation regardless of the total score.</div>";
+  } else {
+    h += '<p class="sh-prov"><strong>Self-harm.</strong> '+esc(selfHarmLine(r))+"</p>";
   }
 
   /* the follow-up gap this project exists to close */
@@ -1393,7 +1788,7 @@ function renderHistory(play){
       (()=>{ const nd = nextDue(id, h); if(!nd) return "";
         return '<p class="sub histnext">' + (isDue(nd) ? '<span class="due-chip">' + esc(T.ui.dueAgain || "Due again") + '</span>'
           : esc(fmt(T.ui.rescreenOn, { date: dateStr(nd, { weekday:"long", day:"numeric", month:"long" }) }))) + '</p>'; })() +
-      (entries.length > 1 ? '<div class="chartwrap">'+chartSVG(entries,id)+'<div class="ctip"></div></div>' : "") +
+      (entries.length > 1 ? '<div class="chartwrap" data-inst="'+esc(id)+'"><div class="ctip"></div></div>' : "") +
       historyTable(entries,id) +
       /* A sheet is only useful if you can produce one on the morning of the
          appointment, which is rarely the day you took the screen. */
@@ -1402,51 +1797,68 @@ function renderHistory(play){
   });
   el.querySelectorAll(".histsheet").forEach(b=>
     b.addEventListener("click", ()=> openSheetFor(b.dataset.inst)));
-  el.querySelectorAll(".chartwrap").forEach(w=>{
+  const charts = el.querySelectorAll(".chartwrap");
+  const room = charts.length ? charts[0].clientWidth : 0;
+  charts.forEach(w=>{
+    w.insertAdjacentHTML("afterbegin", chartSVG(by[w.dataset.inst], w.dataset.inst, room));
     const tip = w.querySelector(".ctip");
     w.addEventListener("pointerover", ev=>{
       const c = ev.target.closest("circle[data-d]");
       if(!c){ tip.style.display = "none"; return; }
       tip.textContent = c.dataset.d+" · "+c.dataset.s+" — "+c.dataset.l;
-      const wr = w.getBoundingClientRect(), cr = c.getBoundingClientRect();
-      tip.style.left = (cr.left - wr.left + cr.width/2 + w.scrollLeft)+"px";
+      tip.style.left = "0"; tip.style.display = "block";
+      const wr = w.getBoundingClientRect(), cr = c.getBoundingClientRect(), half = tip.offsetWidth/2;
+      /* centred over its point, but never past the edge of the chart */
+      tip.style.left = Math.max(half, Math.min(wr.width - half, cr.left - wr.left + cr.width/2))+"px";
       tip.style.top  = (cr.top - wr.top)+"px";
-      tip.style.display = "block";
     });
     w.addEventListener("pointerleave", ()=>{ tip.style.display = "none"; });
   });
 }
 
+/* The roles are spelled out because on a phone the rows are laid out as a
+   grid (app.css), and a browser may then stop calling it a table. */
 function historyTable(entries, id){
   const t = T.inst[id], meta = META[id];
   const rows = entries.slice().reverse().map(e=>
-    "<tr><td>"+esc(dateStr(e.date,{day:"numeric",month:"short",year:"numeric"}))+"</td>"+
-    "<td>"+e.score+" / "+meta.max+"</td><td>"+esc(t.bands[e.bandIdx != null ? e.bandIdx : 0])+
-    (e.safetyFlag ? '<svg class="flagicon" viewBox="0 0 24 24" role="img" aria-label="self-harm item endorsed"><path d="M12 4.5 21 19.5H3z"/><path d="M12 10v4.2"/><circle cx="12" cy="17" r="1"/></svg>' : "")+"</td></tr>"
+    '<tr role="row"><td role="cell">'+esc(dateStr(e.date,{day:"numeric",month:"short",year:"numeric"}))+"</td>"+
+    '<td role="cell">'+e.score+" / "+meta.max+'</td><td role="cell">'+esc(t.bands[e.bandIdx != null ? e.bandIdx : 0])+
+    (e.safetyFlag ? '<svg class="flagicon" viewBox="0 0 24 24" role="img" aria-label="'+esc(uiStr("flagAria"))+'"><path d="M12 4.5 21 19.5H3z"/><path d="M12 10v4.2"/><circle cx="12" cy="17" r="1"/></svg>' : "")+"</td></tr>"
   ).join("");
-  return '<table class="histtable"><caption>'+esc(t.name)+"</caption><thead><tr>"+
-    "<th scope='col'>"+esc(T.ui.colDate)+"</th><th scope='col'>"+esc(T.ui.colScore)+
-    "</th><th scope='col'>"+esc(T.ui.colResult)+"</th></tr></thead><tbody>"+rows+"</tbody></table>";
+  const th = k=> '<th scope="col" role="columnheader">'+esc(T.ui[k])+"</th>";
+  return '<table class="histtable" role="table"><caption>'+esc(t.name)+'</caption><thead role="rowgroup"><tr role="row">'+
+    th("colDate")+th("colScore")+th("colResult")+'</tr></thead><tbody role="rowgroup">'+rows+"</tbody></table>";
 }
 
-function chartSVG(entries, id){
+/* Drawn at the width it will be shown at (`room`, in CSS pixels). It used to
+   be one 640-wide drawing, scrolled sideways on a phone: the labels came out
+   at 8px, and the end off the edge of the screen was the newest score. */
+function chartSVG(entries, id, room){
   const t = T.inst[id], meta = META[id];
-  const W=640,H=180,padL=34,padR=64,padT=16,padB=28;
+  const zoom = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 18) / 18;
+  const W = Math.round(Math.max(250, Math.min(640, (room || 640)/zoom)));
+  const H=180, padL=34, padR=W < 420 ? 42 : 64, padT=26, padB=28;
   const iw=W-padL-padR, ih=H-padT-padB, n=entries.length;
-  const x = i => padL + (n===1 ? iw/2 : i*(iw/(n-1)));
+  /* The distance between two points is the time between them. They used to
+     be evenly spaced, so three screens in one bad week and a fourth a year
+     later drew a steady slope. A small gap is always left between
+     neighbours, so two on one day stay two. */
+  const at = entries.map(e=> new Date(e.date).getTime()), span = at[n-1] - at[0];
+  const gap = n > 1 ? Math.min(22, iw/(n-1)) : 0, free = iw - gap*(n-1);
+  const x = i => padL + (n === 1 ? iw/2 : span ? gap*i + free*(at[i]-at[0])/span : i*(iw/(n-1)));
   const y = v => padT + ih - (v/meta.max)*ih;
   const pts = entries.map((e,i)=>[x(i), y(e.score)]);
   const path = pts.map((p,i)=>(i===0?"M":"L")+p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
   const cutY = y(meta.cutoff);
   const df = d => dateStr(d,{day:"numeric",month:"short"});
-  let s = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="min-width:26rem;max-width:40rem;display:block;" role="img" aria-label="'+
+  let s = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:40rem;display:block;" role="img" aria-label="'+
     esc(fmt(T.ui.chartAria,{name:t.name,cut:meta.cutoff}))+'">';
   s += '<line x1="'+padL+'" y1="'+y(0)+'" x2="'+(W-padR)+'" y2="'+y(0)+'" stroke="var(--line)" stroke-width="1"/>';
   s += '<line x1="'+padL+'" y1="'+y(meta.max)+'" x2="'+(W-padR)+'" y2="'+y(meta.max)+'" stroke="var(--line)" stroke-width="1"/>';
-  s += '<text x="'+(padL-6)+'" y="'+(y(0)+4)+'" text-anchor="end" font-size="11" fill="var(--muted)" font-family="monospace">0</text>';
-  s += '<text x="'+(padL-6)+'" y="'+(y(meta.max)+4)+'" text-anchor="end" font-size="11" fill="var(--muted)" font-family="monospace">'+meta.max+'</text>';
+  s += '<text x="'+(padL-6)+'" y="'+(y(0)+4)+'" text-anchor="end" font-size="12.5" fill="var(--muted)" font-family="monospace">0</text>';
+  s += '<text x="'+(padL-6)+'" y="'+(y(meta.max)+4)+'" text-anchor="end" font-size="12.5" fill="var(--muted)" font-family="monospace">'+meta.max+'</text>';
   s += '<line x1="'+padL+'" y1="'+cutY+'" x2="'+(W-padR)+'" y2="'+cutY+'" stroke="var(--stamp)" stroke-width="1.5" stroke-dasharray="5 4"/>';
-  s += '<text x="'+(W-padR+4)+'" y="'+(cutY+4)+'" font-size="10" fill="var(--stamp)" font-family="monospace">'+
+  s += '<text x="'+(W-padR+4)+'" y="'+(cutY+4)+'" font-size="12.5" fill="var(--stamp)" font-family="monospace">'+
        esc(meta.inverse ? "≤"+meta.cutoff : meta.cutoff+"+")+'</text>';
   /* the line is drawn in the brand's light, with a soft wash under it —
      one gradient per chart, named after its instrument so two charts on
@@ -1462,18 +1874,47 @@ function chartSVG(entries, id){
     s += '<circle cx="'+pts[i][0].toFixed(1)+'" cy="'+pts[i][1].toFixed(1)+'" r="5" fill="var(--heal)" stroke="var(--card)" stroke-width="2.5" style="pointer-events:none;"/>';
     s += '<circle cx="'+pts[i][0].toFixed(1)+'" cy="'+pts[i][1].toFixed(1)+'" r="12" fill="transparent" data-d="'+esc(df(e.date))+'" data-s="'+e.score+'/'+meta.max+'" data-l="'+esc(t.bands[e.bandIdx != null ? e.bandIdx : 0])+'"/>';
   });
-  s += '<text x="'+(pts[n-1][0]+8)+'" y="'+(pts[n-1][1]-8)+'" font-size="12" font-weight="700" fill="var(--ink)" font-family="monospace">'+entries[n-1].score+'</text>';
-  s += '<text x="'+padL+'" y="'+(H-8)+'" font-size="11" fill="var(--muted)" font-family="monospace">'+esc(df(entries[0].date))+'</text>';
-  s += '<text x="'+(W-padR)+'" y="'+(H-8)+'" text-anchor="end" font-size="11" fill="var(--muted)" font-family="monospace">'+esc(df(entries[n-1].date))+'</text>';
+  /* the newest score is written over its point, or under it when it has just
+     dropped below the cut-off: there it used to print across the cut-off's
+     own label, on exactly the result where both numbers matter */
+  const last = pts[n-1], drop = last[1] - cutY;
+  s += '<text x="'+last[0].toFixed(1)+'" y="'+(last[1] + (drop > 3 && drop < 27 ? 22 : -11)).toFixed(1)+'" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)" font-family="monospace">'+entries[n-1].score+'</text>';
+  s += '<text x="'+padL+'" y="'+(H-8)+'" font-size="12.5" fill="var(--muted)" font-family="monospace">'+esc(df(entries[0].date))+'</text>';
+  s += '<text x="'+(W-padR)+'" y="'+(H-8)+'" text-anchor="end" font-size="12.5" fill="var(--muted)" font-family="monospace">'+esc(df(entries[n-1].date))+'</text>';
   return s + "</svg>";
 }
 
-/* ════════ import / export / clear ════════ */
+/* ════════ everything on this phone: out, in, and gone ════════
+   What a person makes here is four things: check-ins, a mood a day, the
+   safety plan, and three answers to the opening questions. A backup used to
+   hold only the first, so someone who changed phones lost their plan and
+   were not told; and "Delete all my data" left the other three behind. */
 function exportData(){
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(loadHistory(),null,2)],{type:"application/json"}));
-  a.download = "psych-screener-history.json"; a.click();
-  URL.revokeObjectURL(a.href);
+  saveFile("ronak-data.json", "application/json", JSON.stringify({
+    app:"ronak", v:2, exported:new Date().toISOString(),
+    history:rawHistory(), mood:loadMood(), plan:loadPlan(), intro:introAnswers()
+  }, null, 2));
+}
+/* An imported file is untrusted input: it can be hand-edited, or come from
+   someone else entirely. Each entry is rebuilt field by field rather than
+   passed through, so nothing unexpected reaches storage and, from there, the
+   clinical summary. */
+function cleanEntry(e){
+  if(!isObj(e) || !known(e.inst) || !Number.isFinite(e.score) || !e.date || isNaN(new Date(e.date).getTime())) return null;
+  const meta = META[e.inst], q = T.inst[e.inst].q;
+  const score = Math.max(0, Math.min(meta.max, Math.round(e.score))), bi = bandIndex(e.inst, score);
+  const out = { inst:e.inst, score, bandIdx:bi, sev:meta.bands[bi][2], safetyFlag:!!e.safetyFlag, date:new Date(e.date).toISOString() };
+  if(LANGS.some(l=> l[0] === e.lang)) out.lang = e.lang;
+  /* the answers only if each is one that question offers and together they
+     make the score. Where they do, they say whether the self-harm item was
+     endorsed, whatever the file says. */
+  if(Array.isArray(e.ans) && e.ans.length === q.length &&
+     e.ans.every((v,i)=> optsFor(e.inst, i).some(o=> o[1] === v)) &&
+     e.ans.reduce((sum,v)=> sum + v, 0) === score){
+    out.ans = e.ans.slice();
+    out.safetyFlag = meta.safetyIdx != null && out.ans[meta.safetyIdx] > 0;
+  }
+  return out;
 }
 function importData(file){
   const msg = document.getElementById("ioMsg");
@@ -1481,45 +1922,27 @@ function importData(file){
   reader.onload = () => {
     try{
       const data = JSON.parse(reader.result);
-      if(!Array.isArray(data)) throw new Error("not an array");
-      /* An imported file is untrusted input: it can be hand-edited, or come
-         from someone else entirely. Rebuild each entry field by field rather
-         than passing the parsed object through, so nothing unexpected reaches
-         storage and, from there, the clinical summary. */
-      /* hasOwnProperty, not a truthiness test: META["__proto__"] and
-         META["constructor"] are both truthy and neither is an instrument. */
-      const known = k=> typeof k === "string" && Object.prototype.hasOwnProperty.call(META, k);
-      const clean = data.filter(e=>
-          e && known(e.inst) && Number.isFinite(e.score) && e.date &&
-          !isNaN(new Date(e.date).getTime()))
-        .map(e=>{
-          const meta = META[e.inst];
-          const score = Math.max(0, Math.min(meta.max, Math.round(e.score)));
-          const bi = meta.bands.findIndex(([lo,hi])=> score >= lo && score <= hi);
-          const out = {
-            inst: e.inst, score, bandIdx: bi, sev: meta.bands[bi][2],
-            safetyFlag: !!e.safetyFlag,
-            date: new Date(e.date).toISOString()
-          };
-          /* item-level answers, only if they are the right shape */
-          if(Array.isArray(e.ans) && e.ans.length === T.inst[e.inst].q.length
-             && e.ans.every(v=> Number.isInteger(v) && v >= 0 && v <= 12)){
-            out.ans = e.ans.slice();
-          }
-          return out;
-        });
-      if(!clean.length) throw new Error("no valid entries");
-      const merged = loadHistory().concat(clean);
-      const seen = new Set();
-      const dedup = merged.filter(e=>{
-        const k = e.inst+"|"+e.date+"|"+e.score;
-        if(seen.has(k)) return false;
-        seen.add(k); return true;
-      });
-      localStorage.setItem(STORE_KEY, JSON.stringify(dedup));
+      /* a list is a file from before the backup held everything */
+      const box = Array.isArray(data) ? { history:data } : isObj(data) ? data : {};
+      const hist = (Array.isArray(box.history) ? box.history : []).map(cleanEntry).filter(Boolean);
+      const mood = cleanMood(box.mood), days = Object.keys(mood).length;
+      const plan = isObj(box.plan) && PLAN_FIELDS.some(([k])=> typeof box.plan[k] === "string" && box.plan[k].trim()) ? box.plan : null;
+      if(!hist.length && !days && !plan) throw new Error("nothing in it");
+      /* what is already on this phone wins: a file is older than the phone */
+      const have = rawHistory(), seen = new Set(have.map(e=> e && e.inst + "|" + e.date));
+      hist.forEach(e=>{ const k = e.inst + "|" + e.date; if(!seen.has(k)){ seen.add(k); have.push(e); } });
+      if(hist.length) localStorage.setItem(STORE_KEY, JSON.stringify(have));
+      if(days) localStorage.setItem(MOOD_KEY, JSON.stringify(Object.assign(mood, loadMood())));
+      if(plan && !loadPlan()){
+        const sp = { updatedAt:new Date().toISOString() };
+        PLAN_FIELDS.forEach(([k])=>{ sp[k] = typeof plan[k] === "string" ? plan[k].slice(0, 2000) : ""; });
+        localStorage.setItem(PLAN_KEY, JSON.stringify(sp));
+      }
+      if(!introAnswers() && Array.isArray(box.intro) && box.intro.length === INTRO_N && box.intro.every(v=> typeof v === "boolean"))
+        localStorage.setItem(INTRO_KEY, JSON.stringify(box.intro));
       msg.style.color = "var(--heal)";
-      msg.textContent = fmt(T.ui.importOk,{n:clean.length});
-      renderHistory();
+      msg.textContent = fmt(T.ui.importOk, { c:hist.length, m:days });
+      dataChanged();
     }catch(err){
       msg.style.color = "var(--stamp)";
       msg.textContent = T.ui.importFail;
@@ -1527,12 +1950,21 @@ function importData(file){
   };
   reader.readAsText(file);
 }
+/* the language, text size, theme and sound stay: they are how the app is
+   set, not what anyone has told it */
 function clearData(){
-  if(confirm(T.ui.confirmDelete)){
-    localStorage.removeItem(STORE_KEY);
-    document.getElementById("ioMsg").textContent = "";
-    renderHistory();
-  }
+  if(!confirm(T.ui.confirmDelete)) return;
+  [STORE_KEY, MOOD_KEY, PLAN_KEY, INTRO_KEY, PRIMER_KEY, "pledge-total"].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
+  current = null; lastResult = null; sheetFor = null;
+  document.getElementById("ioMsg").textContent = "";
+  document.getElementById("sheetBody").textContent = "";
+  dataChanged();
+}
+/* every place that shows any of it. The cards, today's face and the stars
+   in the home sky used to go on showing what had just been deleted. */
+function dataChanged(){
+  renderCards(); renderMood(); loadSafetyPlan(); applyIntroTailoring(); renderHistory();
+  document.dispatchEvent(new CustomEvent("rk:sky", { detail:{} }));
 }
 
 /* ════════ mood ════════ */
@@ -1557,7 +1989,12 @@ function moodFace(i){
        + '<circle class="eye" cx="15" cy="10" r="1.05"/>'
        + '<path d="' + MOOD_FACES[i] + '"/></svg>';
 }
-function loadMood(){ try{ return JSON.parse(localStorage.getItem(MOOD_KEY)) || {}; }catch(e){ return {}; } }
+function cleanMood(m){
+  const out = {};
+  if(isObj(m)) Object.keys(m).forEach(k=>{ if(/^\d{4}-\d\d-\d\d$/.test(k) && m[k] >= 1 && m[k] <= 5) out[k] = Math.round(m[k]); });
+  return out;
+}
+function loadMood(){ return cleanMood(readStore(MOOD_KEY, isObj, {})); }
 function dkey(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function setMood(v, from){
   const m = loadMood(), first = !m[dkey(new Date())]; m[dkey(new Date())] = v;
@@ -1594,8 +2031,8 @@ function renderMood(){
   }
   /* Stars, not a streak. A streak resets to zero after one missed day,
      which is the day someone is struggling; the trial evidence is that
-     this kind of mechanic loses people (Liu et al., JAMA Psychiatry 2025:
-     lower dropout without gamification). So this counts the days lit in
+     this kind of mechanic loses people (Liu, Torous et al., JAMA Psychiatry
+     2026: lower dropout without gamification). So this counts the days lit in
      the last 30, and a missed day simply stays dark. */
   let lit = 0;
   for(let i=0;i<30;i++){
@@ -1606,67 +2043,117 @@ function renderMood(){
     m[today] ? fmt(T.ui.moodLogged,{n:lit}) : T.ui.moodPrompt;
 }
 
-/* ════════ resources: directories first, then region, then India detail ════════ */
-let activeRegion = null;
+/* ════════ Get Help ════════
+   India's own lines first, each with a button that calls it. This is where
+   every result sends people, and it used to open on three international
+   directories and other countries' emergency numbers, with Tele-MANAS near
+   the foot of the page in plain text that could not be tapped. Then the
+   person's own plan, then what else helps here, then the rest of the
+   world. */
+let activeRegion = "sa";
 function crisisLinesHTML(){
-  return '<a href="tel:14416">'+esc(T.ui.lineTelemanas)+'</a><br>' +
-         '<a href="tel:+919999666555">'+esc(T.ui.lineVandrevala)+'</a><br>' +
-         '<a href="tel:112">'+esc(T.ui.lineEmergency)+'</a>';
+  return '<a href="tel:14416">'+wholeNumbers(T.ui.lineTelemanas)+'</a><br>' +
+         '<a href="tel:+919999666555">'+wholeNumbers(T.ui.lineVandrevala)+'</a><br>' +
+         '<a href="tel:112">'+wholeNumbers(T.ui.lineEmergency)+'</a>';
+}
+/* A number is read and checked as one thing, so it does not break across two
+   lines: "9999-666-" on one and "555" on the next is how a digit gets lost. */
+function wholeNumbers(text){
+  return esc(text).replace(/\d[\d-]+\d/g, m=> '<span class="num">' + m + '</span>');
+}
+/* A number inside a sentence becomes a link: only the ones this file knows,
+   so "the Mental Healthcare Act 2017" is never mistaken for one. */
+function linkNumbers(text){
+  const nums = HELP.india.flat().sort((a,b)=> b[0].length - a[0].length);
+  return esc(text).replace(new RegExp(nums.map(n=> n[0]).join("|"), "g"),
+    m=> '<a class="num" href="tel:' + nums.find(n=> n[0] === m)[1] + '">' + m + '</a>');
+}
+/* "Tele-MANAS: 14416 or 1-800-891-4416" is a name and its numbers; the
+   numbers go on the buttons */
+function lineName(i){
+  const title = T.ui.resources[i][0], at = title.indexOf(HELP.india[i][0][0]);
+  return at > 0 ? title.slice(0, at).replace(/[\s:—–-]+$/, "") : title;
+}
+/* "Call" and its number, for a button */
+function callHTML(n){
+  return '<span>' + esc((T && T.ui.callLabel) || "Call") + '</span> <span class="num">' + esc(n) + '</span>';
+}
+/* the country in the reader's own language, from the browser's own list */
+function whereName(x){
+  try{
+    const dn = new Intl.DisplayNames([localeOf()], { type:"region", fallback:"none" });
+    const names = x.cc.map(c=> dn.of(c));
+    if(names.every(Boolean)) return names.join(", ");
+  }catch(e){}
+  return x.country || x.where;
+}
+function regionHTML(){
+  const reg = HELP.regions.find(r=> r.id === activeRegion) || HELP.regions[0];
+  return reg.lines.map(l=>{
+    const notes = [l.h].concat((l.n || []).map(k=> uiStr(k))).filter(Boolean).join(" · ");
+    return '<li><span class="ll-who"><span class="ll-where">' + esc(whereName(l)) + '</span><b>' + esc(l.org) + '</b>' +
+      (notes ? '<span class="ll-note">' + esc(notes) + '</span>' : '') + '</span>' +
+      '<a class="btn secondary" href="tel:' + esc(l.tel) + '" aria-label="' + esc(T.ui.callLabel + " " + l.num + ", " + l.org) + '"><span class="num">' + esc(l.num) + '</span></a></li>';
+  }).join("");
 }
 function renderResources(){
-  const el = document.getElementById("resList");
-  if(!window.HELP){ el.innerHTML = T.ui.resources.map(([h,b])=>
-    '<div class="res"><h2>'+esc(h)+"</h2><p>"+esc(b)+"</p></div>").join(""); return; }
+  document.getElementById("resIndia").innerHTML = HELP.india.map((nums,i)=>
+    '<div class="res line"><h2>' + esc(lineName(i)) + '</h2><div class="callrow">' +
+      nums.map(([n,tel])=> '<a class="btn' + (i || n !== nums[0][0] ? ' secondary' : '') + '" href="tel:' + tel + '">' +
+        callHTML(n) + '</a>').join("") +
+      /* for the person who cannot be overheard. The number is the one the
+         words above it give for both. */
+      (i === 1 ? '<a class="btn secondary" href="https://wa.me/919999666555" target="_blank" rel="noopener">WhatsApp</a>' : '') +
+    '</div><p>' + linkNumbers(T.ui.resources[i][1]) + '</p></div>').join("");
 
-  let h = '<div class="dirlist">' + HELP.directories.map(d=>
-      '<div class="dir"><a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.name)+' ↗</a>'+
-      '<p>'+esc(d.note)+'</p></div>').join("") + '</div>';
+  document.getElementById("resList").innerHTML =
+    T.ui.resources.slice(HELP.india.length).map(([t,b])=>
+      '<div class="res"><h2>' + esc(t) + '</h2><p>' + linkNumbers(b) + '</p></div>').join("") +
 
-  h += '<div class="res"><h2>'+esc(T.ui.lineEmergency.split("—")[0].trim())+'</h2><p>' +
-       HELP.emergency.map(e=>'<strong>'+esc(e.num)+'</strong> — '+esc(e.where)).join(' · ') +
-       '</p></div>';
+    '<h2 class="display away" id="awayH" tabindex="-1">' + esc(uiStr("awayTitle")) + '</h2>' +
+    '<div class="dirlist">' + HELP.directories.map(d=>
+      '<div class="dir"><a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.name) + ' ↗</a>' +
+      '<p>' + esc(uiStr(d.note)) + '</p></div>').join("") + '</div>' +
+    '<div class="res"><h3>' + esc(lineName(2)) + '</h3><ul class="sos">' + HELP.emergency.map(e=>
+      '<li><a href="tel:' + esc(e.num) + '">' + esc(e.num) + '</a> ' + esc(whereName(e)) + '</li>').join("") + '</ul></div>' +
+    '<div class="regiontabs" role="group" aria-labelledby="awayH">' + HELP.regions.map(r=>
+      '<button type="button" data-region="' + r.id + '" aria-pressed="' + (r.id === activeRegion) + '">' + esc(uiStr("rg_" + r.id)) + '</button>').join("") + '</div>' +
+    '<ul class="linelist" id="lineList">' + regionHTML() + '</ul>' +
+    '<p class="reviewed">' + esc(fmt(uiStr("reviewedNote"), { date:dateStr(HELP.LAST_REVIEWED + "-15", { month:"long", year:"numeric" }) })) + '</p>';
 
-  if(!activeRegion) activeRegion = HELP.regions[0].id;
-  h += '<div class="regiontabs" role="group">' + HELP.regions.map(r=>
-      '<button type="button" data-region="'+r.id+'" aria-pressed="'+(r.id===activeRegion)+'">'+esc(r.label)+'</button>').join("") + '</div>';
-
-  const reg = HELP.regions.find(r=>r.id===activeRegion) || HELP.regions[0];
-  h += '<div style="overflow-x:auto;"><table class="lines"><caption class="visually-hidden">'+esc(reg.label)+'</caption><thead><tr>'+
-       '<th scope="col">Country</th><th scope="col">Service</th><th scope="col">Number</th></tr></thead><tbody>' +
-       reg.lines.map(l=>'<tr><td>'+esc(l.country)+'</td><td>'+esc(l.org)+
-         (l.note?'<br><span style="color:var(--muted);font-size:.8em;">'+esc(l.note)+'</span>':'')+
-         '</td><td><a href="tel:'+esc(l.tel)+'">'+esc(l.num)+'</a></td></tr>').join("") +
-       '</tbody></table></div>' +
-       '<p class="reviewed">Numbers reviewed '+esc(HELP.LAST_REVIEWED)+
-       '. Services change — the directories above are maintained continuously and are the reliable path if a number below does not connect.</p>';
-
-  h += '<h2 class="display" style="margin:1.6rem 0 .8rem;">India</h2>' +
-       T.ui.resources.map(([t,b])=>'<div class="res"><h3>'+esc(t)+"</h3><p>"+esc(b)+"</p></div>").join("");
-
-  el.innerHTML = h;
-  el.querySelectorAll("[data-region]").forEach(b=>
-    b.addEventListener("click", ()=>{ activeRegion = b.dataset.region; renderResources(); }));
+  /* only the list is redrawn: rebuilding the lot threw away the button just
+     pressed, and the keyboard's place with it */
+  const tabs = document.querySelectorAll("#resList [data-region]");
+  tabs.forEach(b=> b.addEventListener("click", ()=>{
+    activeRegion = b.dataset.region;
+    tabs.forEach(x=> x.setAttribute("aria-pressed", String(x === b)));
+    document.getElementById("lineList").innerHTML = regionHTML();
+  }));
 }
 
-/* ════════ global stat band — figures carry their source ════════ */
+/* ════════ global stat band — figures carry their source ════════
+   The sentence beside each figure is translated (T.ui.stats, in this
+   order); the source is a citation and stays as published. */
 const STATS = [
-  { n:"1 in 2",  k:"half",  l:"of people will develop a mental disorder at some point by age 75", s:"McGrath et al., Lancet Psychiatry 2023 · 156,331 people, 29 countries" },
-  { n:"14.5",    k:"num", to:14.5, dp:1, l:"years — the peak age at which mental disorders first begin", s:"Solmi et al., Molecular Psychiatry 2021 · meta-analysis, 192 studies" },
-  { n:"48%",     k:"num", to:48,   dp:0, suffix:"%", l:"of all mental disorders have already begun before age 18", s:"Solmi et al., Molecular Psychiatry 2021" },
+  { k:"half", s:"McGrath et al., Lancet Psychiatry 2023 · 156,331 people, 29 countries" },
+  { n:"14.5", k:"num", to:14.5, dp:1, s:"Solmi et al., Molecular Psychiatry 2021 · meta-analysis, 192 studies" },
+  { n:"48%",  k:"num", to:48,   dp:0, suffix:"%", s:"Solmi et al., Molecular Psychiatry 2021" },
   /* Two bare numbers separated by a slash made the reader do the matching
      themselves, and most did not. One headline number, and the comparison
      carried by the sentence instead. */
-  { n:"3%", k:"num", to:3, dp:0, suffix:"%",
-    l:"of people with depression in low-income countries get minimally adequate treatment. In high-income countries it is 23%.",
-    s:"Moitra et al., PLoS Medicine 2022 · 84 countries" }
+  { n:"3%",   k:"num", to:3,    dp:0, suffix:"%", s:"Moitra et al., PLoS Medicine 2022 · 84 countries" }
 ];
 function renderStats(){
   const el = document.getElementById("statBand");
-  if(!el || el.childElementCount) return;
-  el.innerHTML = STATS.map((s,i)=>
-    '<div class="stat"><span class="n" data-stat="'+i+'">'+esc(s.n)+'</span>'+
-    '<span class="l">'+esc(s.l)+'</span><span class="s">'+esc(s.s)+'</span></div>').join("");
-  countUpWhenSeen(el);
+  if(!el || !T) return;
+  const first = !el.childElementCount;
+  if(first) el.innerHTML = STATS.map((s,i)=>
+    '<div class="stat"><span class="n" data-stat="'+i+'">'+esc(s.n || "")+'</span>'+
+    '<span class="l"></span><span class="s">'+esc(s.s)+'</span></div>').join("");
+  const words = uiStr("stats") || [];
+  el.querySelectorAll(".l").forEach((l,i)=>{ l.textContent = words[i] || ""; });
+  el.querySelector('[data-stat="0"]').textContent = uiStr("statHalf");
+  if(first) countUpWhenSeen(el);
 }
 /* count-up only for the numeric tiles, only once, only if motion is welcome */
 function countUpWhenSeen(band){
@@ -1717,61 +2204,67 @@ function guideScript(){
     crisis:   { crisis:true }
   };
 }
-let guideNode = "start";
+/* What has been said so far, kept as a way to say each line again rather
+   than as words, so a change of language redraws the same conversation in
+   the new one. It used to start over, and in the crisis branch that meant
+   taking the helplines away and asking what had brought them here. */
+let guideTrail = [], guideAt = null, guideRun = 0;
 
-function bubble(cls, html){
+function bubble(cls, html, quiet){
   const d = document.createElement("div");
   d.className = "bub " + cls;
   d.innerHTML = html;
   document.getElementById("transcript").appendChild(d);
-  d.scrollIntoView({ block:"nearest", behavior: REVEAL_OK ? "smooth" : "instant" });
+  if(!quiet) d.scrollIntoView({ block:"nearest", behavior: REVEAL_OK ? "smooth" : "instant" });
   return d;
 }
-function guideSay(html, cls, then){
-  const choices = document.getElementById("choices");
-  choices.innerHTML = "";
-  if(!REVEAL_OK){ bubble(cls||"g", html); then && then(); return; }
-  const t = bubble("g", '<span class="typing" aria-hidden="true"><i></i><i></i><i></i></span>');
-  setTimeout(()=>{ t.remove(); bubble(cls||"g", html); then && then(); }, 420);
+function guideSaid(line, quiet){ guideTrail.push(line); bubble(...line(), quiet); }
+/* what the app says at a step, in the language of the moment */
+function guideWords(node){
+  const n = guideScript()[node];
+  return n.crisis ? ["crisis", esc(T.ui.rCrisis) + '<div class="lines">' + crisisLinesHTML() + '</div>']
+                  : ["g", esc((n.say || n.q)())];
 }
-function guideRender(node){
-  guideNode = node;
-  const S = guideScript(), n = S[node];
-  const choices = document.getElementById("choices");
-
-  if(n.crisis){
-    guideSay(esc(T.ui.rCrisis) + '<div class="lines">' + crisisLinesHTML() + '</div>', "crisis", ()=>{
-      choices.innerHTML = "";
-      addChoice(T.ui.guideHelplines, ()=> showView("resources"), "go");
-      /* offered second, never instead of the call */
-      addChoice(T.ui.breatheOpen, ()=>{
-        const b = document.getElementById("breathe");
-        b.hidden = false;
-        b.scrollIntoView({ block:"nearest", behavior: REVEAL_OK ? "smooth" : "instant" });
-        document.getElementById("breatheBtn").focus();
-      });
-      addChoice(T.ui.guideRestart, ()=> guideStart());
-    });
+function guideChoices(node){
+  const n = guideScript()[node];
+  document.getElementById("choices").innerHTML = "";
+  if(n.opts){
+    n.opts.forEach(o=> addChoice(o.label(), ()=>{ guideSaid(()=> ["u", esc(o.label())]); guideRender(o.next); }, o.cls));
     return;
   }
-  if(n.say){
-    guideSay(esc(n.say()), "g", ()=>{
-      choices.innerHTML = "";
-      if(n.take){
-        addChoice(fmt(T.ui.guideTake,{name:T.inst[n.take].name}), ()=> startTest(n.take), "go");
-      }
-      addChoice(T.ui.guideHelplines, ()=> showView("resources"));
-      addChoice(T.ui.guideRestart,   ()=> guideStart());
-    });
-    return;
-  }
-  guideSay(esc(n.q()), "g", ()=>{
-    choices.innerHTML = "";
-    n.opts.forEach(o=> addChoice(o.label(), ()=>{
-      bubble("u", esc(o.label()));
-      guideRender(o.next);
-    }, o.cls));
+  if(n.take) addChoice(fmt(T.ui.guideTake,{name:T.inst[n.take].name}), ()=> startTest(n.take), "go");
+  addChoice(T.ui.guideHelplines, ()=> showView("resources"), n.crisis ? "go" : "");
+  /* offered second, never instead of the call */
+  if(n.crisis) addChoice(T.ui.breatheOpen, ()=>{
+    const b = document.getElementById("breathe");
+    b.hidden = false;
+    b.scrollIntoView({ block:"nearest", behavior: REVEAL_OK ? "smooth" : "instant" });
+    document.getElementById("breatheBtn").focus({ preventScroll:true });
   });
+  addChoice(T.ui.guideRestart, ()=> guideStart());
+}
+/* One step at a time: each takes a number, and a step that finds another
+   has begun since says nothing. "I need help now", pressed in the half
+   second the first question was still being typed, used to get its helplines
+   and then "what brings you here?" and four choices on top of them. */
+function guideRender(node, quiet){
+  const run = ++guideRun;
+  guideAt = node;
+  document.getElementById("choices").innerHTML = "";
+  document.querySelectorAll("#transcript .typing").forEach(t=> t.parentNode.remove());
+  const say = ()=>{ guideSaid(()=> guideWords(node), quiet); guideChoices(node); };
+  /* the helplines come at once: nobody asking for help is shown three dots */
+  if(!REVEAL_OK || node === "crisis"){ say(); return; }
+  const t = bubble("g", '<span class="typing" aria-hidden="true"><i></i><i></i><i></i></span>', quiet);
+  setTimeout(()=>{ if(run === guideRun){ t.remove(); say(); } }, 420);
+}
+function guideRedraw(){
+  if(!guideAt) return;
+  const tr = document.getElementById("transcript"), typing = !!tr.querySelector(".typing");
+  tr.innerHTML = "";
+  guideTrail.forEach(line=> bubble(...line(), true));
+  if(typing) guideRender(guideAt); else guideChoices(guideAt);
+  if(breatheTimer) document.getElementById("breatheBtn").textContent = T.ui.breatheStop;
 }
 function addChoice(label, fn, cls){
   const b = document.createElement("button");
@@ -1782,24 +2275,41 @@ function addChoice(label, fn, cls){
   document.getElementById("choices").appendChild(b);
   return b;
 }
-function guideStart(){
+/* `opening`: the page has just been opened, and stays at its top. Following
+   the first line down, as every later one is followed, skipped the note above
+   it that says this is a script and not a person. */
+function guideStart(opening){
   document.getElementById("transcript").innerHTML = "";
-  document.getElementById("choices").innerHTML = "";
+  guideTrail = [];
   breatheStop();
   document.getElementById("breathe").hidden = true;
-  guideRender("start");
+  guideRender("start", opening === true);
 }
 
-/* ════════ Audio-Haptic Vagal Bio-Pacer & Grounding Engine ════════ */
+/* ════════ paced breathing ════════
+   About two minutes of whichever pattern is chosen. The even one comes
+   first and is the one that starts: the words above it promise "about six
+   breaths a minute", which is the pace with the evidence behind it
+   (Laborde et al., Neurosci Biobehav Rev 2022; Fincham et al., Sci Rep
+   2023), and it is the only one of the three that is. It used to open on
+   4-7-8, a little over three a minute with a seven-second hold, which is a
+   lot to ask of someone who is panicking. */
 const BREATH_PROTOCOLS = {
-  vagal: [["in",4000,"breatheIn"],["hold",7000,"breatheHold"],["out",8000,"breatheOut"]],
-  box:   [["in",4000,"breatheIn"],["hold",4000,"breatheHold"],["out",4000,"breatheOut"],["hold",4000,"breatheHold"]],
-  coh:   [["in",5500,"breatheIn"],["out",5500,"breatheOut"]]
+  coh:   { rounds:11, steps:[["in",5500,"breatheIn"],["out",5500,"breatheOut"]] },
+  vagal: { rounds:6,  steps:[["in",4000,"breatheIn"],["hold",7000,"breatheHold"],["out",8000,"breatheOut"]] },
+  box:   { rounds:8,  steps:[["in",4000,"breatheIn"],["hold",4000,"breatheHold"],["out",4000,"breatheOut"],["hold",4000,"breatheHold"]] }
 };
-let curProto = "vagal", breatheTimer = null, breathePhase = 0, breatheRounds = 0;
+let curProto = "coh", breatheTimer = null, breathePhase = 0, breatheRounds = 0;
 let audioCtx = null;
 
+/* the same two switches as every other sound and buzz here. It ignored them,
+   so a phone set to silent in this app still chimed in a shared room. */
+function feelOn(k){
+  return window.Ooh && Ooh.feel ? Ooh.feel(k) : readStore("ronak-feel", isObj, {})[k] !== false;
+}
+
 function playBreathTone(freq, durMs){
+  if(!feelOn("sfx")) return;
   try {
     if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if(audioCtx.state === 'suspended') audioCtx.resume();
@@ -1818,31 +2328,29 @@ function playBreathTone(freq, durMs){
 }
 
 function triggerBreathHaptic(pattern){
+  if(!feelOn("haptics")) return;
   try {
     if('vibrate' in navigator) navigator.vibrate(pattern || [18]);
   } catch(e){}
 }
 
 function breatheStep(){
-  const proto = BREATH_PROTOCOLS[curProto] || BREATH_PROTOCOLS.vagal;
-  const [cls, ms, key] = proto[breathePhase];
+  const proto = BREATH_PROTOCOLS[curProto];
+  const [cls, ms, key] = proto.steps[breathePhase];
   const orb = document.getElementById("orb");
   orb.className = "orb " + cls;
   orb.style.transitionDuration = (ms/1000) + "s";
   document.getElementById("orbLabel").textContent = T.ui[key] || key;
   document.getElementById("breatheMeta").textContent =
-    (T.ui[key] || key) + " · " + fmt(T.ui.breatheRounds,{n:breatheRounds + 1});
+    T.ui[key] + " · " + (breatheRounds + 1) + "/" + proto.rounds;
 
   if(cls === "in") { playBreathTone(432, ms); triggerBreathHaptic([18, 30, 18]); }
   else if(cls === "hold") { playBreathTone(324, ms); triggerBreathHaptic([18]); }
   else if(cls === "out") { playBreathTone(216, ms); triggerBreathHaptic([28]); }
 
   breatheTimer = setTimeout(()=>{
-    breathePhase = (breathePhase + 1) % proto.length;
-    if(breathePhase === 0){
-      breatheRounds++;
-      if(breatheRounds >= 6){ breatheStop(true); return; }
-    }
+    breathePhase = (breathePhase + 1) % proto.steps.length;
+    if(breathePhase === 0 && ++breatheRounds >= proto.rounds){ breatheStop(true); return; }
     breatheStep();
   }, ms);
 }
@@ -1868,27 +2376,23 @@ function breatheStop(finished){
 
 function setBreathProto(name){
   curProto = name;
-  document.querySelectorAll(".breathe-proto").forEach(btn=>{
-    const sel = btn.dataset.proto === name;
-    btn.style.borderColor = sel ? "var(--heal)" : "var(--line)";
-    btn.style.background = sel ? "color-mix(in srgb, var(--heal) 15%, var(--card))" : "var(--card)";
-    btn.style.color = sel ? "var(--ink)" : "var(--muted)";
-    btn.style.fontWeight = sel ? "600" : "400";
-  });
+  document.querySelectorAll(".breathe-proto").forEach(btn=>
+    btn.setAttribute("aria-pressed", String(btn.dataset.proto === name)));
   if(breatheTimer){ breatheStop(); breatheStart(); }
 }
 
 /* ════════ SBAR Doctor Handshake Formatter ════════ */
 function copySBARSummary(){
   if(!lastResult) return;
-  const r = lastResult, meta = META[r.inst], t = T.inst[r.inst];
+  /* Written in English for the same reason the sheet is: it is read by a
+     clinician. It used to mix the two, an English form with the instrument,
+     the band and the subject in whatever language the app was in. */
+  if(!(window.I18N && window.I18N.en)){ loadLang("en", got=>{ if(got) copySBARSummary(); }); return; }
+  const r = lastResult, meta = META[r.inst], t = window.I18N.en.inst[r.inst], p = PROV[r.inst], pr = pairs(r);
   const dateFormatted = new Date(r.date).toLocaleDateString("en-GB", {day:"numeric",month:"short",year:"numeric"});
 
-  /* The instrument's own name and cutoff label live on T.inst, not on META —
-     META carries only the arithmetic (max, cutoff, bands). Reading them off
-     META printed the word "undefined" into the sheet a patient hands to a
-     doctor. No diagnosis code is printed either: this is a screening score,
-     and a code beside it is a code somebody transcribes into a chart. */
+  /* No diagnosis code is printed: this is a screening score, and a code
+     beside it is a code somebody transcribes into a chart. */
   const lines = [
     "=== PSYCHIATRIC SCREENING REPORT (SBAR TRIAGE FORMAT) ===",
     "DATE: " + dateFormatted + " | SOURCE: Ronak (On-Device Private PWA)",
@@ -1897,19 +2401,18 @@ function copySBARSummary(){
     "Patient self-administered a standard screening instrument: " + t.name + ".",
     "",
     "[B] BACKGROUND:",
-    "Completed independently, unsupervised. Instrument measures: " + (t.desc || t.tag) + ".",
+    "Completed independently, unsupervised" + (answeredIn(r) ? ", in " + answeredIn(r) : "") +
+      ". Instrument measures: " + p.domain + ".",
     "",
     "[A] ASSESSMENT:",
-    "\u2022 Instrument: " + t.name + " (" + t.tag + ")",
+    "\u2022 Instrument: " + p.full,
     "\u2022 Total Score: " + r.score + " / " + meta.max + " (" + t.bands[r.bandIdx] + ")",
-    "\u2022 " + (t.cutoffLabel || "Clinical cutoff") + ": score " +
-      (meta.inverse ? (r.score <= meta.cutoff ? "AT/BELOW" : "ABOVE")
-                    : (r.score >= meta.cutoff ? "MET/EXCEEDED" : "NOT MET")) +
-      " (cutoff " + meta.cutoff + ")"
+    "\u2022 Clinical cut point (" + p.cut + "): " + (screenPositive(r) ? "REACHED" : "not reached")
   ];
+  if(pr) lines.push("\u2022 Anxiety pair (GAD-2): " + pr.gad2 + " / 6. Depression pair (PHQ-2): " + pr.phq2 + " / 6.");
   lines.push(r.safetyFlag
     ? "\u2022 CRITICAL SAFETY ALERT: self-harm / suicidal ideation item endorsed"
-    : "\u2022 Critical safety flags: none endorsed");
+    : "\u2022 Self-harm: " + selfHarmLine(r));
   lines.push("",
     "[R] RECOMMENDATION / NEXT STEPS:",
     "\u2022 A screening score is not a diagnosis. Clinical interview required to",
@@ -1928,11 +2431,14 @@ function copySBARSummary(){
   const sbar = lines.join("\n");
 
   const btn = document.getElementById("sbarBtn");
+  /* back to its own name from the strings, not from whatever it said a
+     moment ago: a second tap within three seconds left it reading "Copied"
+     for good */
   const flash = ()=>{
     if(!btn) return;
-    const orig = btn.textContent;
     btn.textContent = T.ui.sbarCopied || "Copied";
-    setTimeout(()=> btn.textContent = orig, 3000);
+    clearTimeout(copySBARSummary.t);
+    copySBARSummary.t = setTimeout(()=>{ btn.textContent = T.ui.sbarBtn || "Copy note for doctor"; }, 3000);
   };
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(sbar).then(flash).catch(()=> alert(sbar));
@@ -1941,30 +2447,62 @@ function copySBARSummary(){
   }
 }
 
-/* ════════ Stanley-Brown Safety Plan Persistence ════════ */
+/* ════════ the safety plan ════════
+   Written for a worse hour later, and "saved only on this phone". It was
+   saved, and then could not be found: the one place that showed it was the
+   panel on a result with the self-harm item endorsed, so after a reload the
+   only way back to your own plan was to say you had thoughts of self-harm
+   again. It lives on Help now, open once there is something in it, and the
+   same plan moves into the results panel when that is on screen. One node
+   and one copy of the words, so the two places can never disagree. */
+const PLAN_KEY = "psych-safety-plan";
+const PLAN_FIELDS = [["warning","spWarning"], ["coping","spCoping"], ["social","spSocial"], ["trusted","spTrusted"]];
+function loadPlan(){
+  const sp = readStore(PLAN_KEY, isObj, null);
+  return sp && PLAN_FIELDS.some(([k])=> typeof sp[k] === "string" && sp[k].trim()) ? sp : null;
+}
+function planPlace(view){
+  const plan = document.getElementById("spPlan");
+  document.getElementById(view === "results" ? "spSlotResults" : "spSlotHelp").appendChild(plan);
+  plan.open = view === "resources" && !!loadPlan();
+}
+/* "Meera, 98200 12345": someone to call is a call, not a number to copy out
+   by hand in a bad hour. Typed in any of the six scripts' own digits. */
+function planCall(){
+  const box = document.getElementById("spCalls");
+  const txt = document.getElementById("spTrusted").value.replace(/[०-९০-৯௦-௯౦-౯]/g, c=> (c.charCodeAt(0) & 15) - 6);
+  box.textContent = "";
+  (txt.match(/\+?\d[\d\s().-]{5,}\d/g) || []).slice(0, 4).forEach(m=>{
+    const a = document.createElement("a");
+    a.className = "btn secondary";
+    a.href = "tel:" + m.replace(/[^\d+]/g, "");
+    a.innerHTML = callHTML(m.trim());
+    box.appendChild(a);
+  });
+}
+/* "Make a safety plan" until there is one, and "My safety plan" after */
+function planTitle(){
+  const el = document.getElementById("spTitle"), k = loadPlan() ? "spMine" : "spTitle";
+  if(el.dataset.i18n === k) return;
+  el.dataset.i18n = k;
+  if(T) el.textContent = uiStr(k);
+}
 function loadSafetyPlan(){
-  try {
-    const sp = JSON.parse(localStorage.getItem("psych-safety-plan") || "{}");
-    if(sp.warning) document.getElementById("spWarning").value = sp.warning;
-    if(sp.coping)  document.getElementById("spCoping").value  = sp.coping;
-    if(sp.social)  document.getElementById("spSocial").value  = sp.social;
-    if(sp.trusted) document.getElementById("spTrusted").value = sp.trusted;
-  } catch(e){}
+  const sp = loadPlan() || {};
+  PLAN_FIELDS.forEach(([k,id])=>{ document.getElementById(id).value = typeof sp[k] === "string" ? sp[k] : ""; });
+  planCall(); planTitle();
 }
 function saveSafetyPlan(){
-  try {
-    const sp = {
-      warning: document.getElementById("spWarning").value.trim(),
-      coping:  document.getElementById("spCoping").value.trim(),
-      social:  document.getElementById("spSocial").value.trim(),
-      trusted: document.getElementById("spTrusted").value.trim(),
-      updatedAt: new Date().toISOString()
-    };
-    localStorage.setItem("psych-safety-plan", JSON.stringify(sp));
-    const msg = document.getElementById("spMsg");
-    msg.textContent = T.ui.spSaved || "Saved on this phone only.";
-    setTimeout(()=> msg.textContent = "", 3500);
-  } catch(e){}
+  const sp = { updatedAt:new Date().toISOString() };
+  PLAN_FIELDS.forEach(([k,id])=>{ sp[k] = document.getElementById(id).value.trim(); });
+  const msg = document.getElementById("spMsg");
+  let ok = true;
+  try{ localStorage.setItem(PLAN_KEY, JSON.stringify(sp)); }catch(e){ ok = false; }
+  /* it said "Saved" whether or not it had been */
+  msg.textContent = uiStr(ok ? "spSaved" : "spFail");
+  clearTimeout(saveSafetyPlan.t);
+  if(ok) saveSafetyPlan.t = setTimeout(()=>{ msg.textContent = ""; }, 3500);
+  planCall(); planTitle();
 }
 
 /* ════════ wiring ════════
@@ -1990,7 +2528,7 @@ function saveSafetyPlan(){
 function boot(){
   buildLangSelect();
   const P = prefs();
-  setLang(P.lang || (navigator.language || "en").slice(0,2));
+  setLang(P.lang || (navigator.language || "en").slice(0,2), ()=>{ if(LINKED && LINKED !== "resources") showView(LINKED); });
   applySize(P.scale || 1);
   applyTheme(P.theme || "auto");
   applyContrast(!!P.contrast);
@@ -2030,7 +2568,7 @@ if(new URLSearchParams(location.search).get("ref") === "wellbeings"){
   document.getElementById("wellbeingsBanner").hidden = false;
   const url = new URL(location.href);
   url.searchParams.delete("ref");
-  history.replaceState(null, "", url.pathname + url.search + url.hash);
+  history.replaceState(history.state, "", url.pathname + url.search + url.hash);
 }
 
 /* Moving between the app's four places — check-ins, talk, help, history —
@@ -2101,11 +2639,11 @@ document.querySelectorAll("[data-view]").forEach(el=>
 (function trackChrome(){
   const bar = document.querySelector(".tabbar"), strip = document.querySelector(".topstrip");
   const root = document.documentElement;
-  /* The strip's height is only ever read by three elements, so it is
-     written on those three rather than on <html>: a custom property on the
+  /* The strip's height is only ever read by two elements, so it is
+     written on those two rather than on <html>: a custom property on the
      root restyles every element in the document, and this one changes the
      first time the page is measured on every single load. */
-  const stripUsers = ["#cardGrid", "#checkins", ".tokenbar"]
+  const stripUsers = ["#cardGrid", ".tokenbar"]
     .map(q=> document.querySelector(q)).filter(Boolean);
   let rafId = null, lastT = -1, lastS = 0;
   const sync = ()=>{
@@ -2124,7 +2662,7 @@ document.querySelectorAll("[data-view]").forEach(el=>
         lastT = Math.abs(guess - t) < 1 ? t : -2;
       }
       if(t !== lastT){ lastT = t; root.style.setProperty("--tabbar-h", t + "px"); }
-      if(s !== lastS){ lastS = s; stripUsers.forEach(el=> el.style.setProperty("--strip-h", s + "px")); }
+      if(s !== lastS){ lastS = stripH = s; stripUsers.forEach(el=> el.style.setProperty("--strip-h", s + "px")); }
     });
   };
   sync();
@@ -2169,13 +2707,14 @@ document.querySelectorAll("[data-view]").forEach(el=>
   document.querySelectorAll("nav a[data-view]").forEach(a=>
     a.setAttribute("aria-current", a.dataset.view === name ? "page" : "false"));
 })();
-document.getElementById("backBtn").addEventListener("click", ()=>{
-  if(current && current.idx > 0){
-    current.idx--; current.goingBack = true;
-    renderQ(); document.querySelector("#qcard button").focus();
-  }
-});
+document.getElementById("backBtn").addEventListener("click", ()=> questionBack());
 document.getElementById("cancelBtn").addEventListener("click", ()=>{ stopClock(); current = null; showView("home"); });
+function questionBack(){
+  if(!current || current.idx === 0) return;
+  current.idx--; current.goingBack = true;
+  current.base = Math.min(current.base, current.idx);
+  renderQ(); focusQ();
+}
 
 /* settings popover: click-outside + Escape to close, focus returned to trigger */
 const setBtn = document.getElementById("setBtn"), setPanel = document.getElementById("setPanel");
@@ -2183,7 +2722,10 @@ const setScrim = document.createElement("div");
 setScrim.className = "setscrim";
 setScrim.addEventListener("click", ()=> toggleSettings(false));
 document.body.appendChild(setScrim);
+let setWatch = null;
 function toggleSettings(open){
+  if(setWatch){ setWatch.destroy(); setWatch = null; }
+  if(open) setWatch = backCloses(()=>{ setWatch = null; toggleSettings(false); setBtn.focus(); });
   setPanel.classList.toggle("open", open);
   setBtn.setAttribute("aria-expanded", String(open));
   setScrim.classList.toggle("on", open);
@@ -2283,7 +2825,14 @@ const sbarBtn = document.getElementById("sbarBtn");
 if(sbarBtn) sbarBtn.addEventListener("click", copySBARSummary);
 const spSaveBtn = document.getElementById("spSaveBtn");
 if(spSaveBtn) spSaveBtn.addEventListener("click", saveSafetyPlan);
+document.getElementById("spTrusted").addEventListener("input", planCall);
 loadSafetyPlan();
+document.getElementById("awayBtn").addEventListener("click", ()=>{
+  const h = document.getElementById("awayH");
+  if(!h) return;                      /* no words yet, so no list either */
+  h.scrollIntoView({ block:"start", behavior: REVEAL_OK ? "smooth" : "instant" });
+  h.focus({ preventScroll:true });
+});
 
 /* Two buttons, because they do very different things. The old single
    "Share Results" put the person's actual score into the share sheet by
@@ -2363,7 +2912,7 @@ setTimeout(syncLede, 50);
 
 document.getElementById("guideNowBtn").addEventListener("click", ()=>{
   showView("guide");
-  bubble("u", esc(T.ui.guideNow));
+  guideSaid(()=> ["u", esc(T.ui.guideNow)]);
   guideRender("crisis");
 });
 document.getElementById("guideResetBtn").addEventListener("click", guideStart);
@@ -2454,6 +3003,18 @@ document.addEventListener("visibilitychange", ()=>{
    to stop it repeating uninvited */
 let otThenTour = false;
 
+/* The opening and the three questions cover the whole page, so what is
+   behind them is out of reach of Tab and of a screen reader as well: it was
+   possible to walk into the check-ins underneath without seeing where you
+   were. The helpline strip is never covered, and never out of reach. */
+const COVERS = ["overture","intro"].map(id=> document.getElementById(id));
+function coverSync(){
+  const up = COVERS.some(el=> !el.hidden);
+  document.querySelectorAll("nav.site, #main, nav.tabbar, footer, .ooh-guide").forEach(el=>{ el.inert = up; });
+}
+if("MutationObserver" in window) COVERS.forEach(el=>
+  new MutationObserver(coverSync).observe(el, { attributes:true, attributeFilter:["hidden"] }));
+
 function otEnd(skipped){
   otClear();
   markVisit();
@@ -2462,6 +3023,7 @@ function otEnd(skipped){
   ot.classList.add("closing");
   setTimeout(()=>{
     ot.hidden = true; ot.classList.remove("closing");
+    coverSync();      /* now, not a moment later: the next line needs it */
     document.getElementById("view-home").focus({preventScroll:true});
     /* only a room scene someone actually watched earns a follow-up —
        reaching for Skip and immediately getting a second guided thing
@@ -2741,9 +3303,9 @@ if(!otSkip){
    said IN DISTRESS? and then handed over homework.
 
    The numbers are the one part of these strings that is identical in
-   every language (helplines.js says so itself: proper nouns and dialable
-   strings, never translated), so one pass over the text works for all
-   six without touching a single translation.
+   every language (see HELP at the top of this file: proper nouns and
+   dialable strings, never translated), so one pass over the text works for
+   all six without touching a single translation.
 
    Built as DOM nodes rather than an innerHTML replacement: the input is
    our own i18n string today, and this way it stays safe if that ever
@@ -2762,7 +3324,9 @@ function dialable(){
     while((m = re.exec(raw)) !== null){
       if(m.index > last) frag.appendChild(document.createTextNode(raw.slice(last, m.index)));
       const a = document.createElement("a");
-      a.href = "tel:" + m[0].replace(/\D/g, "");
+      /* a ten-digit Indian mobile number in full, so it also connects from
+         a phone that is roaming; every other link to this line had the +91 */
+      a.href = "tel:" + m[0].replace(/\D/g, "").replace(/^(?=[6-9]\d{9}$)/, "+91");
       a.className = "dial";
       a.textContent = m[0];
       /* The visible text is a bare number; on its own that reads as
@@ -2835,21 +3399,28 @@ function introRender(){
     "●".repeat(introIdx + 1) + "○".repeat(INTRO_N - introIdx - 1);
 }
 
+let introWatch = null;
 function introStart(){
   introIdx = 0; introAns = [];
   document.getElementById("intro").hidden = false;
+  introWatch = backCloses(()=> introFinish(false));
   introRender();
   setTimeout(()=> document.getElementById("introYes").focus(), 260);
 }
 
 function introFinish(saved){
+  if(document.getElementById("intro").hidden) return;
   document.getElementById("intro").hidden = true;
+  if(introWatch){ introWatch.destroy(); introWatch = null; }
+  coverSync();
   onboardMark(INTRO_SEEN);
   /* the answers themselves are the person's, not a version flag — they
      survive an ONBOARD_V bump untouched */
   if(saved){ try{ localStorage.setItem(INTRO_KEY, JSON.stringify(introAns)); }catch(e){} }
   applyIntroTailoring();
   onboardingDone();
+  /* the button just pressed has gone: put the keyboard back on the page */
+  document.getElementById("view-home").focus({ preventScroll:true });
 }
 
 function introAnswer(yes){
@@ -3277,8 +3848,13 @@ document.getElementById("tour").addEventListener("keydown", e=>{
   }
 });
 
-renderStats();
 observeReveals();
+/* The skip link moves the focus, not the address: a # would be one more
+   entry for Back to go through. */
+document.querySelector(".skip").addEventListener("click", e=>{
+  e.preventDefault();
+  document.querySelector(".view.active").focus();
+});
 
 /* ════════ start ════════
    Last statement in the file, so every declaration above it exists. */
@@ -3288,13 +3864,17 @@ observeReveals();
    boot when it arrives rather than assuming it already has; loadLang
    returns immediately if it did, and carries the retry that used to live
    here. */
+navStart();
+/* An address that names a place opens on it: #resources at once, because it
+   may be a phone number someone is after and the strip and the page under it
+   need no words to be there; the other two once there are words to show.
+   They used to be drawn straight away, and on a slow connection threw. Back
+   from it leaves, as from any page someone was sent to. */
+const LINKED = VIEW_LINKS.includes(location.hash.slice(1)) ? location.hash.slice(1) : null;
+if(LINKED) navRoot = LINKED;
+if(LINKED === "resources") showView(LINKED);
 loadLang(window.LANG0 || "en", got=>{
   if(got) boot();
   else if((window.LANG0 || "en") !== "en") loadLang("en", g=> g ? boot() : bootFailed());
   else bootFailed();
 });
-
-if(location.hash){
-  const v = location.hash.slice(1);
-  if(["home","guide","history","resources"].includes(v)) showView(v);
-}

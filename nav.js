@@ -44,6 +44,18 @@
   paint();
 })();
 
+/* On a phone the helpline strip stays at the top of the screen, and its
+   height changes with the language, the width and the text size. Whatever the
+   page scrolls to (a link to a section, a field reached with Tab) has to stop
+   below it, not half under it. */
+(function(){
+  var strip = document.querySelector(".topstrip"), root = document.documentElement;
+  if(!strip || typeof ResizeObserver === "undefined") return;
+  new ResizeObserver(function(){
+    root.style.scrollPaddingTop = getComputedStyle(strip).position === "sticky" ? (strip.offsetHeight + 14) + "px" : "";
+  }).observe(strip);
+})();
+
 (function(){
   var nav = document.querySelector("nav.site");
   if(!nav) return;
@@ -63,7 +75,10 @@
   btn.className = "navtoggle";
   btn.setAttribute("aria-expanded", "false");
   btn.setAttribute("aria-controls", "siteNavLinks");
-  btn.innerHTML = '<span class="bars" aria-hidden="true"></span><span class="navtoggle-label">Menu</span>';
+  /* a key like every other word on the app's page, so a change of language
+     reaches it; the reading pages are in English and keep "Menu" */
+  btn.innerHTML = '<span class="bars" aria-hidden="true"></span><span class="navtoggle-label" data-i18n="navMenu">' +
+    ((window.uiStr && window.uiStr("navMenu")) || "Menu") + '</span>';
   wrap.insertBefore(btn, box);
 
   function setOpen(open){

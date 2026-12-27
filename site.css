@@ -125,6 +125,10 @@
   --font-display:"Ronak Display",-apple-system,BlinkMacSystemFont,'Segoe UI Variable Display','Segoe UI','Noto Sans',Roboto,system-ui,sans-serif;
   --font-serif:'Charter','Bitstream Charter','Sitka Text','Cambria',Georgia,serif;
   --r-sm:.6rem; --r-md:.9rem; --r-lg:1.35rem; --r-xl:1.9rem;
+  /* The page's side margin. It stops growing on a narrow phone: with text at
+     135% it was taking a fifth of a 320px screen away from the words it
+     frames. Anything that bleeds past it has to use this same value. */
+  --gutter:min(1.3rem,7.3vw);
   --shadow-soft:0 2px 6px rgba(40,10,70,.05), 0 14px 34px -8px rgba(60,14,110,.16);
   --shadow-card:0 1px 3px rgba(40,10,70,.05), 0 10px 26px -10px rgba(60,14,110,.18);
   --shadow-subtle:0 1px 2px rgba(40,10,70,.06);
@@ -189,7 +193,7 @@
 html{
   scroll-behavior:smooth;font-size:calc(18px * var(--scale));
   color-scheme:light dark;
-  scroll-padding-top:4.5rem;
+  scroll-padding-top:4.5rem;   /* on a phone, nav.js sets it from the strip */
   -webkit-text-size-adjust:100%;
 }
 :root[data-theme="light"],:root[data-contrast="high"]{color-scheme:light;}
@@ -201,6 +205,9 @@ body{
   touch-action:manipulation;
   -webkit-tap-highlight-color:rgba(124,58,237,.14);
   text-rendering:optimizeLegibility;
+  /* only a word too long for its line is broken: a long Tamil or Telugu word
+     at the largest text size used to run out of its card */
+  overflow-wrap:break-word;
   font-feature-settings:"cv02","cv03","cv04","cv11","kern","liga";
 }
 
@@ -209,7 +216,7 @@ body{
 :lang(bn) body{font-family:'Noto Sans Bengali','Shonar Bangla','Vrinda','Nirmala UI',system-ui,sans-serif;line-height:1.8;}
 :lang(ta) body{font-family:'Noto Sans Tamil','Latha','Nirmala UI',system-ui,sans-serif;line-height:1.8;}
 :lang(te) body{font-family:'Noto Sans Telugu','Gautami','Nirmala UI',system-ui,sans-serif;line-height:1.8;}
-h1,h2,h3{scroll-margin-top:4.5rem;text-wrap:balance;}
+h1,h2,h3{text-wrap:balance;}
 /* Ragged last lines read better than a single orphaned word. */
 p,li{text-wrap:pretty;}
 /* Digits that are meant to be compared must not shift width between them. */
@@ -323,8 +330,8 @@ img,svg{max-width:100%;}
  /* Kept as a hook so markup does not have to change, but it no longer
     means "monospace" — it means "figures that line up". */
 .mono{font-family:var(--font-ui);font-variant-numeric:tabular-nums;}
-.wrap{max-width:min(60rem,100%);margin:0 auto;padding:0 1.3rem;}
-.wrap-wide{max-width:min(66rem,100%);margin:0 auto;padding:0 1.3rem;}
+.wrap{max-width:min(60rem,100%);margin:0 auto;padding:0 var(--gutter);}
+.wrap-wide{max-width:min(66rem,100%);margin:0 auto;padding:0 var(--gutter);}
 .visually-hidden{
   position:absolute;width:1px;height:1px;padding:0;margin:-1px;
   overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
@@ -630,8 +637,8 @@ table.data td.ok{color:var(--heal);font-weight:700;}
 button,.btn{border-radius:999px;
   font-weight:700;letter-spacing:.02em;font-family:inherit;
   font-size:1rem;background-color:#6D28D9;background-image:var(--grad-cta);color:#fff;border:none;
-  padding:.78rem 1.4rem;cursor:pointer;
-  text-decoration:none;display:inline-block;min-height:2.75rem;
+  padding:.78rem min(1.4rem,7.8vw);cursor:pointer;
+  text-decoration:none;display:inline-block;min-height:2.75rem;max-width:100%;
   transition:transform .18s var(--e-spring),box-shadow .25s var(--e-out2),background-color .15s ease,border-color .15s ease,color .15s ease;
 }
 :lang(hi) button,:lang(mr) button,:lang(bn) button,:lang(ta) button,:lang(te) button{
@@ -765,7 +772,11 @@ footer .byline strong{color:var(--ink);font-size:.92rem;}
      need a line of their own; nav.js sets .menu-open for the duration. */
   nav.site.menu-open .wrap,
   nav.site.menu-open .wrap-wide{flex-wrap:wrap;}
-  nav.site .navtoggle{padding-inline:.7rem;}
+  /* large text on a small phone: the name, its mark and the two buttons give
+     up a little size so that none of them is cut off */
+  nav.site .brand{font-size:min(1.36rem,7.6vw);gap:min(.42rem,2vw);}
+  nav.site .brand-mark{width:min(1.55rem,8.7vw);height:min(1.55rem,8.7vw);}
+  nav.site .navtoggle{padding-inline:min(.7rem,3.2vw);}
   nav.site .navtoggle-label{
     position:absolute;width:1px;height:1px;padding:0;margin:-1px;
     overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
