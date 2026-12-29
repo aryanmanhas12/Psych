@@ -272,6 +272,9 @@
 
     spMine: "My safety plan",
     spFail: "This phone could not save it. For now, keep a copy on paper.",
+    keepNote: "This browser can erase saved data when Ronak has not been opened for about a week. To keep your record, export a copy below.",
+    keepHome: "Or add Ronak to your home screen from the Share menu and open it from there. That one starts empty, so import your copy into it.",
+    spKeep: "This browser can erase it when Ronak has not been opened for about a week, so keep a second copy: on paper, or as a screenshot.",
     statLabel: "Mental health in numbers",
     statHalf: "1 in 2",
     stats: [

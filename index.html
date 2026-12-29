@@ -780,6 +780,8 @@
       <button class="secondary" id="backBtn" data-i18n="back">← Back</button>
       <button class="secondary" id="cancelBtn" data-i18n="cancel">Cancel</button>
     </div>
+    <!-- its licence asks for this wherever the questionnaire is shown -->
+    <p class="testcredit" id="testCredit" lang="en" translate="no" hidden>WHO-5 © World Health Organization 2024 · CC BY-NC-SA 3.0 IGO</p>
   </div>
 </section>
 
@@ -957,6 +959,8 @@
     <span class="eyebrow" data-i18n="histEyebrow"></span>
     <h1 class="display" id="histH1" style="font-size:clamp(1.6rem,4.5vw,2.8rem);" data-i18n="histTitle"></h1>
     <p class="lede" data-i18n="histLede"></p>
+    <!-- only in a browser that forgets (FORGETS in app.js) -->
+    <p class="guidenote noprint" id="keepNote" hidden><span data-i18n="keepNote"></span> <span id="keepHome" data-i18n="keepHome" hidden></span></p>
     <div id="histContent"></div>
     <p class="mono" id="ioMsg" style="font-size:.86rem;color:var(--heal);" aria-live="polite"></p>
     <div class="histctl noprint">
@@ -1008,6 +1012,7 @@
             <button type="button" id="spSaveBtn" data-i18n="spSave">Save plan</button>
             <span id="spMsg" role="status"></span>
           </div>
+          <p class="guidenote" id="spKeep" data-i18n="spKeep" hidden></p>
         </div>
       </details>
     </div>

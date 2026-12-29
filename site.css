@@ -239,6 +239,10 @@ html.lenis,html.lenis body{height:auto;}
    for its moment to rise; on paper it is simply there */
 .rk-pre{opacity:0;}
 @media print{ .rk-pre{opacity:1!important;} }
+/* On a computer whose own font is Inter, the alternate a, 4, 6 and 9 asked
+   for above have no character of their own in a saved PDF, and some readers
+   drop them: 16 came out as 1. Plain shapes on paper. */
+@media print{ body{font-feature-settings:"kern","liga";} }
 /* ── moving between screens and pages ──
    One calm cross-fade for both: the old screen settles back as the new one
    rises into place (app.js goView for the app's four places; the browser

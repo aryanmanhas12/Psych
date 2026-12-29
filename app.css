@@ -50,7 +50,7 @@ footer .byline a{color:var(--heal);}
   background:rgba(255,255,255,.06);background-image:none;color:var(--on-deep);
   border:1.5px solid rgba(255,246,238,.34);
   padding:.35rem .8rem;font-size:.86rem;min-height:2.1rem;cursor:pointer;border-radius:999px;
-  display:inline-flex;align-items:center;gap:.1rem;
+  display:inline-flex;align-items:center;gap:.35rem;
 }
 .setbtn:hover{border-color:#FFD166;color:#FFD166;box-shadow:none;}
 .setbtn:hover .setlang{color:#FFD166;}
@@ -919,6 +919,15 @@ body[data-view="test"][data-step="safe"] :is(.fx-progress,.ooh-slot){display:non
 .safenow-go #safeNowHelp{background:#fff;color:#8E0B45;border-color:#fff;font-weight:800;}
 .safenow-go #safeNowGo{background:transparent;color:#fff;border-color:rgba(255,255,255,.7);}
 .safenow-note{font-size:.9rem;opacity:.9;margin:.85rem 0 0;position:relative;}
+/* On a short screen (a small phone with its address bar showing) the message
+   filled the panel and the first number to call sat below the fold. The words
+   stay as they are; the room around them gives way. */
+@media (max-height:700px){
+  .safenow{padding:1rem 1.05rem;margin-top:0;}
+  .safenow h1{font-size:1.2rem;margin-bottom:.35rem;}
+  .safenow p{line-height:1.42;margin-bottom:.65rem;}
+  .safenow-lines a{padding:.4rem .85rem;line-height:1.35;}
+}
 .primer{
   background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--shadow-soft);
   padding:1.6rem 1.4rem;max-width:35rem;margin:.5rem 0 1.2rem;position:relative;overflow:hidden;
@@ -1289,6 +1298,9 @@ table.histtable td:nth-child(2){font-variant-numeric:tabular-nums;font-weight:70
   table.histtable td{padding:0;border-bottom:0;}
   table.histtable td:nth-child(3){grid-column:1/-1;font-weight:600;}
 }
+.testcredit{margin-top:1.4rem;font-family:var(--font-ui);font-size:.78rem;color:var(--muted);}
+#keepNote{max-width:48rem;margin-top:1rem;}
+#spKeep{margin:1rem 0 0;}
 .histctl{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1.3rem;}
 
 /* ══════════ HELP ══════════ */

@@ -173,11 +173,24 @@ function loadHistory(){
       return Object.assign({}, e, { bandIdx:bi, sev:META[e.inst].bands[bi][2] });
     });
 }
+/* Safari, and every browser on an iPhone or iPad, can erase what a site has
+   saved after seven days of use without a visit, and the next check-in is
+   weeks away. An app opened from the home screen is exempt. Only that family
+   of browsers has a GestureEvent. */
+const FORGETS = "GestureEvent" in window && !navigator.standalone && !window.matchMedia("(display-mode: standalone)").matches;
+/* Ask the browser to keep what was just saved. The others decide without a
+   word; Firefox would put the question to the person, so there it is not. */
+function keepData(){
+  if(keepData.asked || /Firefox\//.test(navigator.userAgent) || !(navigator.storage && navigator.storage.persist)) return;
+  keepData.asked = true;
+  navigator.storage.persist().catch(()=>{});
+}
 function saveEntry(e){
   /* the same check-in saved again (an answer changed after the safety step)
      takes its own place instead of being counted twice */
   const h = rawHistory().filter(x=> !(x && x.inst === e.inst && x.date === e.date)); h.push(e);
   try{ localStorage.setItem(STORE_KEY, JSON.stringify(h)); }catch(err){}
+  keepData();
   /* the card just taken is no longer due: redraw before home is seen again */
   renderCards();
   /* a check-in is a new star in the home sky (valley.js) */
@@ -353,7 +366,7 @@ function showView(name){
   /* before anything moves: where home was, for when Back returns to it */
   if(from === "home" && name !== "home") homeY = window.scrollY;
   if(from === "test" && name !== "test") leaveTest(name);
-  if(name === "home" && current) current.under = false;
+  if(name === "home" && current){ current.under = false; if(current.atSafe) current = null; }
   /* paced breathing belongs to the screen it is on: it used to go on
      sounding and buzzing underneath whatever was opened next, including
      the questions of a check-in */
@@ -405,7 +418,7 @@ let homeY = 0, backHome = false;
 /* the places behind a check-in: where it was opened from, then each
    question seen this time round */
 function testNames(){
-  const names = current.from ? ["home", current.from] : ["home"], stage = testStage();
+  const names = current.from ? ["home", current.from] : ["home"], stage = current.atSafe ? "safe" : testStage();
   if(stage === "primer") return names.concat("primer");
   for(let i = current.base; i <= current.idx; i++) names.push(i);
   return stage === "safe" ? names.concat("safe") : names;
@@ -447,6 +460,13 @@ function navTo(name, drawn){
       current.goingBack = name < current.idx; current.idx = name;
       testStage("question"); renderQ(); focusQ();
     } else startTest(current.id, current.base);
+    return;
+  }
+  /* from the helplines, back to the step that offered them */
+  if(name === "safe" && current && current.atSafe){
+    current.leftAt = 0; current.under = false;
+    showView("test"); showSafeNow();
+    current.atSafe = false;
     return;
   }
   const v = name === "primer" && current ? null : document.getElementById("view-" + name) ? name : "home";
@@ -886,7 +906,7 @@ function testStage(stage){
 
 function startTest(id, base){
   const t = T.inst[id], from = viewNow();
-  const resume = current && current.id === id && current.leftAt &&
+  const resume = current && current.id === id && current.leftAt && (base !== undefined || !current.savedAt) &&
                  Date.now() - current.leftAt < RESUME_MS && current.answers.some(v=> v !== null);
   if(!resume) current = { id, answers:new Array(t.q.length).fill(null), idx:0, ms:0, since:0, leftAt:0, savedAt:null };
   current.leftAt = 0;
@@ -902,6 +922,7 @@ function startTest(id, base){
   document.getElementById("testTag").textContent = t.tag + " · " + t.name;
   document.getElementById("testIntro").textContent = t.intro;
   document.getElementById("testPeriod").textContent = t.period;
+  document.getElementById("testCredit").hidden = current.id !== "who5";
   /* The primer sits between setup and the first question. It reuses this
      same view, so there is no new route and the token bar and Cancel are
      the ones already here. Counts and duration are read from the
@@ -927,10 +948,15 @@ function redrawTest(){
    the safety step put away. It used to stay up, so the next check-in opened
    underneath it. */
 function leaveTest(to){
+  const safe = testStage() === "safe";
   hideSafeNow();
   stopClock();
   if(!current) return;
-  if(current.savedAt) current = null;
+  /* A finished check-in is in History and needs nothing more, unless this is
+     a look at the helplines from the safety step. Then Back returns to the
+     step, and to the result behind it. */
+  current.atSafe = safe && to === "resources";
+  if(current.savedAt && !current.atSafe) current = null;
   else { current.leftAt = Date.now(); current.under = to !== "home"; }
 }
 
@@ -1099,6 +1125,7 @@ function renderQ(){
   document.getElementById("testTitle").textContent = t.name;
   document.getElementById("testIntro").textContent = t.intro;
   document.getElementById("testPeriod").textContent = t.period;
+  document.getElementById("testCredit").hidden = current.id !== "who5";
   /* the OPD-token motif: your place in the queue, counting up as you go */
   document.getElementById("tokenNo").textContent =
     T.ui.tokenLabel + " " + String(i+1).padStart(2,"0") + "/" + String(n).padStart(2,"0");
@@ -1477,40 +1504,44 @@ function downloadReminder(){
    Provenance is deliberately in English and deliberately unflattering.
    A clinician who cannot see an instrument's limits cannot weigh its
    output, so the sheet states the operating characteristics and the one
-   place where this app knowingly departs from the published scoring. */
+   place where this app knowingly departs from the published scoring.
+   Every figure here is on evidence.html with its reference: change the two
+   together. */
+const FREE = "Free to use. Its developers state that no permission is required to reproduce, translate, display or distribute it.";
+const NOT_WHO = " This project is not affiliated with, endorsed by, or connected to the World Health Organization.";
 const PROV = {
   phq9: {
     full:"PHQ-9 — Patient Health Questionnaire-9",
     domain:"Depression",
     cut:"≥10",
     bands:"5 / 10 / 15 / 20 = mild / moderate / moderately severe / severe",
-    ops:"88% sensitivity and 88% specificity at ≥10 in the original validation (Kroenke, Spitzer & Williams, J Gen Intern Med 2001; n=6,000). An individual-participant-data meta-analysis of 100 studies and 44,503 participants confirms 0.85 / 0.85 at the same cut point (Levis et al., BMJ 2019). Administered by non-specialist health workers in Kerala primary care: AUC 0.92, sensitivity 82.5%, specificity 90.1%.",
-    lic:"Public domain. No permission required."
+    ops:"In the original validation 6,000 patients filled it in and 580 of them were interviewed: against those interviews a score of 10 or more had 88% sensitivity and 88% specificity (Kroenke, Spitzer & Williams, J Gen Intern Med 2001). Pooled patient data (100 studies, 44,503 participants) gave 85% and 85% at the same cut point in the studies that used a semi-structured interview (Negeri et al., BMJ 2021). Given by health workers to 238 women in Kerala primary care it had an AUC of 0.92, and at a cut point of 9 rather than 10, 82.5% sensitivity and 90.1% specificity (Indu et al., Asian J Psychiatr 2018). A score below 10 does not rule depression out.",
+    lic:FREE
   },
   gad7: {
     full:"GAD-7 — Generalised Anxiety Disorder-7",
     domain:"Anxiety",
     cut:"≥10",
     bands:"5 / 10 / 15 = mild / moderate / severe",
-    ops:"89% sensitivity and 82% specificity at the optimal cut point in the original validation (Spitzer et al., Arch Intern Med 2006; n=2,740). A 2025 Cochrane review across 48 studies reports acceptable-to-good accuracy; pooled analyses support cut points of 7–10.",
-    lic:"Public domain. No permission required."
+    ops:"In the original validation 965 of 2,740 patients were interviewed: a score of 10 or more had 89% sensitivity and 82% specificity for generalised anxiety disorder (Spitzer et al., Arch Intern Med 2006). The largest review since is less generous. Cochrane (48 studies, 19,228 people) pooled 64% sensitivity (95% CI 56 to 72%) and 91% specificity at the same cut point, and 48% sensitivity for any anxiety disorder, with large differences between studies (Aktürk et al., 2025). A score below 10 does not rule an anxiety disorder out.",
+    lic:FREE
   },
   phq4: {
     full:"PHQ-4 — ultra-brief combined screen",
     domain:"Depression and anxiety, triage only",
     cut:"≥6 in total, or ≥3 on either pair of items",
     bands:"3 / 6 / 9 = mild / moderate / severe",
-    ops:"Validated in 2,149 patients (Kroenke et al., Psychosomatics 2009). Each pair also stands alone at a cut point of 3 out of 6: the depression pair (PHQ-2) had 83% sensitivity and 92% specificity for major depression (Kroenke et al., Med Care 2003), and the anxiety pair (GAD-2) an AUC of 0.80 to 0.91 across four anxiety disorders (Kroenke et al., Ann Intern Med 2007). A JAMA individual-participant meta-analysis found two-stage screening — brief screen, then full PHQ-9 — retains sensitivity while cutting respondent burden by more than half (Levis et al., JAMA 2020).",
-    lic:"Public domain. No permission required.",
+    ops:"Validated in 2,149 patients (Kroenke et al., Psychosomatics 2009). Each pair also stands alone at a cut point of 3 out of 6: the depression pair (PHQ-2) had 83% sensitivity and 92% specificity for major depression (Kroenke et al., Med Care 2003), and the anxiety pair (GAD-2) an AUC of 0.80 to 0.91 across four anxiety disorders (Kroenke et al., Ann Intern Med 2007). In pooled patient data the PHQ-2 had 72% sensitivity at 3 or more and 91% at 2 or more; asking it first and then the PHQ-9 kept nearly the sensitivity of the PHQ-9 alone (82% against 86%), but that was with the lower cut point of 2 (Levis et al., JAMA 2020). This app uses 3, which misses more people.",
+    lic:FREE,
     caveat:"This is a triage instrument. It indicates whether a fuller screen is warranted; it does not itself estimate severity."
   },
   who5: {
     full:"WHO-5 — World Health Organization Well-Being Index",
     domain:"Well-being (positively framed)",
     cut:"≤50 on the 0–100 scale, i.e. a raw score of 12 or below",
-    bands:"Raw 0–25, multiplied by 4 for the 0–100 percentage. 18+ / 13–17 / 7–12 / 0–6 = good / moderate / low / very low",
-    ops:"A systematic review of 213 articles found it a sensitive and specific screen for depression, applied successfully across many fields of study (Topp et al., Psychother Psychosom 2015). In 341 pregnant women in Iran, a score below 50 on the 0–100 scale identified psychological symptoms with 84% sensitivity and 59% specificity, AUC 0.82 (Farsi version; Mortazavi et al., Turk Psikiyatri Derg 2015).",
-    lic:"Free to use. Derived from WHO material; this project is not affiliated with, endorsed by, or connected to the World Health Organization.",
+    bands:"Raw 0–25, multiplied by 4 for the 0–100 percentage. 18+ / 13–17 / 7–12 / 0–6 = good / moderate / low / very low, grouped by this app around the published cut point",
+    ops:"A systematic review of 213 articles found it a sensitive and specific screen for depression (Topp et al., Psychother Psychosom 2015). Accuracy depends on the setting: in 341 pregnant women in Iran, a score below 50 on the 0–100 scale picked up psychological symptoms, as measured by another questionnaire (GHQ-28), with 84% sensitivity and 59% specificity (Farsi version; Mortazavi et al., Turk Psikiyatri Derg 2015).",
+    lic:"© World Health Organization 2024, CC BY-NC-SA 3.0 IGO. The Hindi, Marathi, Bengali, Tamil and Telugu wording in this app was not created by WHO, which is not responsible for its content or accuracy; the original English edition is the binding and authentic edition." + NOT_WHO,
     /* The direction reversal is the single most likely thing to be misread
        on a sheet full of instruments that run the other way. */
     caveat:"This scale runs opposite to the others here: it measures well-being, so a HIGH score is good and the screen is positive at or below the cut point. It is not a diagnostic depression screen — a low score indicates poor well-being and warrants a fuller assessment, not a diagnosis."
@@ -1519,9 +1550,9 @@ const PROV = {
     full:"AUDIT-C — WHO-derived alcohol consumption screen",
     domain:"Hazardous alcohol use",
     cut:"≥4",
-    bands:"3 / 4 / 8 = low risk / increasing risk / higher risk",
-    ops:"AUC 0.891 for detecting heavy drinking, marginally better than the full 10-item AUDIT (Bush et al., Arch Intern Med 1998).",
-    lic:"Derived from the WHO AUDIT. This project is not affiliated with, endorsed by, or connected to the World Health Organization.",
+    bands:"0–2 / 3 / 4–7 / 8–12 = lower risk / possible risk (at the cut point for women) / hazardous drinking likely / high risk, possible dependence, grouped by this app around the published cut points",
+    ops:"In 243 men at US Veterans Affairs clinics it had an AUC of 0.891 for heavy drinking, against 0.881 for the full 10-item AUDIT, and 0.786 against 0.811 for active alcohol abuse or dependence (Bush et al., Arch Intern Med 1998). In a US family practice (392 men, 927 women) the best cut points were 4 for men, with 86% sensitivity and 89% specificity, and 3 for women, with 73% and 91% (Bradley et al., Alcohol Clin Exp Res 2007). Among 743 men who drink in Goa the full AUDIT did better than the AUDIT-C, and the authors advise that cut points may need adjusting for India (Nayak et al., Alcohol Clin Exp Res 2009).",
+    lic:"From the AUDIT, © World Health Organization, which allows it to be reproduced and translated but not sold or used commercially." + NOT_WHO,
     /* An honest disclosure rather than a silent divergence: the published
        thresholds are sex-specific, and this app does not ask the patient's
        sex because it collects nothing it does not need. The consequence
@@ -1648,9 +1679,9 @@ function buildSheet(r){
          + "</tr>";
     });
     h += "</tbody></table></div>"
-       + '<p class="sh-prov">Repeated measurement is the point. Measurement-based care — '
-       + "letting serial scores drive treatment decisions — outperforms treatment as usual, and "
-       + "this history is that practice kept in the patient's own hands.</p>";
+       + '<p class="sh-prov">Repeated measurement is the point, when someone acts on it. '
+       + "Trials found a benefit where the scores were used to change the treatment, and little or none "
+       + "where they were only collected. This history is here for that decision.</p>";
   } else {
     h += '<p class="sh-prov">This is the first recorded '+esc(t.name)+" screening. "
        + "A single score describes a moment, not a trajectory; a repeat screen after treatment "
@@ -1756,6 +1787,8 @@ function skyPanel(h, play){
 
 function renderHistory(play){
   const h = loadHistory(), el = document.getElementById("histContent");
+  document.getElementById("keepNote").hidden = !(FORGETS && (h.length || loadPlan() || Object.keys(loadMood()).length));
+  document.getElementById("keepHome").hidden = !("standalone" in navigator);
   const sky = skyPanel(h, play === true && !document.documentElement.classList.contains("lite")
     && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   if(!h.length){ el.innerHTML = '<p class="histempty">'+esc(T.ui.histEmpty)+'</p>'; if(sky) el.prepend(sky); return; }
@@ -1942,7 +1975,7 @@ function importData(file){
         localStorage.setItem(INTRO_KEY, JSON.stringify(box.intro));
       msg.style.color = "var(--heal)";
       msg.textContent = fmt(T.ui.importOk, { c:hist.length, m:days });
-      dataChanged();
+      keepData(); dataChanged();
     }catch(err){
       msg.style.color = "var(--stamp)";
       msg.textContent = T.ui.importFail;
@@ -1999,6 +2032,7 @@ function dkey(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"
 function setMood(v, from){
   const m = loadMood(), first = !m[dkey(new Date())]; m[dkey(new Date())] = v;
   try{ localStorage.setItem(MOOD_KEY, JSON.stringify(m)); }catch(e){}
+  keepData();
   renderMood();
   /* the day's first tap lights tonight's star (valley.js), and a spark
      rises from the face that was tapped toward the sky it joins */
@@ -2483,6 +2517,7 @@ function planCall(){
 /* "Make a safety plan" until there is one, and "My safety plan" after */
 function planTitle(){
   const el = document.getElementById("spTitle"), k = loadPlan() ? "spMine" : "spTitle";
+  document.getElementById("spKeep").hidden = !(FORGETS && loadPlan());
   if(el.dataset.i18n === k) return;
   el.dataset.i18n = k;
   if(T) el.textContent = uiStr(k);
@@ -2501,7 +2536,7 @@ function saveSafetyPlan(){
   /* it said "Saved" whether or not it had been */
   msg.textContent = uiStr(ok ? "spSaved" : "spFail");
   clearTimeout(saveSafetyPlan.t);
-  if(ok) saveSafetyPlan.t = setTimeout(()=>{ msg.textContent = ""; }, 3500);
+  if(ok){ keepData(); saveSafetyPlan.t = setTimeout(()=>{ msg.textContent = ""; }, 3500); }
   planCall(); planTitle();
 }
 
@@ -3010,7 +3045,8 @@ let otThenTour = false;
 const COVERS = ["overture","intro"].map(id=> document.getElementById(id));
 function coverSync(){
   const up = COVERS.some(el=> !el.hidden);
-  document.querySelectorAll("nav.site, #main, nav.tabbar, footer, .ooh-guide").forEach(el=>{ el.inert = up; });
+  /* and the skip link, which would lead under it */
+  document.querySelectorAll("a.skip, nav.site, #main, nav.tabbar, footer, .ooh-guide").forEach(el=>{ el.inert = up; });
 }
 if("MutationObserver" in window) COVERS.forEach(el=>
   new MutationObserver(coverSync).observe(el, { attributes:true, attributeFilter:["hidden"] }));
