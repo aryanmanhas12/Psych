@@ -379,7 +379,8 @@ img,svg{max-width:100%;}
      at the largest text size, three lines were over a third of a phone held
      sideways. So the text grows with the reader's setting until the line is
      full and no further. English and Tamil, the longest of the six, set
-     where, here and in the two rules below. */
+     where, here and in the rules below. The gaps are in px for the same
+     reason: grown with the text, they pushed a full line over. */
   font-size:min(.8rem,1.3vw);padding:.5rem 0;letter-spacing:.03em;
   position:sticky;top:0;z-index:950;
 }
@@ -387,11 +388,11 @@ img,svg{max-width:100%;}
   content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
   background:linear-gradient(90deg,transparent,rgba(255,61,139,.7),rgba(255,200,61,.7),rgba(124,58,237,.7),transparent);
 }
-.topstrip .wrap,.topstrip .wrap-wide{display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap;align-items:center;}
+.topstrip .wrap,.topstrip .wrap-wide{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;}
 .topstrip .wrap > span:first-child::before,
 .topstrip .wrap-wide > span:first-child::before{
-  content:"";display:inline-block;width:.5rem;height:.5rem;border-radius:50%;
-  margin-right:.5rem;vertical-align:.05em;
+  content:"";display:inline-block;width:9px;height:9px;border-radius:50%;
+  margin-right:9px;vertical-align:.05em;
   background:var(--pink);box-shadow:0 0 8px 1px rgba(255,61,139,.55);
   animation:rk-heart 2.2s ease-in-out infinite;
 }
@@ -425,7 +426,7 @@ img,svg{max-width:100%;}
 .topstrip a{
   display:inline-block;
   text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1.5px;
-  padding:.34rem .3rem;margin:-.34rem 0;
+  padding:.34rem 5px;margin:-.34rem 0;
   border-radius:6px;white-space:nowrap;
 }
 .topstrip a:hover,.topstrip a:focus-visible{background:rgba(255,209,102,.14);}
@@ -433,11 +434,14 @@ img,svg{max-width:100%;}
    are the point of the strip, so they stay a third larger than its words. */
 @media(max-width:1000px){
   .topstrip{font-size:min(.8rem,1.5vw);letter-spacing:0;}
-  .topstrip .wrap,.topstrip .wrap-wide{padding-inline:.6rem;}
-  .topstrip a,.topstrip a.dial{padding-inline:.1rem;}
+  .topstrip .wrap,.topstrip .wrap-wide{padding-inline:11px;gap:12px;}
+  .topstrip a,.topstrip a.dial{padding-inline:2px;}
   .topstrip a.dial{font-size:1.3em;font-weight:800;}
   .strip-tail{display:none;}
 }
+/* Tamil is the longest, and Noto Sans Tamil, the font Android has, is wider
+   than most: on such a phone held sideways the numbers broke over two lines. */
+@media(min-width:641px) and (max-width:1000px){ :lang(ta) .topstrip{font-size:min(.8rem,1.45vw);} }
 :root[data-contrast="high"] .topstrip{background:#000;}
 :root[data-contrast="high"] .topstrip a{color:#FFE27A;}
 :root[data-contrast="high"] .topstrip::after{display:none;}
@@ -859,6 +863,7 @@ footer .byline strong{color:var(--ink);font-size:.92rem;}
    outside India, is on Help as well, and comes back when the phone is upright. */
 @media (max-width:1000px) and (max-height:500px){
   .topstrip{font-size:min(.8rem,1.85vw);}
+  :lang(ta) .topstrip{font-size:min(.8rem,1.72vw);}
   .topstrip .wrap > span + span,.topstrip .wrap-wide > span + span{display:none;}
 }
 @media (pointer:coarse) and (max-height:500px){
@@ -953,6 +958,7 @@ nav.site {
 .ooh-strip{
   display:flex;align-items:flex-end;gap:.5rem;width:100%;max-width:44rem;
   margin:1.1rem 0 1.2rem;box-sizing:border-box;
+  padding:0;   /* it is a <section>, and had the reading pages' 2 to 2.8rem above it */
 }
 .ooh-figure{flex:none;display:block;line-height:0;filter:drop-shadow(0 0 1.4px #FFF4E8);}
 .ooh-figure svg,.ooh-me svg{max-width:none;overflow:visible;}
@@ -967,10 +973,11 @@ nav.site {
 @keyframes ooh-pop{from{opacity:0;transform:translateY(6px) scale(.96);}}
 .ooh-say{
   display:block;width:100%;margin:0;text-align:left;cursor:pointer;
-  padding:16px 42px 10px 15px;background:#FFF8EE;color:#2A1636;
+  padding:16px 15px 10px;background:#FFF8EE;color:#2A1636;
   border:3px solid #2A1636;border-radius:20px 20px 6px 20px;box-shadow:4px 4px 0 #2A1636;
-  font:500 1rem/1.45 var(--font-ui);
+  font:500 min(1rem,6.6vw)/1.45 var(--font-ui);   /* large text on a small phone: larger, in whole words */
 }
+:lang(ta) .ooh-say{font-size:min(1rem,5.6vw);}
 .ooh-bubble::after{
   content:"";position:absolute;right:-9px;bottom:8px;width:18px;height:18px;
   background:#FFF8EE;border-right:3px solid #2A1636;border-bottom:3px solid #2A1636;
@@ -981,10 +988,13 @@ nav.site {
   border:2.5px solid #2A1636;border-radius:999px;background:#FFC857;color:#2A1636;
   font:700 .88rem/1.2 var(--font-display);letter-spacing:.03em;
 }
-.ooh-text{display:block;}
+/* The first line makes room for the x and the last shares its line with
+   "Next" when there is room. On a small phone, where every line made way for
+   the x, the words had a column 159px wide. */
+.ooh-text::before{content:"";float:right;width:27px;height:1.45em;}
 .ooh-rest{color:transparent;}
 .ooh-next{
-  display:block;margin-top:6px;text-align:right;font-size:.86rem;font-weight:700;color:#7A2748;
+  float:right;margin-left:.9em;font-size:.86em;line-height:1.69;font-weight:700;color:#7A2748;
   opacity:0;transition:opacity .2s;
 }
 .ooh-next[data-ready="true"]{opacity:1;animation:ooh-nudge 1.6s ease-in-out infinite;}

@@ -76,9 +76,10 @@ nav.site .seticon{flex:none;width:1.05em;height:1.05em;vertical-align:-.15em;
 .ctricon .half{fill:currentColor;stroke:none;}
 /* Sound and feel: four switches in a two-by-two grid, each an icon and
    a word, lit when on */
-.feelchips{display:grid!important;grid-template-columns:1fr 1fr;gap:.45rem;}
+.feelchips{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;}
 .feelchip{display:flex!important;align-items:center;justify-content:center;gap:.4em;min-height:44px;
   padding:.45rem .5rem!important;font-size:.92rem!important;line-height:1.15;text-align:left;}
+:lang(ta) .feelchip{font-size:min(.92rem,4.7vw)!important;}
 .feelchip .ctricon{margin-left:0;flex:none;width:1.15em;height:1.15em;stroke-linecap:round;stroke-linejoin:round;}
 .feelchip[aria-pressed="false"]{opacity:.72;}
 /* five switches: the last one spans the row */
@@ -121,7 +122,10 @@ nav.site .seticon{flex:none;width:1.05em;height:1.05em;vertical-align:-.15em;
   font-family:var(--font-ui);font-size:.8rem;letter-spacing:.04em;
   color:var(--muted);font-weight:700;
 }
-.setrow .btns{display:flex;gap:.45rem;}
+/* Tamil and Telugu theme names ran past the panel's edge on a small phone:
+   less padding first, then a second line */
+.setrow .btns{display:flex;flex-wrap:wrap;gap:.45rem;}
+.setpanel .btns button{padding-inline:min(.7rem,1.8vw);}
 select.langsel{
   font-family:system-ui,-apple-system,'Segoe UI','Noto Sans',Roboto,Arial,sans-serif;font-size:.98rem;padding:.55rem .7rem;width:100%;
   background:var(--paper);color:var(--ink);border:1.5px solid var(--line);border-radius:var(--r-sm);cursor:pointer;
@@ -209,20 +213,25 @@ html.js:not(.worded) .hero-sky > :not(.hs-stars),html.js:not(.worded) #view-home
 .hero-sky .panel{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#FFF6EE;box-shadow:none;}
 .hero-sky .panel .tag{color:#FFD166;}
 .hero-sky .eyebrow{color:#FFD166;background:rgba(255,209,102,.1);border-color:rgba(255,209,102,.35);}
-.hero-sky h1{color:#FFF6EE;font-size:clamp(2.2rem,7.2vw,4.3rem);max-width:15ch;}
+/* by the height of the window too: a laptop's is often 650px, and the button
+   under the headline belongs on the first screen */
+.hero-sky h1{color:#FFF6EE;font-size:clamp(2.2rem,min(7.2vw,8.6vh),4.3rem);max-width:15ch;}
 .hero-sky h1 .accent{
   color:#FFD166;
   background:linear-gradient(100deg,#FF8CC6 0%,#FFB36B 55%,#FFE27A 100%);
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
 }
 .hero-sky .lede{color:rgba(255,246,238,.86);font-size:1.08rem;max-width:40ch;margin:1.1rem 0 1.5rem;}
-:lang(hi) .hero-sky h1,:lang(mr) .hero-sky h1,:lang(bn) .hero-sky h1,:lang(ta) .hero-sky h1,:lang(te) .hero-sky h1{font-size:clamp(1.8rem,6.4vw,3.4rem);max-width:18ch;}
+:lang(hi) .hero-sky h1,:lang(mr) .hero-sky h1,:lang(bn) .hero-sky h1,:lang(ta) .hero-sky h1,:lang(te) .hero-sky h1{font-size:clamp(1.8rem,min(6.4vw,7vh),3.4rem);max-width:18ch;}
+:lang(ta) .hero-sky h1{font-size:clamp(1.6rem,min(5.6vw,6.2vh),2.9rem);max-width:25ch;}
 .hs-actions{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;}
+.hs-start{margin-top:1.3rem;}
 /* the words arrive one after another, like light reaching a room */
 .hs-copy > *{animation:hs-enter 1s var(--e-spring) both;}
 .hs-copy > h1{animation-name:hs-rise-in;}
 .hs-copy > .eyebrow{animation-delay:.1s;}
 .hs-copy > h1{animation-delay:.22s;}
+.hs-copy > .hs-start{animation-delay:.3s;}
 .hs-copy > .lede{animation-delay:.38s;}
 .hs-copy > .hs-actions{animation-delay:.52s;}
 @keyframes hs-enter{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:none;}}
@@ -533,7 +542,11 @@ html.js:not(.worded) .hero-sky > :not(.hs-stars),html.js:not(.worded) #view-home
 }
 .card{
   position:sticky;top:calc(var(--stick) + var(--i,0) * .75rem);
-  display:grid;grid-template-rows:minmax(0,1fr) auto;
+  /* The least height of the drawing is the row's, not the frame's own
+     min-height: with that, Chrome read the frame as 0 tall (100cqh) whenever
+     a card was only as tall as its words, and the drawing vanished. That was
+     every card on a 320px phone, and at the largest text on any phone. */
+  display:grid;grid-template-rows:minmax(10rem,1fr) auto;
   width:100%;min-height:min(70vh,35rem);min-height:min(70svh,35rem);
   margin:0 0 1.25rem;padding:0;overflow:hidden;
   border:0;border-radius:var(--r-xl);
@@ -561,7 +574,7 @@ html.js:not(.worded) .hero-sky > :not(.hs-stars),html.js:not(.worded) #view-home
    own units: --u is one unit of the 400x240 artwork, sized from the
    frame's height. The static drawing and every moving layer share that
    one scale, so they line up at any card size on any screen. */
-.sc-art{position:relative;display:block;min-height:10rem;overflow:hidden;container-type:size;--u:calc(100cqh / 240);}
+.sc-art{position:relative;display:block;min-height:0;overflow:hidden;container-type:size;--u:calc(100cqh / 240);}
 /* max-width:none — site.css caps every svg at 100% of its container,
    which squeezed the drawing to the card's width and slid it left of
    the layers drawn over it */
@@ -725,7 +738,7 @@ html.js:not(.worded) .hero-sky > :not(.hs-stars),html.js:not(.worded) #view-home
   .card{grid-template-rows:none;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:min(66vh,29rem);}
   /* the picture dissolves into the words rather than meeting them at a
      hard vertical seam */
-  .sc-art{min-height:0;-webkit-mask-image:linear-gradient(90deg,#000 62%,transparent 100%);mask-image:linear-gradient(90deg,#000 62%,transparent 100%);}
+  .sc-art{-webkit-mask-image:linear-gradient(90deg,#000 62%,transparent 100%);mask-image:linear-gradient(90deg,#000 62%,transparent 100%);}
   .sc-body{margin:0;padding:2.2rem 2.2rem 2rem;justify-content:flex-end;
     background:linear-gradient(90deg,rgba(11,6,22,0),rgba(11,6,22,.45) 35%,rgba(11,6,22,.7));}
   .sc-title{font-size:clamp(2rem,3.4vw,2.9rem);}
@@ -878,13 +891,15 @@ details.notice .inner{padding-top:.7rem;animation:slidedown .35s var(--e-out2);}
 /* A phone on its side: one pinned bar is all there is room for, and it is the
    helplines. */
 @media(max-height:500px){ .tokenbar{position:static;} }
-.tokenbar .wrap{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;}
+/* sizes that stop at the width of a phone: in Tamil at the largest text the
+   clock took a line of its own, on every question */
+.tokenbar .wrap{display:flex;align-items:center;gap:min(.9rem,3.4vw);flex-wrap:wrap;}
 .tokenbar .tk{
-  font-family:var(--font-ui);font-size:.8rem;font-weight:800;letter-spacing:.1em;
+  font-family:var(--font-ui);font-size:min(.8rem,4.2vw);font-weight:800;letter-spacing:.1em;
   color:#1B1030;background:#FFD166;padding:.2rem .6rem;border-radius:999px;white-space:nowrap;
 }
-.tokenbar .tkname{font-family:var(--font-ui);font-size:.9rem;font-weight:700;line-height:inherit;margin:0 auto 0 0;opacity:.92;}
-.tokenbar .tkclock{font-family:var(--font-ui);font-size:.8rem;opacity:.7;font-variant-numeric:tabular-nums;}
+.tokenbar .tkname{font-family:var(--font-ui);font-size:min(.9rem,4.8vw);font-weight:700;line-height:inherit;margin:0 auto 0 0;opacity:.92;}
+.tokenbar .tkclock{font-family:var(--font-ui);font-size:min(.8rem,4.2vw);opacity:.7;font-variant-numeric:tabular-nums;}
 .pbar{height:.4rem;background:rgba(255,246,238,.14);border-radius:999px;width:100%;margin-top:.55rem;overflow:hidden;}
 .pfill{height:100%;background:linear-gradient(90deg,#8B5CF6,#FF3D8B,#FFD166);border-radius:999px;width:0%;transition:width .5s var(--e-spring);
   box-shadow:0 0 12px rgba(255,61,139,.6);}
@@ -921,11 +936,18 @@ body[data-view="test"][data-step="safe"] :is(.fx-progress,.ooh-slot){display:non
 .safenow-lines{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.1rem;position:relative;}
 .safenow-lines a{
   display:flex;align-items:center;min-height:48px;padding:.5rem 1rem;
-  background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.55);
+  background:rgba(0,0,0,.18);border:1.5px solid rgba(255,255,255,.6);
   border-radius:var(--r-md);color:#fff;font-weight:700;text-decoration:none;
 }
-.safenow-lines a::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:#FFD166;margin-right:.7rem;flex:none;}
-.safenow-lines a:hover,.safenow-lines a:focus-visible{background:rgba(255,255,255,.26);}
+.safenow-lines a::before{content:"";width:9px;height:9px;border-radius:50%;background:#FFD166;margin-right:min(.7rem,2.6vw);flex:none;}
+.safenow-lines a > span{min-width:0;overflow-wrap:anywhere;}
+/* darker, never lighter: a lighter red under a finger took the white number
+   on it to 3.9:1 */
+.safenow-lines a:hover,.safenow-lines a:focus-visible{background:rgba(0,0,0,.34);}
+/* the first number would be off the screen: the numbers follow the heading,
+   the message comes after them (safeOrder in app.js) */
+.numbers-first:not([hidden]){display:flex;flex-direction:column;}
+.numbers-first > .after-numbers{order:1;}
 .safenow-go{display:flex;gap:.6rem;flex-wrap:wrap;position:relative;}
 .safenow-go button{flex:1 1 11rem;min-height:3rem;}
 .safenow-go #safeNowHelp{background:#fff;color:#8E0B45;border-color:#fff;font-weight:800;}
@@ -970,7 +992,7 @@ body[data-view="test"][data-step="safe"] :is(.fx-progress,.ooh-slot){display:non
 }
 /* the label is what makes it read as a control; the target is 44px even
    though the icon inside it is 18 */
-.qspeak-btn{display:inline-flex;align-items:center;gap:.45rem;
+.qspeak-btn{display:inline-flex;align-items:center;gap:.45rem;text-align:start;
   min-height:44px;padding:0 .8rem;margin:-.55rem 0 .55rem -.8rem;
   background:none;background-image:none;border:none;border-radius:999px;box-shadow:none;
   color:var(--muted);font:inherit;font-size:.92rem;font-weight:600;cursor:pointer;}
@@ -1002,6 +1024,7 @@ body[data-view="test"][data-step="safe"] :is(.fx-progress,.ooh-slot){display:non
   font-size:1.02rem;background:var(--paper);background-image:none;color:var(--ink);
   border:1.5px solid var(--line);border-radius:var(--r-lg);padding:.85rem 1.15rem;text-align:left;
   display:flex;align-items:center;gap:.85rem;cursor:pointer;min-height:3.5rem;position:relative;overflow:hidden;
+  overflow-wrap:anywhere;   /* never past the edge, where the button would cut it off */
   transition:border-color .2s ease,background-color .2s ease,translate .3s var(--e-spring),scale .2s var(--e-spring),box-shadow .3s ease;
 }
 :lang(hi) .bigopts button,:lang(mr) .bigopts button,:lang(bn) .bigopts button,:lang(ta) .bigopts button,:lang(te) .bigopts button{font-family:inherit;}
@@ -1020,12 +1043,15 @@ body[data-view="test"][data-step="safe"] :is(.fx-progress,.ooh-slot){display:non
   border-color:var(--heal);border-width:2px;background:color-mix(in srgb, var(--heal) 11%, var(--card));
   font-weight:700;box-shadow:0 0 0 3px color-mix(in srgb, var(--heal) 20%, transparent);
 }
-@media (pointer: coarse){ .bigopts .kbd{display:none;} }
 .bigopts .kbd{
   font-family:var(--font-ui);font-size:.8rem;font-weight:700;border:1.5px solid var(--line);border-radius:999px;
   min-width:1.7rem;height:1.7rem;display:grid;place-items:center;color:var(--muted);flex:none;
 }
 .bigopts button[aria-checked="true"] .kbd{border-color:transparent;color:#fff;background:#6D28D9;}
+/* The numbers are keys to press. On a phone they only took the room the words
+   needed, and 1 to 4 is not what the answers score (0 to 3). This stood above
+   the rule that shows them, and lost to it. */
+@media (pointer: coarse){ .bigopts .kbd{display:none;} }
 /* On a short screen the spacing closes up so that a question and all of its
    answers can be seen together. An answer that has to be found by scrolling
    is an answer that is picked less often. */
@@ -1033,10 +1059,9 @@ body[data-view="test"][data-step="safe"] :is(.fx-progress,.ooh-slot){display:non
   .testhead{margin-bottom:.6rem;}
   .testhead .eyebrow{display:none;}
   .period{margin-top:.4rem;}
-  .qbox{padding:1rem 1.1rem 1.1rem;}
   .qtext{margin-bottom:.6rem;}
   .bigopts{gap:.4rem;}
-  .bigopts button{min-height:3rem;padding:.5rem 1rem;}
+  .bigopts button{min-height:3rem;padding-block:.5rem;}
 }
 
 /* ══════════ RESULTS ══════════ */
@@ -1124,10 +1149,13 @@ details.acc li::marker{color:var(--pink);}
   background:var(--stamp-bg);color:var(--on-stamp);padding:1.5rem min(1.5rem,6vw);margin:1.1rem 0 1.5rem;
   border-radius:var(--r-xl);box-shadow:0 24px 50px -24px rgba(194,24,91,.7);max-width:48rem;
 }
-.safety h2{font-weight:800;font-size:1.3rem;margin-bottom:.65rem;letter-spacing:.01em;line-height:inherit;}
+.safety h2{font-weight:800;font-size:1.3rem;margin-bottom:.55rem;letter-spacing:.01em;line-height:1.35;}
 .safety p{font-size:.98rem;margin-bottom:.55rem;line-height:1.55;}
-.safety .lines a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:2px;}
-.safety .lines{font-family:var(--font-ui);font-size:.96rem;margin-top:.7rem;line-height:2.1;}
+/* The same three buttons as on the safety step. They were one underlined
+   paragraph, in which large text broke a phone number in two. */
+.safety .safenow-lines{margin:.1rem 0 .9rem;}
+/* a phone's first screen belongs to the panel, not to a label over the title */
+@media(max-width:640px){ #view-results.risk > .wrap > .eyebrow{display:none;} }
 /* The safety plan: one card and one copy of the words, on Help and inside the
    red panel on a result (planPlace in app.js moves it). It keeps its own
    paper and ink in both, so what someone writes is as easy to read back in
@@ -1198,6 +1226,7 @@ details.acc li::marker{color:var(--pink);}
 
 /* ── guided conversation bubbles ── */
 .guidewrap{max-width:44rem;}
+.guidewrap > h1{margin-bottom:.8rem;}   /* the note's border ran through the heading's tails */
 .guidenote{
   background:color-mix(in srgb,var(--heal) 6%,var(--card));border:1px dashed color-mix(in srgb,var(--heal) 35%,var(--line));
   border-radius:var(--r-lg);padding:.9rem 1.15rem;
@@ -1316,8 +1345,13 @@ table.histtable td:nth-child(2){font-variant-numeric:tabular-nums;font-weight:70
 .histctl{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1.3rem;}
 
 /* ══════════ HELP ══════════ */
-.reshead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.3rem 1rem;margin-bottom:.8rem;}
-.reshead .eyebrow{margin-bottom:0;}
+/* Everything above the first number is time: the title and "Outside India?"
+   share a row where they can, a phone does without the small label over them,
+   and large text does not make the title two lines of a small screen. */
+.reshead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.1rem 1rem;margin-bottom:.8rem;}
+.reshead h1{margin:0;font-size:clamp(min(1.6rem,8.4vw),4.5vw,2.8rem);}
+.reshead .textbtn{text-align:start;padding-inline:0;}
+@media(max-width:640px){ #view-resources .eyebrow{display:none;} }
 .textbtn{background:none;background-image:none;color:var(--heal);padding:.4rem .2rem;font-size:.94rem;
   text-decoration:underline;text-underline-offset:.2em;}
 .textbtn:hover{box-shadow:none;text-decoration-thickness:2px;}
@@ -1727,12 +1761,13 @@ table.histtable td:nth-child(2){font-variant-numeric:tabular-nums;font-weight:70
   animation:introIn .5s var(--e-out2);
 }
 .intro[hidden]{display:none;}
+.intro:focus{outline:none;}
 @keyframes introIn{from{opacity:0;}to{opacity:1;}}
 .intro-inner{width:min(38rem,100%);text-align:center;margin:auto;}
 .intro-crisis{
   font-size:.78rem;color:rgba(255,246,238,.72);margin-bottom:1.6rem;letter-spacing:.02em;
 }
-.intro-crisis a{color:#FFD166;font-weight:700;}
+.intro-crisis a{color:#FFD166;font-weight:700;white-space:nowrap;}
 .intro h2{font-size:clamp(1.6rem,5.8vw,2.7rem);margin-bottom:1.6rem;color:#FFF6EE;}
 .intro-card{
   position:relative;background-color:rgba(255,255,255,.06);color:#FFF6EE;
@@ -1758,10 +1793,11 @@ table.histtable td:nth-child(2){font-variant-numeric:tabular-nums;font-weight:70
 /* The No button once rendered black on black under high contrast, 1:1,
    for the one reader who had asked for MORE contrast. Every theme is
    measured by the suite now; these are night surfaces with a light label
-   (15:1), and high contrast gets its own pairing below. */
-.intro-no{background:rgba(255,255,255,.08);background-image:none;color:#FFF6EE;border:1.5px solid rgba(255,246,238,.5);}
-.intro-no:hover{border-color:#FFD166;box-shadow:none;}
-.intro-yes{background-color:#6D28D9;background-image:var(--grad-cta);color:#fff;}
+   (15:1), and high contrast gets its own pairing below.
+   Yes and No look the same: these are opinions, and a bright Yes under
+   "not something a doctor can help with" answered for the reader. */
+.intro-no,.intro-yes{background:rgba(255,255,255,.08);background-image:none;color:#FFF6EE;border:1.5px solid rgba(255,246,238,.5);}
+.intro-no:hover,.intro-yes:hover{border-color:#FFD166;box-shadow:none;}
 .intro-foot{display:flex;align-items:center;justify-content:center;gap:1.1rem;}
 .intro-dots{font-size:.8rem;color:#FFD166;letter-spacing:.25em;}
 .intro-skip{
@@ -1776,23 +1812,33 @@ table.histtable td:nth-child(2){font-variant-numeric:tabular-nums;font-weight:70
 :root[data-contrast="high"] .intro-crisis a{color:#8E0B45;}
 :root[data-contrast="high"] .intro-card{background:#000;border-color:#000;box-shadow:none;}
 :root[data-contrast="high"] .intro-card p{color:#fff;}
-:root[data-contrast="high"] .intro-no{background:#fff;color:#000;border:2px solid #000;}
+:root[data-contrast="high"] :is(.intro-no,.intro-yes){background:#fff;color:#000;border:2px solid #000;}
 :root[data-contrast="high"] .intro-dots{color:#000;}
 :root[data-contrast="high"] .intro-skip{color:#000;}
+/* On a phone the question, the statement and both answers belong on one
+   screen. The space between them is measured by the window's height and the
+   words by its width, so large text takes the space first. */
 @media(max-width:640px){
-  .intro-card{padding:2.1rem 1.1rem;min-height:9rem;}
-  .intro-btns button{padding:.85rem 1rem;}
+  .intro{padding:calc(var(--strip-h,0px) + min(1.2rem,2.2vh)) min(1.2rem,5.5vw) min(1.2rem,2vh);}
+  .intro-crisis{margin-bottom:min(1.6rem,2.8vh);}
+  .intro h2{font-size:clamp(min(1.6rem,8vw),5.8vw,2.7rem);margin-bottom:min(1.6rem,2.8vh);}
+  .intro-card{padding:min(2.1rem,3.6vh) min(1.1rem,4.4vw);min-height:min(9rem,18vh);margin-bottom:min(1.8rem,3vh);}
+  .intro-card p{font-size:min(1.15rem,6.4vw);}
+  .intro-btns{margin-bottom:min(1.5rem,1.8vh);}
+  .intro-btns button{padding:.6rem min(1rem,3vw);min-height:min(3.2rem,4.2rem - 1vw);}
+  :lang(ta) .intro h2{font-size:min(1.4rem,6.8vw);}
+  :lang(ta) .intro-card p{font-size:min(1.05rem,5.6vw);line-height:1.4;}
 }
 /* A landscape phone is about 360px tall: the card's padding is the first
    thing that should go, not the buttons. */
 @media(max-height:560px){
   .intro{padding:calc(var(--strip-h,0px) + .7rem) .7rem .7rem;}
   .intro-crisis{margin-bottom:.5rem;}
-  .intro h2{font-size:clamp(1.1rem,4vw,1.5rem);margin-bottom:.6rem;}
-  .intro-card{min-height:auto;padding:.9rem 1rem;margin-bottom:.7rem;}
-  .intro-card p{font-size:1rem;}
-  .intro-btns{margin-bottom:.5rem;}
-  .intro-btns button{min-height:2.9rem;padding:.6rem 1rem;}
+  .intro h2{font-size:clamp(min(1.1rem,5.4vh),4vw,min(1.5rem,6.6vh));margin-bottom:.6rem;}
+  .intro-card{min-height:auto;padding:min(.9rem,3.4vh) 1rem;margin-bottom:.7rem;}
+  .intro-card p{font-size:min(1rem,5vh);max-width:34ch;}
+  .intro-btns{margin-bottom:.3rem;}
+  .intro-btns button{min-height:min(2.9rem,52px);padding:.4rem 1rem;}
 }
 @media (prefers-reduced-motion: reduce){
   .intro{animation:none;}
@@ -1826,7 +1872,7 @@ body.tour-in-panel .setpanel{z-index:902;}
 }
 .tour-card{
   position:fixed;z-index:2;max-width:22rem;background:var(--card);color:var(--ink);
-  border:1px solid color-mix(in srgb,var(--heal) 30%,var(--line));padding:1.1rem 1.2rem;
+  border:1px solid color-mix(in srgb,var(--heal) 30%,var(--line));padding:1.1rem 1.2rem 0;
   /* three round corners and one squared off: the shorthand for "someone
      is saying this", without a tail that would have to be re-aimed */
   border-radius:1.4rem 1.4rem 1.4rem .3rem;
@@ -1884,14 +1930,23 @@ body.tour-in-panel .setpanel{z-index:902;}
 .tour-card h3{font-size:1.1rem;margin-bottom:.4rem;}
 .tour-card p{font-size:.98rem;color:var(--muted);margin-bottom:.9rem;}
 .tour-count{font-size:.78rem;color:var(--heal);font-weight:700;letter-spacing:.08em;margin-bottom:.5rem;}
-.tour-nav{display:flex;align-items:center;gap:.5rem;}
-.tour-nav #tourPrev,.tour-nav #tourNext{min-width:2.75rem;padding:.5rem .9rem;font-size:1rem;}
+/* When the words need more room than the screen has, they scroll and the
+   buttons stay at the foot of the card. The card's own lower padding is on
+   this row: browsers disagree on whether "sticky" counts it. */
+.tour-nav{
+  display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;
+  position:sticky;bottom:0;background:var(--card);padding:.35rem 0 1.1rem;
+}
+/* one word on one line: "Next" in Tamil was broken in two to make room for Skip */
+.tour-nav #tourPrev,.tour-nav #tourNext{flex:none;white-space:nowrap;min-width:44px;padding:.5rem .9rem;font-size:1rem;}
 .tour-nav #tourNext{background-color:#6D28D9;background-image:var(--grad-cta);color:#fff;border-color:transparent;}
 .tour-nav #tourSkip{
-  margin-left:auto;background:transparent;background-image:none;color:var(--muted);
+  flex:1 1 0;min-width:min-content;text-align:end;justify-content:flex-end;
+  background:transparent;background-image:none;color:var(--muted);
   font-family:var(--font-ui);
   text-transform:none;letter-spacing:0;font-size:.88rem;min-height:auto;padding:.4rem .3rem;
 }
+:lang(ta) .tour-nav #tourSkip{font-size:min(.88rem,3.8vw);line-height:1.25;}
 .tour-nav #tourSkip:hover{box-shadow:none;color:var(--ink);}
 .tour-nav #tourPrev:disabled{opacity:.3;cursor:default;}
 .tour-nav #tourPrev:disabled:hover{transform:none;box-shadow:none;}
@@ -1899,39 +1954,43 @@ body.tour-in-panel .setpanel{z-index:902;}
   /* The card cannot float near a target on a small screen without
      covering it, so it settles as a sheet at the bottom — one fixed ratio
      on every step, so Next, Back and Skip never move between steps.
-     min-height rather than a hard aspect-ratio, so a long translation at
-     135% grows the card instead of hiding its own buttons. */
+     min-height, because a real aspect-ratio did not grow: a box that can
+     scroll takes no minimum from its words, so nearly every step hid some
+     of its own, and in Tamil the heading too. */
   .tour-card{
     left:.9rem!important;right:.9rem!important;
-    bottom:calc(.9rem + var(--tabbar-h,0px))!important;
+    /* over the dimmed tab bar, which no step points at: the room is worth
+       more to the thing being explained */
+    bottom:max(.9rem,env(safe-area-inset-bottom))!important;
     top:auto!important;max-width:none;
-    aspect-ratio:16/9;
+    min-height:calc((100vw - 1.8rem) * .5625);
     display:flex;flex-direction:column;
-    border-radius:1.1rem;padding:.65rem .9rem;
+    border-radius:1.1rem;padding:.65rem .9rem 0;
   }
   .tour-card .tour-guide{width:1.3rem;height:1.6rem;}
   .tour-card .tour-progress{margin-bottom:.4rem;}
   .tour-card .tour-head{margin-bottom:.15rem;}
   .tour-card .tour-count{font-size:.7rem;margin-bottom:0;}
   .tour-card h3{font-size:.98rem;line-height:1.25;margin-bottom:.2rem;}
-  .tour-card p{font-size:.86rem;line-height:1.36;margin-bottom:.25rem;}
+  .tour-card p{font-size:.86rem;line-height:1.36;margin-bottom:.1rem;}
   .tour-card .tour-nav #tourPrev,
   .tour-card .tour-nav #tourNext{min-height:44px;padding:.3rem .8rem;}
   /* Skip was once the smallest target on the card. Someone who wants the
      walkthrough gone is often someone who needs something else urgently;
      it should be the easiest button to hit, not the hardest. */
-  .tour-card .tour-nav #tourSkip{min-height:44px;padding:.4rem .7rem;}
-  .tour-card .tour-nav{margin-top:auto;}
+  .tour-card .tour-nav #tourSkip{min-height:44px;padding:.4rem .3rem;}
+  .tour-card .tour-nav{margin-top:auto;padding-bottom:.65rem;}
 }
-/* On a short screen the bubble can outgrow the room between the helpline
-   strip and the tab bar; let it scroll rather than lose its own words. */
+/* On a short screen the bubble can outgrow the room under the helpline
+   strip; let it scroll rather than lose its own words. */
 .tour-card{
-  max-height:calc(100vh - var(--strip-h,0px) - var(--tabbar-h,0px) - 1.8rem);
-  max-height:calc(100dvh - var(--strip-h,0px) - var(--tabbar-h,0px) - 1.8rem);
+  max-height:calc(100vh - var(--strip-h,0px) - 1.8rem);
+  max-height:calc(100dvh - var(--strip-h,0px) - 1.8rem);
   overflow-y:auto;overscroll-behavior:contain;
 }
 @media(max-height:560px){
-  .tour-card{padding:.8rem .9rem;aspect-ratio:auto;}
+  .tour-card{padding:.8rem .9rem 0;min-height:0;}
+  .tour-card .tour-nav{padding-bottom:.7rem;}
   .tour-card h3{font-size:.98rem;margin-bottom:.25rem;}
   .tour-card p{font-size:.86rem;margin-bottom:.6rem;}
   .tour-progress{margin-bottom:.5rem;}
@@ -1979,8 +2038,9 @@ body.tour-in-panel .setpanel{z-index:902;}
     color:rgba(255,246,238,.66);text-decoration:none;
     font-family:var(--font-ui);font-weight:600;
     /* large text on a 320px phone: a label a shade smaller, in one piece */
-    font-size:min(.68rem,4.2vw);letter-spacing:.02em;text-align:center;line-height:1.15;
+    font-size:min(.68rem,4vw);letter-spacing:.02em;text-align:center;line-height:1.15;
   }
+  :lang(ta) .tabbar a{font-size:min(.68rem,3.5vw);}
   .tabbar a::before{
     content:"";position:absolute;inset:.45rem .35rem;border-radius:1.1rem;z-index:-1;
     background:linear-gradient(135deg,rgba(124,58,237,.5),rgba(255,61,139,.38));
@@ -2052,11 +2112,24 @@ body.tour-in-panel .setpanel{z-index:902;}
 @media(max-width:640px){
   .view{padding:1rem 0 2.4rem;}
   #view-home{padding-top:0;}
-  .hero-sky{padding-top:1.6rem;}
+  /* The first screen of a common phone (360x800) reaches the button under the
+     headline, in every language: less empty sky above Ooh, no motto between
+     Ooh's greeting and the headline, and a headline that is never wider than
+     the phone has room for, whatever the text size. */
+  .hero-sky{padding-top:.7rem;}
+  .hs-copy .ooh-strip{margin:.4rem 0 .6rem;}
+  .hs-copy .ooh-strip .ooh-bubble{margin-bottom:.7rem;}
+  .hs-copy .ooh-slot:not(:empty) + .eyebrow{display:none;}
+  .hero-sky h1{font-size:min(2.2rem,9.9vw);}
+  :is(:lang(hi),:lang(mr),:lang(bn),:lang(te)) .hero-sky h1{font-size:min(1.8rem,9vw);}
+  :lang(ta) .hero-sky h1{font-size:min(1.5rem,6.45vw);line-height:1.35;}     /* three lines, not four, in Android's wide Tamil */
+  .hs-start{margin-top:1rem;max-width:calc(100% - 2.6rem);}       /* clear of the corner button, like the words under it */
+  .hs-start .btn{padding-inline:min(1.4rem,5.5vw);}
+  :lang(ta) .hs-start .btn{font-size:min(.94rem,4.8vw);line-height:1.35;padding-block:.5rem;}   /* the longest label: two lines, no taller */
   .hs-cue{display:none;}
   .hs-copy{padding-bottom:calc(var(--kv-h) * .72);}
   .hero-sky .eyebrow{margin-bottom:.8rem;}
-  .hero-sky .lede{font-size:1rem;margin:.9rem 0 1.2rem;}
+  .hero-sky .lede{font-size:1rem;margin:.9rem 0 1.2rem;max-width:calc(100% - 2.6rem);}
   .lede{font-size:1rem;}
   /* clamp the argument to 3 lines; full text one tap away */
   #homeLede.clamped{
@@ -2068,8 +2141,29 @@ body.tour-in-panel .setpanel{z-index:902;}
   .card{min-height:min(74svh,34rem);border-radius:1.6rem;}
   .sc-body{padding:1.1rem 1.1rem 1.15rem;padding-top:3rem;}
   .scorebox .num{font-size:2.8rem;}
-  .qbox{padding:1.2rem 1.05rem;}
+  /* Room for the longest answers. Noto Sans Tamil, the font Android has, is
+     wide, and its true bold a tenth wider again: at the largest text "less than
+     monthly" ran past its button and lost its ending. So the margins stop
+     growing before the words do, and the words where the longest of them would
+     have to be cut in two. */
+  .qbox{padding:1.2rem min(1.05rem,5vw);}
   .qtext{font-size:1.18rem;}
+  :lang(ta) :is(#chooseH2,#awayH){font-size:min(1.45rem,8.2vw);}
+  :lang(te) .qtext{font-size:min(1.2rem,7.7vw);}
+  :lang(ta) .qtext{font-size:min(1.2rem,6.25vw);}
+  .bigopts button{padding-inline:min(1.15rem,5vw);}
+  :lang(ta) .bigopts button{font-size:min(1.02rem,6.6vw);}
+  .safenow{padding-inline:min(1.3rem,5.5vw);}
+  .safenow-lines a{padding-inline:min(1rem,4vw);}
+  :lang(ta) .safenow-lines a{font-size:min(1rem,6.3vw);}
+  .safenow-go button{padding-inline:min(1.2rem,4vw);}
+  :lang(ta) .safenow-go button{font-size:min(1rem,5.9vw);}
+}
+@media(max-width:640px) and (max-height:740px){ .qbox{padding-block:1rem 1.1rem;} }
+
+@media(min-width:641px) and (max-height:760px){
+  .hero-sky{padding-top:1.2rem;}
+  .hs-copy .ooh-slot:not(:empty) + .eyebrow{display:none;}
 }
 
 /* ── clinical summary sheet ── */
@@ -2152,7 +2246,7 @@ body.tour-in-panel .setpanel{z-index:902;}
   .view{padding:0;}
   .scoreboard,.safety,.notice{max-width:none;border-width:1px;box-shadow:none;}
   .safety{background:#fff;color:#000;border:2px solid #000;}
-  .safety .lines a{color:#000;}
+  .safenow-lines a{color:#000;background:none;border-color:#000;}
   .scorebox{background:#fff!important;color:#000!important;}
   .scorebox::before{display:none;}
   .scorebox .num{color:#000;text-shadow:none;}

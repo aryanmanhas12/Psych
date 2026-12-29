@@ -402,7 +402,7 @@
      is a real control rather than fine print, and the whole thing never
      runs for someone arriving on a deep link — a person heading straight
      for a phone number is not answering questionnaires first. -->
-<div id="intro" class="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introQ">
+<div id="intro" class="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introQ" aria-describedby="introStatement" tabindex="-1">
   <div class="intro-inner">
     <p class="intro-crisis mono">
       <span data-i18n="introCrisisLead"></span>
@@ -410,9 +410,7 @@
     </p>
     <h2 class="display" id="introQ" data-i18n="introQuestion"></h2>
     <div class="intro-card">
-      
-      <p id="introStatement"></p>
-      
+      <p id="introStatement" aria-live="polite"></p>
     </div>
     <div class="intro-btns">
       <button type="button" class="intro-no"  id="introNo"  data-i18n="introNo"></button>
@@ -653,6 +651,12 @@ loadLang(LANG0, function(code){
       <div class="ooh-slot" data-ooh="home"></div>
       <span class="eyebrow" data-i18n="homeEyebrow">Check in early · Act early</span>
       <h1 class="display" id="homeH1"><span data-i18n="homeTitle1"></span> <span class="accent" data-i18n="homeTitle2"></span></h1>
+      <!-- What this page is for. The check-ins themselves begin a screen and a
+           half down, under the valley, and nothing on the first screen used to
+           lead there. -->
+      <div class="hs-actions hs-start">
+        <a class="btn" href="#checkins" id="goCheckins" data-i18n="chooseScreener">Choose a check-in</a>
+      </div>
       <p class="lede" id="homeSubtitle" data-i18n="homeSubtitle" data-i18n-optional></p>
       <!-- The one way back to the opening film and the walkthrough, on the
            page itself rather than behind the settings panel, where nobody
@@ -671,7 +675,7 @@ loadLang(LANG0, function(code){
          global figures) still exists, just below, as the case FOR what you
          just saw rather than a wall in front of it. -->
     <div class="checkins" id="checkins">
-      <h2 class="display reveal" id="chooseH2" data-i18n="chooseScreener">Choose a check-in</h2>
+      <h2 class="display reveal" id="chooseH2" tabindex="-1" data-i18n="chooseScreener">Choose a check-in</h2>
       <div class="cards" id="cardGrid"></div>
     </div>
 
@@ -799,13 +803,13 @@ loadLang(LANG0, function(code){
     <div class="safenow" id="safeNow" role="alertdialog" aria-modal="false"
          aria-labelledby="safeNowTitle" aria-describedby="safeNowBody" hidden>
       <h1 id="safeNowTitle" tabindex="-1" data-i18n="safeNowTitle">Thank you for telling us.</h1>
-      <p id="safeNowBody" data-i18n="safeNowBody">You do not have to sit with this on your own. These lines are free, open now, and answered by people trained for exactly this conversation.</p>
+      <p class="after-numbers" id="safeNowBody" data-i18n="safeNowBody">You do not have to sit with this on your own. These lines are free, open now, and answered by people trained for exactly this conversation.</p>
       <div class="safenow-lines" id="safeNowLines"></div>
-      <div class="safenow-go">
+      <div class="safenow-go after-numbers">
         <button type="button" id="safeNowHelp" data-i18n="safeNowHelp">See all help options</button>
         <button type="button" class="secondary" id="safeNowGo" data-i18n="safeNowContinue">Continue the screening</button>
       </div>
-      <p class="safenow-note" data-i18n="safeNowNote">Your answer has been recorded either way.</p>
+      <p class="safenow-note after-numbers" data-i18n="safeNowNote">Your answer has been recorded either way.</p>
     </div>
     <p class="progress" aria-live="polite" id="progress"></p>
     <div id="qcard"></div>
@@ -829,16 +833,12 @@ loadLang(LANG0, function(code){
          panel but outside it: inside, every word typed into it was read out
          again as an emergency. -->
     <div class="safety" id="safetyBox" style="display:none;">
-      <div role="alert">
+      <div role="alert" id="safetyAlert">
         <h2 data-i18n="safetyTitle"></h2>
-        <p data-i18n="safety1"></p>
+        <p class="after-numbers" data-i18n="safety1"></p>
         <p><strong data-i18n="safety2"></strong></p>
-        <div class="lines">
-          <a href="tel:14416" data-i18n="lineTelemanas"></a><br>
-          <a href="tel:+919999666555" data-i18n="lineVandrevala"></a><br>
-          <a href="tel:112" data-i18n="lineEmergency"></a>
-        </div>
-        <p style="margin-top:.6rem;" data-i18n="safety3"></p>
+        <div class="safenow-lines" id="safetyLines"></div>
+        <p class="after-numbers" data-i18n="safety3"></p>
       </div>
       <!-- #spPlan moves in here from Help while this is on screen -->
       <div id="spSlotResults"></div>
@@ -1008,11 +1008,11 @@ loadLang(LANG0, function(code){
 <!-- ══════════ RESOURCES ══════════ -->
 <section class="view" id="view-resources" tabindex="-1" aria-labelledby="resH1">
   <div class="wrap">
+    <span class="eyebrow" data-i18n="resEyebrow">Get Help · India</span>
     <div class="reshead">
-      <span class="eyebrow" data-i18n="resEyebrow">Get Help · India</span>
+      <h1 class="display" id="resH1" data-i18n="resTitle">Where to turn</h1>
       <button type="button" class="textbtn" id="awayBtn" data-i18n="awayTitle">Outside India?</button>
     </div>
-    <h1 class="display" id="resH1" style="font-size:clamp(1.6rem,4.5vw,2.8rem);" data-i18n="resTitle">Where to turn</h1>
     <!-- Written out here as well as in app.js, like the strip at the top: this
          is a page someone may be sent straight to, on a slow connection, and
          the numbers must not have to wait for a translation file. -->

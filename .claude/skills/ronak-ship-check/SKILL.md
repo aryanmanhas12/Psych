@@ -77,6 +77,17 @@ a screener question, a result, and one working paper. Look at the whole
 page, not just the part you changed: nothing sideways-scrolls, nothing
 covers the crisis strip, the first action on a screen is visible.
 
+Then the same in the fonts phones have. Text is set in each device's own
+font, and a layout that held in this machine's cut the ends off Tamil
+answers on Android and wrapped the strip on CI. Tamil in true bold is the
+widest; cap a size by the screen's width rather than shorten the words:
+```bash
+bash test/phone-fonts.sh             # the layout sections, as an Android phone sets them
+bash test/phone-fonts.sh 22,25       # only these
+```
+CI runs it as its own job. To look by eye, serve the copy it makes (the
+script shows how) and take screenshots with the same `FONTCONFIG_FILE`.
+
 ## 7. Safety invariants (read each one against the diff)
 - The crisis strip (Tele-MANAS 14416, Vandrevala 9999-666-555, 112) is on
   every page and on top of everything, including the opening; numbers are

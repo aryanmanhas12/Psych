@@ -1784,7 +1784,7 @@ const OVERFLOW = `(()=>{
     }
 
     /* ── Help: a number on the first screen, and no number broken in two ── */
-    for (const [lang, w, h, scale] of [['en', 360, 640, 1], ['ta', 320, 568, 1], ['te', 320, 844, 1.35]]) {
+    for (const [lang, w, h, scale] of [['en', 360, 640, 1], ['ta', 320, 568, 1], ['te', 320, 844, 1.35], ['ta', 360, 740, 1.35]]) {
       const p = await visit({ lang, w, h, scale, hash:'#resources' });
       const top = await part(p, '#resIndia a[href="tel:14416"]');
       const split = await p.evaluate(() => [...document.querySelectorAll('.num')].filter(e => e.getClientRects().length > 1).map(e => e.textContent));
@@ -2027,9 +2027,9 @@ const OVERFLOW = `(()=>{
       const tall = [];
       await Promise.all(['en','hi','mr','bn','ta','te'].map(async lang => {
         const p = await visit({ lang, scale:1.35, w:641, h:900 });
-        for (const w of [568, 641, 844, 1024, 1280]) {
-          if (w === 568) await p.setViewportSize({ width:568, height:320 }); else await p.setViewportSize({ width:w, height:w === 844 ? 390 : 900 });
-          await p.waitForTimeout(120);
+        for (const w of [568, 641, 700, 844, 932, 1001, 1024, 1280]) {
+          if (w === 568) await p.setViewportSize({ width:568, height:320 }); else await p.setViewportSize({ width:w, height:w === 844 || w === 932 ? 390 : 900 });
+          await p.waitForTimeout(100);
           const o = await p.evaluate(() => { const s = document.querySelector('.topstrip'); return { h:Math.round(s.offsetHeight), rows:new Set([...s.querySelectorAll('a[href^="tel:"]')].map(a => Math.round(a.getBoundingClientRect().top))).size }; });
           if (w > 640 && o.rows > 1 || o.h > 62 && w > 640 || w === 568 && o.h > 100) tall.push(`${lang} ${w}px: ${o.rows} line(s), ${o.h}px`);
         }
@@ -2125,6 +2125,178 @@ const OVERFLOW = `(()=>{
       say(home && Math.abs(after - before) <= 2, `${w}px, ${Math.round(share * 100)}% down: Back from ${to} returns to the same line`, `${w}px, ${Math.round(share * 100)}% down: Back from ${to} ${home ? `is ${after - before}px off` : 'did not return home'}`);
       await shut(p);
     }));
+  }
+
+  /* 25 ── the words people have, in the fonts and sizes they have (v42).
+           A site that uses each phone's own font is a different width on
+           each: CI's machine, a laptop and an Android phone disagree by a
+           tenth or more, and Tamil is the widest. In Android's own Tamil,
+           answers ran past their buttons and lost their endings. In large
+           text, and in Tamil on a small phone, the opening questions opened
+           with the question scrolled away, the call buttons on a risk result
+           were under the tab bar, and the check-in drawings vanished. The
+           tour's card hid some of its words on nearly every phone. */
+  if (section('25. EVERY SCREEN HOLDS ITS WORDS, IN EVERY LANGUAGE AND SIZE'))
+  {
+    const bad = {}, LANGS = ['en','hi','mr','bn','ta','te'], still = { reducedMotion:'reduce' };
+    const note = (k, m) => (bad[k] = bad[k] || []).push(m);
+    const told = (k, yes, no) => say(!bad[k], yes, `${no}: ${(bad[k] || []).join('; ')}`);
+    const size = async (p, w, h, scale) => { await p.setViewportSize({ width:w, height:h }); await p.evaluate(s => applySize(s), scale); await p.waitForTimeout(140); };
+    const shows = (p, view) => p.evaluate(v => { showView(v); window.scrollTo({ top:0, behavior:'instant' }); }, view);
+    /* __split(selector): the words that were broken in the middle to fit, or ran
+       past the edge */
+    const TOOLS = () => { window.__split = sel => {
+      const out = [], r = document.createRange();
+      document.querySelectorAll(sel).forEach(e => {
+        if (!e.getClientRects().length) return;
+        const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), edge = e.getBoundingClientRect().right; let n;
+        while ((n = walk.nextNode())) for (const m of n.data.matchAll(/[^\s\-–\/]+/g)) {
+          r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+          const q = [...r.getClientRects()].filter(x => x.width > .5);
+          if (q.length && (Math.max(...q.map(x => x.top)) - Math.min(...q.map(x => x.top)) > q[0].height * .6 || q.some(x => x.right > edge + 1))) out.push(m[0]);
+        }
+      });
+      return out;
+    }; };
+    /* a call button's words against the button under a finger */
+    const pressed = async (p, sel) => {
+      const l = p.locator(sel).first(); await l.hover(); await p.waitForTimeout(60);
+      return l.evaluate(e => {
+        const num = c => (c.match(/[\d.]+/g) || []).map(Number), css = x => getComputedStyle(x);
+        const over = (a, b) => { const k = a.length > 3 ? a[3] : 1; return [0, 1, 2].map(i => a[i] * k + b[i] * (1 - k)); };
+        const lum = c => { const v = c.slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+        const a = lum(num(css(e).color)), b = lum(over(num(css(e).backgroundColor), num(css(e.closest('.safety,.safenow')).backgroundColor)));
+        return +((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toFixed(1);
+      });
+    };
+
+    await Promise.all(LANGS.map(async lang => {
+      const p = await visit({ lang, w:360, h:740, ctx:still }); await p.evaluate(TOOLS);
+
+      /* the first screen of home: the button that starts a check-in */
+      const left = await p.evaluate(() => { const a = document.getElementById('goCheckins'), t = document.querySelector('.tabbar'); return a ? Math.round(t.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null; });
+      if (left === null || left < 4) note('start', `${lang} ${left === null ? 'has none' : `${left}px`}`);
+
+      /* every drawing on the five check-in cards */
+      for (const [w, h, scale] of [[320,568,1], [360,672,1.35], [360,672,1]]) {
+        await size(p, w, h, scale);
+        const gone = await p.evaluate(() => [...document.querySelectorAll('#cardGrid .card')].filter(c => { const r = c.querySelector('.sc-base').getBoundingClientRect(); return r.width < 80 || r.height < 80; }).length);
+        if (gone) note('art', `${lang} ${w}×${h} at ${scale * 100}%, ${gone} of 5`);
+        const cut = await p.evaluate(() => __split('.tabbar a')); if (cut.length) note('tabs', `${lang} ${w}px at ${scale * 100}%: ${cut.join(', ')}`);
+      }
+
+      /* the three opening questions open at the question */
+      for (const scale of [1, 1.35]) {
+        await size(p, 360, 740, scale); await shows(p, 'home');
+        await p.evaluate(() => introStart()); await p.waitForTimeout(420);
+        for (let i = 0; i < 3; i++) {
+          const o = await p.evaluate(() => {
+            const at = id => document.getElementById(id).getBoundingClientRect(), strip = document.querySelector('.topstrip').getBoundingClientRect().bottom, look = id => { const c = getComputedStyle(document.getElementById(id)); return [c.backgroundColor, c.backgroundImage, c.color].join(); };
+            return { q:Math.round(at('introQ').top - strip), foot:Math.round(innerHeight - at('introYes').bottom), alike:look('introYes') === look('introNo'), on:document.activeElement.id };
+          });
+          if (o.q < 0 || (scale === 1 && o.foot < 0)) note('intro', `${lang} at ${scale * 100}%, question ${i + 1}: ${o.q < 0 ? `${-o.q}px of it under the strip` : 'the answers are below the screen'}`);
+          if (!o.alike || (i === 0 && /introYes|introNo/.test(o.on))) note('fair', `${lang}${o.alike ? '' : ', one is brighter'}${i === 0 && /introYes|introNo/.test(o.on) ? ', one is picked beforehand' : ''}`);
+          await p.evaluate(() => document.getElementById('introNo').click()); await p.waitForTimeout(60);
+        }
+        await p.evaluate(() => introFinish(false));
+      }
+
+      /* every step of the tour: all its words, "Next" in one piece, and
+         something of what it points at */
+      await size(p, 360, 740, 1); await shows(p, 'home');
+      await p.evaluate(() => tourStart());
+      for (let i = 0; i < 8; i++) {
+        await p.waitForTimeout(i ? 160 : 420);
+        const o = await p.evaluate(() => {
+          if (document.getElementById('tour').hidden) return null;
+          const c = document.getElementById('tourCard'), n = document.getElementById('tourNext'), r = document.createRange(); r.selectNodeContents(n);
+          const s = TOUR_STEPS[tourIdx].sel, t = document.querySelector(s).getBoundingClientRect(), strip = document.querySelector('.topstrip').getBoundingClientRect().bottom;
+          const o = { hid:c.scrollHeight - c.clientHeight, rows:new Set([...r.getClientRects()].map(q => Math.round(q.top))).size, seen:s === '.topstrip' ? 99 : Math.round(Math.min(t.bottom, c.getBoundingClientRect().top) - Math.max(t.top, strip)) };
+          n.click(); return o;
+        });
+        if (!o) break;
+        if (o.hid > 1 || o.rows > 1 || o.seen < 24) note('tour', `${lang} step ${i + 1}: ${[o.hid > 1 && `${o.hid}px of its words hidden`, o.rows > 1 && `"Next" on ${o.rows} lines`, o.seen < 24 && 'covers what it points at'].filter(Boolean).join(', ')}`);
+      }
+      await p.evaluate(() => { if (!document.getElementById('tour').hidden) tourEnd(); if (!document.getElementById('intro').hidden) introFinish(false); });
+
+      /* settings on the smallest phone, and Talk */
+      await size(p, 320, 568, 1); await shows(p, 'home'); await p.evaluate(() => toggleSettings(true)); await p.waitForTimeout(120);
+      const past = await p.evaluate(() => [...document.querySelectorAll('#setPanel .btns button')].filter(x => x.offsetHeight && (x.getBoundingClientRect().right > x.parentElement.getBoundingClientRect().right + 1 || x.scrollWidth > x.clientWidth + 1)).map(x => x.textContent.trim()));
+      if (past.length) note('settings', `${lang} ${past.join(', ')}`);
+      await p.evaluate(() => toggleSettings(false)); await shows(p, 'guide'); await p.waitForTimeout(160);
+      const gap = await p.evaluate(() => Math.round(document.querySelector('#view-guide .guidenote').getBoundingClientRect().top - document.getElementById('guideH1').getBoundingClientRect().bottom));
+      if (gap < 8) note('talk', `${lang} ${gap}px`);
+
+      /* every answer of every check-in, whole, inside its button */
+      for (const w of [360, 320]) {
+        await size(p, w, 740, 1.35);
+        for (const id of ['phq4','phq9','gad7','who5','auditc']) {
+          await p.evaluate(id => startTest(id), id); await p.waitForTimeout(60);
+          await p.evaluate(() => { const s = document.getElementById('primerStart'); if (s && s.offsetHeight) s.click(); });
+          const o = await p.evaluate(() => {
+            const cut = [], split = []; let keys = 0, clock = 0;
+            for (let i = 0; i < current.answers.length; i++) {
+              current.idx = i; renderQ(); split.push(...__split('#qcard .qtext'));
+              document.querySelectorAll('#qcard .bigopts button').forEach(b => {
+                const r = document.createRange(), box = b.getBoundingClientRect(); r.selectNodeContents(b);
+                if ([...r.getClientRects()].some(q => q.width > 1 && (q.right > box.right - 2 || q.left < box.left + 2))) cut.push(b.textContent.trim());
+                b.querySelectorAll('.kbd').forEach(k => { if (k.offsetHeight) keys++; });
+              });
+              const mid = id => { const r = document.getElementById(id).getBoundingClientRect(); return (r.top + r.bottom) / 2; };
+              if (Math.abs(mid('tkClock') - mid('tokenNo')) > 12) clock++;
+            }
+            return { cut:[...new Set(cut)], split:[...new Set(split)], keys, clock };
+          });
+          if (o.cut.length) note('answers', `${lang} ${id} ${w}px: ${o.cut.join(' / ')}`);
+          if (o.split.length) note('words', `${lang} ${id} ${w}px: ${o.split.join(', ')}`);
+          if (o.keys) note('keys', `${lang} ${id}`);
+          if (o.clock) note('clock', `${lang} ${id} ${w}px`);
+        }
+      }
+
+      /* the safety step, and the red panel on a result: a call button on the
+         first screen, whatever the length of the message */
+      for (const scale of [1, 1.35]) {
+        await size(p, 360, 672, scale);
+        await p.evaluate(() => startTest('phq9')); await p.waitForTimeout(60); await p.evaluate(() => { const s = document.getElementById('primerStart'); if (s && s.offsetHeight) s.click(); });
+        await p.evaluate(() => { for (let i = 0; i < 8; i++) current.answers[i] = 1; current.idx = 8; renderQ(); document.querySelectorAll('#qcard .bigopts button')[1].click(); });
+        await waitIn(p, () => !document.getElementById('safeNow').hidden, null, 3000); await p.waitForTimeout(200);
+        const call = await part(p, '#safeNow a[href="tel:14416"]'); if (call !== 100) note('call', `${lang} at ${scale * 100}%, ${call}% of it`);
+        if (lang === 'en' && scale === 1) { const c = await pressed(p, '#safeNow a[href="tel:14416"]'); if (c < 4.5) note('press', `the safety step ${c}:1`); }
+        await p.evaluate(() => document.getElementById('safeNowGo').click()); await p.waitForTimeout(420);
+        if (scale === 1) { const red = await part(p, '#safetyBox a[href="tel:14416"]'); if (red !== 100) note('red', `${lang} ${red}% of it`);
+          if (lang === 'en') { const c = await pressed(p, '#safetyBox a[href="tel:14416"]'); if (c < 4.5) note('press', `the red panel ${c}:1`); } }
+      }
+      await shut(p);
+    }));
+
+    /* ── the ways from the first screen to the check-ins, motion and all ── */
+    for (const [name, sel] of [['the start button', '#goCheckins'], ['the Check-ins tab', '.tabbar a[data-view="home"]']]) {
+      const p = await visit({ w:360, h:740 });
+      const there = await p.$(sel); if (there) await p.tap(sel);
+      await p.waitForTimeout(1500);
+      const o = await p.evaluate(() => { const c = document.querySelector('#cardGrid .card').getBoundingClientRect(), s = document.querySelector('.topstrip').getBoundingClientRect().bottom; return { top:Math.round(c.top - s), on:document.activeElement.id, hash:location.hash }; });
+      say(o.top > 0 && o.top < 240 && o.on === 'chooseH2', `${name} brings the first check-in up, and the keyboard with it`, `${name} leaves the first check-in ${o.top}px below the strip, focus on "${o.on}"`);
+      await shut(p);
+    }
+
+    told('start', 'the button that starts a check-in is on the first screen of a common phone, in six languages', 'the start button is not on the first screen');
+    told('art', 'every check-in card keeps its drawing on small phones and in large text', 'cards without their drawing');
+    told('intro', 'the opening questions open at the question, and in normal text both answers are on the same screen', 'an opening question opens out of place');
+    told('fair', 'Yes and No look the same, and neither is picked beforehand', 'the opening questions favour an answer');
+    told('tour', 'every step of the tour shows all its words, and what it points at', 'the tour');
+    told('settings', 'the choices in settings stay inside the panel on a 320px phone', 'choices past the edge of settings');
+    told('talk', "Talk's note stands clear of its heading", "Talk's note touches its heading");
+    told('answers', 'every answer of all five check-ins fits inside its button, in six languages and the largest text', 'answers cut off');
+    /* this machine may draw Telugu in a stand-in bitmap font twice as wide as
+       any phone's, so this one counts only where phone-fonts.sh runs it */
+    if (process.env.PHONE_FONTS) told('words', 'no word of any question is broken in two or cut off, even in the largest text at 320px', 'question words broken or cut off');
+    told('tabs', "the tab bar's labels stay in one piece", 'tab labels broken in two');
+    told('keys', 'no keyboard numbers beside the answers on a touch screen', 'keyboard numbers shown on a touch screen');
+    told('clock', 'the question bar stays on one line in the largest text', 'the clock drops to a second line');
+    told('call', 'the safety step opens with a call button in view, in six languages and both text sizes', 'the safety step opens with Tele-MANAS out of view');
+    told('red', 'so does the red panel on a result', "the red panel's first number is out of view");
+    told('press', 'a call button stays readable under a finger, 4.5:1 or more', 'a pressed call button is too faint');
   }
 
   /* 19 ── axe-core, the accessibility engine, on every screen that matters:

@@ -64,6 +64,24 @@ jobs:
           PSYCH_URL: http://127.0.0.1:8099/index.html
         run: node test/mobile.js
 
+  # The site is set in each device's own font, and this machine's is not the
+  # one phones have: Tamil answers that fitted here lost their endings on
+  # Android. So the checks about layout run again in Roboto and Noto Sans.
+  phone-fonts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Playwright and its Chromium
+        run: |
+          npm install --no-save playwright@1.47.2 axe-core@4.14.0
+          npx playwright install --with-deps chromium
+      - name: The layout, in the fonts an Android phone uses
+        run: bash test/phone-fonts.sh
+
   # Ooh is one character in two apps. The drawing lives in Arun
   # (aryanmanhas12/Well-beings, well-beings/lib/ooh.mjs) and is copied here
   # byte for byte; a change made on one side only would give the two apps

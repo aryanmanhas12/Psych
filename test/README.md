@@ -39,7 +39,13 @@ being checked before:
 | 22 | Every step opens where it starts | Questions and the safety step opened with their own words off the screen; an answer was lost on the way to the helplines; Back left the app |
 | 23 | Words, pages and sources | Six languages word for word; nested not-found addresses; a one-page poster; every citation leads somewhere |
 | 24 | Every shape of screen | The crisis numbers could not be tapped on a laptop, a tablet or a phone held sideways once the page moved, nor under the opening, the tour or the settings; four of the five check-in cards never showed Start on a short screen; corner buttons lay on a helpline; Back put home somewhere else |
+| 25 | Every screen holds its words | In Android's own Tamil the answers lost their endings; in large text the opening questions opened past the question, the check-in drawings vanished and the call buttons were off the screen; the tour's card hid some of its words on nearly every phone; nothing on the first screen started a check-in |
 | 12 | Uncaught exceptions | Always last, always on |
+
+The text is set in whatever font the machine has, and those differ in width
+by a tenth or more, so a layout can hold here and break on a phone.
+`bash test/phone-fonts.sh` runs the sections about layout in the fonts an
+Android phone uses, with nothing installed; CI runs it beside the suite.
 
 A green run says nothing about whether a fix has actually reached a
 phone. `sw.js` serves assets stale-while-revalidate for that reason; see

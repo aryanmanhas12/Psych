@@ -291,7 +291,7 @@ function setLang(code, after){
   if(typeof syncLede === "function") setTimeout(syncLede, 30);
   if(document.getElementById("view-history").classList.contains("active")) renderHistory();
   if(current && testOpen()) redrawTest();
-  if(lastResult && document.getElementById("view-results").classList.contains("active")) renderResults(false);
+  if(lastResult && document.getElementById("view-results").classList.contains("active")){ renderResults(false); safeOrder(); }
   hideMissing();
   if(window.Ooh) Ooh.lang();
   if(after) after();
@@ -342,6 +342,7 @@ function applySize(scale){
   document.querySelectorAll("#sizeGroup button").forEach(b=>
     b.setAttribute("aria-pressed", String(Number(b.dataset.size) === Number(scale))));
   const p = prefs(); p.scale = scale; savePrefs(p);
+  safeOrder();
 }
 function applyContrast(on){
   document.documentElement.setAttribute("data-contrast", on ? "high" : "normal");
@@ -880,14 +881,18 @@ addEventListener("resize", deckPaint, { passive:true });
   paint();
 })();
 
-/* The little scroll cue at the foot of the sky goes to the check-ins
-   without writing #checkins into the address bar — a reload on that URL
-   would otherwise be read as a deep link and skip the opening. */
-document.getElementById("hsCue").addEventListener("click", e=>{
-  e.preventDefault();
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  document.getElementById("checkins").scrollIntoView({ behavior: reduce ? "instant" : "smooth", block:"start" });
-});
+/* Three ways to the check-ins: the button under the headline, the little cue
+   at the foot of the sky, and the Check-ins tab when home is open already,
+   where it used to do nothing. Without writing #checkins into the address
+   bar: a reload on that URL would otherwise be read as a deep link and skip
+   the opening. */
+function toCheckins(e){
+  if(e) e.preventDefault();
+  const still = !REVEAL_OK || document.documentElement.classList.contains("lite");
+  document.getElementById("checkins").scrollIntoView({ behavior: still ? "instant" : "smooth", block:"start" });
+  document.getElementById("chooseH2").focus({ preventScroll:true });
+}
+["goCheckins","hsCue"].forEach(id=> document.getElementById(id).addEventListener("click", toCheckins));
 
 /* ════════ reveal-on-scroll — 14px / 350ms / power1.out, ≤8 stagger ════════ */
 let revealIO = null;
@@ -983,7 +988,7 @@ function startTest(id, base){
 function redrawTest(){
   const stage = testStage();
   if(stage === "primer") showPrimer(current.id, true);
-  else if(stage === "safe") document.getElementById("safeNowLines").innerHTML = dialLines();
+  else if(stage === "safe"){ document.getElementById("safeNowLines").innerHTML = dialLines(); safeOrder(); }
   else renderQ();
 }
 
@@ -1319,10 +1324,32 @@ function showSafeNow(){
      of the panel, and on every phone that scrolled the message, and the first
      number under it, off the top of the screen. The heading takes it instead:
      a screen reader starts at the beginning, and the next stop is Tele-MANAS. */
+  safeOrder();
   openAt("safeNow");
   setTimeout(()=> document.getElementById("safeNowTitle").focus({ preventScroll:true }), 80);
   navSync();
 }
+/* On this step, and in the red panel on a result, the message comes first
+   while the first number fits on the screen with it. In large text, and in
+   Tamil on most phones, the message filled the screen and every number was
+   under its edge. There the numbers follow the heading, and the same words
+   come after them (.numbers-first in app.css). Decided as the panel opens,
+   and again only when the phone is turned or the text changes: the address
+   bar sliding away must not move anything someone is reading. */
+function safeOrder(){
+  const step = document.getElementById("safeNow"), red = document.getElementById("safetyAlert");
+  if(step.hidden && !lastResult) return;
+  const strip = document.querySelector(".topstrip").offsetHeight, tabs = document.querySelector(".tabbar").offsetHeight;
+  [[step, ()=> strip + 12, innerHeight],                                        /* openAt puts it there */
+   [red, ()=> red.getBoundingClientRect().top + scrollY, innerHeight - tabs]]   /* a result opens at its top */
+  .forEach(([box, top, foot])=>{
+    box.classList.remove("numbers-first");
+    const a = box.offsetHeight && box.querySelector(".safenow-lines a");
+    if(a) box.classList.toggle("numbers-first", top() + a.getBoundingClientRect().bottom - box.getBoundingClientRect().top > foot - 8);
+  });
+}
+let safeW = innerWidth;
+addEventListener("resize", ()=>{ if(innerWidth !== safeW){ safeW = innerWidth; safeOrder(); } }, { passive:true });
 function hideSafeNow(){
   document.getElementById("safeNow").hidden = true;
   if(window.RonakMusic) RonakMusic.release("crisis");
@@ -1367,6 +1394,7 @@ function showResult(){
   current = null;
   renderResults(true);
   showView("results");
+  safeOrder();
 }
 
 /* The PHQ-4 is two screens in one: two questions about anxiety (the GAD-2)
@@ -1414,6 +1442,8 @@ function renderResults(animate){
   if(r.inst === "who5")   extra = T.ui.noteWho5;
   document.getElementById("resMeaning").textContent = T.ui.meanings[r.sev] + extra;
   document.getElementById("safetyBox").style.display = r.safetyFlag ? "block" : "none";
+  document.getElementById("view-results").classList.toggle("risk", !!r.safetyFlag);
+  document.getElementById("safetyLines").innerHTML = r.safetyFlag ? dialLines() : "";
 
   /* "If it flags anything, it points you to the full screeners": it named
      them in a sentence and left the reader to go and find them. */
@@ -2697,7 +2727,10 @@ function goView(name){
   t.finished.finally(()=> root.classList.remove("vt"));
 }
 document.querySelectorAll("[data-view]").forEach(el=>
-  el.addEventListener("click", e=>{ e.preventDefault(); goView(el.dataset.view); }));
+  el.addEventListener("click", e=>{
+    e.preventDefault();
+    if(el.dataset.view === "home" && viewNow() === "home") toCheckins(); else goView(el.dataset.view);
+  }));
 
 /* How tall the tab bar actually is, rather than how tall it was guessed to
    be. The guess was a rem value, and a rem here is whatever the text-size
@@ -3431,6 +3464,7 @@ function introRender(){
   document.getElementById("introStatement").textContent = T.ui.introStatements[introIdx];
   document.getElementById("introDots").textContent =
     "●".repeat(introIdx + 1) + "○".repeat(INTRO_N - introIdx - 1);
+  document.getElementById("intro").scrollTop = 0;
 }
 
 let introWatch = null;
@@ -3439,7 +3473,10 @@ function introStart(){
   document.getElementById("intro").hidden = false;
   introWatch = backCloses(()=> introFinish(false));
   introRender();
-  setTimeout(()=> document.getElementById("introYes").focus(), 260);
+  /* the panel, not the Yes button: in large text the button was below the
+     screen, so going to it scrolled the question itself out of sight, and it
+     offered one of the two answers before the question had been read */
+  setTimeout(()=> document.getElementById("intro").focus({ preventScroll:true }), 260);
 }
 
 function introFinish(saved){
@@ -3548,11 +3585,11 @@ function tourAvailable(s){
      that opens the popover is judged on its `when` alone. */
   return s.panel ? true : el.getClientRects().length > 0;
 }
-/* 4.8s a box. The earlier 2.8s was long enough to see a box but not to
-   finish reading one — two sentences is more than a two-second glance,
-   especially for anyone reading a second language. Four transitions at
-   this rate reach the final box in about 19s, where it waits. */
+/* The least time a box stays, in ms; tourPlace gives a longer text longer.
+   Two sentences is more than a two-second glance, especially for anyone
+   reading a second language. The final box waits. */
 const TOUR_STEP_MS = 6500;
+let tourMs = TOUR_STEP_MS;
 let tourIdx = 0, tourTimer = null, tourPaused = false, tourPlacedAt = 0, tourRepaint = null;
 
 function tourMaybeAutostart(){
@@ -3587,7 +3624,7 @@ function tourArmTimer(){
      way, this is only ever a courtesy on top of them. */
   if(!TOUR_MOTION_OK || tourPaused) return;
   if(tourIdx >= TOUR_STEPS.length - 1) return;   /* last step: wait for a real choice */
-  tourTimer = setTimeout(()=> tourStep(1), TOUR_STEP_MS);
+  tourTimer = setTimeout(()=> tourStep(1), tourMs);
 }
 function tourSetPaused(p){
   tourPaused = p;
@@ -3621,6 +3658,12 @@ function tourPlace(){
   prog.querySelectorAll("i").forEach((seg,i)=>{
     seg.className = i < tourIdx ? "done" : i === tourIdx ? "run" : "";
   });
+  const card = document.getElementById("tourCard");
+  card.scrollTop = 0;
+  /* as long as this step's own words need, at an unhurried pace: a fixed
+     6.5s was quicker than most people read the longer ones */
+  tourMs = Math.max(TOUR_STEP_MS, 75 * (tt.t.length + tt.b.length));
+  document.getElementById("tour").style.setProperty("--tour-dur", tourMs + "ms");
   tourPlacedAt = Date.now();
   tourArmTimer();
 
@@ -3657,6 +3700,13 @@ function tourPlace(){
      top is what actually puts that button on screen. */
   if(step.panel) window.scrollTo({ top:0, behavior:"instant" });
   else el.scrollIntoView({ block:"center", behavior:"instant" });
+  /* On a phone the card is a sheet over the foot of the screen, as tall as
+     its words, so the middle of the screen can be behind it. Aim for the
+     middle of what is left between the helpline strip and the card. */
+  if(innerWidth <= 640 && !step.panel && step.sel !== ".topstrip"){
+    const r = el.getBoundingClientRect(), room = card.getBoundingClientRect().top - stripH;
+    window.scrollBy({ top: r.top - stripH - Math.max(16, (room - r.height)/2), behavior:"instant" });
+  }
   const paint = ()=>{
     /* The popover is a scroller of its own once it is taller than the room
        it has. Bring the row this step is about into that scroller before
@@ -3674,7 +3724,6 @@ function tourPlace(){
     ring.style.width  = (r.width + pad*2) + "px";
     ring.style.height = (r.height + pad*2) + "px";
 
-    const card = document.getElementById("tourCard");
     const cw = card.offsetWidth, chh0 = card.offsetHeight;
     /* Where the bubble is *going*, not where it is. It animates into place
        over .45s, so reading its rect now returns the previous step's spot
@@ -3771,7 +3820,6 @@ function tourStart(){
   if(!TOUR_STEPS.length){ TOUR_STEPS = TOUR_ALL; }
   document.getElementById("tourProgress").innerHTML =
     TOUR_STEPS.map(()=> "<i></i>").join("");
-  document.getElementById("tour").style.setProperty("--tour-dur", TOUR_STEP_MS + "ms");
   document.getElementById("tour").hidden = false;
   /* Marked here rather than only in tourEnd. It used to be written when
      the tour finished, which meant closing the tab halfway through — or

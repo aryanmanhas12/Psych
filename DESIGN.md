@@ -96,19 +96,20 @@ typography:
     fontFamily: "Ronak Display = Baloo 2 (Ek Type, OFL), one file per script: Latin, Devanagari, Bengali, Tamil, Telugu"
     fontWeight: 600-800
     fontDisplay: optional     # never delays or shifts a headline
-    hero: "clamp(2.2rem, 7.2vw, 4.3rem), max 15ch (Indic scripts: clamp(1.8rem, 6.4vw, 3.4rem), 18ch)"
+    hero: "clamp(2.2rem, min(7.2vw, 8.6vh), 4.3rem), max 15ch; Indic scripts clamp(1.8rem, min(6.4vw, 7vh), 3.4rem), 18ch; Tamil clamp(1.6rem, min(5.6vw, 6.2vh), 2.9rem), 25ch. Phones: min(2.2rem, 9.9vw), Indic min(1.8rem, 9vw), Tamil min(1.5rem, 6.45vw). The height of the window counts, so the start button under it stays on the screen"
     h1: "clamp(1.6rem, 4.5vw, 2.8rem)"
   ui:
     fontFamily: "system UI stack (-apple-system, Segoe UI, Noto Sans, Roboto)"
     body: "1rem / 1.6"
   rule: Every string exists in six languages; layouts must survive Tamil and Telugu at 135% text size.
+  phone-fonts: "The system font is a different width on every device: Android's Roboto and Noto Sans, an iPhone's own, and CI's DejaVu and FreeSans differ by a tenth or more, and Tamil is the widest. No box may depend on one of them: cap a long word's size by the screen's width (min(1.02rem, 6.6vw)), let boxes grow with their words, and run test/phone-fonts.sh before believing it"
   letter-spacing: "Latin caps labels only. Never in Devanagari, Bengali, Tamil or Telugu, where it pulls joined letters apart (site.css turns it off)"
   phone-numbers: ".num: tabular figures, never broken across two lines"
   readability:
     body: "18px (1rem) everywhere, phones included; reading pages use rem, never px, so the text-size setting reaches them"
     secondary: ">= .9rem (16px): ledes, panel copy, footers, table cells"
     labels: ">= .76rem (13.7px) for captions, sources, caps labels; tab-bar labels .68rem under their icons"
-    crisis-numbers: "1.3em of the strip (14.5px on a phone), bold; two lines on an upright phone (up to four at the largest text), always one line on anything wider"
+    crisis-numbers: "1.3em of the strip (14.5px on a phone), bold; two lines on an upright phone (three in Tamil, up to four at the largest text), always one line on anything wider"
     tables: "3+ columns stack into labelled cards under 560px (table.stack + data-label)"
 
 spacing:
@@ -187,7 +188,12 @@ opening), never an illustration of the problem.
   dot, numbers as `tel:` links in gold with underline. Nothing may cover it,
   and nothing that sticks or floats may slide under it: measure from
   `--strip-h`. Above phone width its text shrinks to stay on one line, so a
-  phone held sideways keeps its screen.
+  phone held sideways keeps its screen: its gaps are in px and Tamil has its
+  own, smaller factor.
+- **Home's first screen** has one filled button, "Choose a check-in", right
+  under the headline and above the tab bar on a common phone (from 360x740),
+  in every language. It glides to the five cards and takes the focus with it;
+  so does the Check-ins tab when home is already open.
 - **Check-in cards:** full-width sticky deck; each has its own colour and a
   wordless scene; only the front card animates. A card holds still only once
   its own foot is on the screen, so however tall it is, its last line (how
@@ -195,6 +201,12 @@ opening), never an illustration of the problem.
 - **Buttons:** primary uses the `cta` gradient on white text; secondary is
   outlined; pills (`radius.pill`) for navigation chips and the Begin button;
   44px minimum.
+- **Answers** hold all of their words at any width and text size. The number
+  keys are shown beside them only where there is a keyboard: on a touch screen
+  they do nothing, and 1 to 4 can be mistaken for the scores, which are 0 to 3.
+- **The three opening questions** open at the statement and the question. Yes
+  and No look exactly the same and neither is focused: no answer about stigma
+  is the right one.
 - **Ooh:** speaks in the page under the heading in a cream comic bubble
   (3px plum border, 4px offset shadow, a sun-gold name plate); tucks into the
   corner above the tab bar; see companion.js for every rule.
@@ -238,8 +250,15 @@ opening), never an illustration of the problem.
   On a screen under 500px tall the question's own header scrolls away.
 - **The safety step** opens at its first words with a number to call on the
   same screen. On a short screen the room around the words gives way, never
-  the words. Ooh, the music, the tab bar and the line of light are gone. The
-  answers are already saved, and Back from the helplines returns to it.
+  the words; where the message alone would push the numbers off the screen,
+  the numbers come first and the message after them (`safeOrder`). Ooh, the
+  music, the tab bar and the line of light are gone. The answers are already
+  saved, and Back from the helplines returns to it.
+- **The red panel on a result** offers the same three call buttons, the first
+  of them above the tab bar in normal text, by the same rule.
+- **The tour's card** grows with its words and never hides any; its buttons
+  stay at its foot. A step lasts as long as its words take to read, and the
+  thing it points at stays in view above it.
 - **Get Help:** India's lines first, each a button that calls (`.callrow`),
   the first of them on the first screen of a 320px phone in any language.
   Then Ooh's line, the person's own safety plan, other help in India, and
@@ -279,7 +298,8 @@ not diagnosis" stays wherever it appears. No em dashes in Ooh's lines.
 - Keep one clear action per screen.
 - Make the helplines the easiest thing to reach on any screen.
 - Test at 320px, 390px and 1280px and on a phone held sideways, light and
-  dark, and in one Indic script at the largest text size.
+  dark, in Tamil at the largest text size, and with the fonts phones have
+  (`bash test/phone-fonts.sh`).
 
 ## Don't
 - Don't put anything playful on the self-harm safety step or a risk result.

@@ -137,7 +137,9 @@
    last one). An answer is saved before the safety step, not after it. The
    phone's Back goes back. Help starts with the numbers. The clinician's
    sheet and the PHQ-4 say which half was high. Four languages had 45 lines
-   still in English. */
+   still in English. A button on the first screen starts a check-in, and
+   every screen holds its words in the fonts phones really have: in Android's
+   Tamil the answers had lost their endings. */
 /* ── the release number, in one place ──
    The page's own CSS and JS moved out of index.html into app.css and
    app.js, and every page now asks for its shared files by versioned URL
