@@ -108,7 +108,7 @@ typography:
     body: "18px (1rem) everywhere, phones included; reading pages use rem, never px, so the text-size setting reaches them"
     secondary: ">= .9rem (16px): ledes, panel copy, footers, table cells"
     labels: ">= .76rem (13.7px) for captions, sources, caps labels; tab-bar labels .68rem under their icons"
-    crisis-numbers: "1.3em of the strip (14.5px on a phone), bold; the strip keeps its two-line height"
+    crisis-numbers: "1.3em of the strip (14.5px on a phone), bold; two lines on an upright phone (up to four at the largest text), always one line on anything wider"
     tables: "3+ columns stack into labelled cards under 560px (table.stack + data-label)"
 
 spacing:
@@ -181,25 +181,37 @@ opening), never an illustration of the problem.
   that warms with scroll progress.
 
 ## Components
-- **Crisis strip:** pinned at the top of every page, the poster and the
-  not-found page included, and above the opening; all three numbers;
-  night surface, a slow pink heartbeat dot, numbers as `tel:` links in gold
-  with underline. Nothing may cover it.
+- **Crisis strip:** pinned at the top of every page at every width, the
+  poster and the not-found page included, and above the opening, the tour
+  and the settings; all three numbers; night surface, a slow pink heartbeat
+  dot, numbers as `tel:` links in gold with underline. Nothing may cover it,
+  and nothing that sticks or floats may slide under it: measure from
+  `--strip-h`. Above phone width its text shrinks to stay on one line, so a
+  phone held sideways keeps its screen.
 - **Check-in cards:** full-width sticky deck; each has its own colour and a
-  wordless scene; only the front card animates.
+  wordless scene; only the front card animates. A card holds still only once
+  its own foot is on the screen, so however tall it is, its last line (how
+  many questions, and Start) is always shown before the next one covers it.
 - **Buttons:** primary uses the `cta` gradient on white text; secondary is
   outlined; pills (`radius.pill`) for navigation chips and the Begin button;
   44px minimum.
 - **Ooh:** speaks in the page under the heading in a cream comic bubble
   (3px plum border, 4px offset shadow, a sun-gold name plate); tucks into the
   corner above the tab bar; see companion.js for every rule.
+- **The corner** (Ooh and the music button) is empty while helplines are on
+  the screen: Help's first lines, the red panel on a result, a crisis answer
+  in Talk. The music is silent from the first question, and stays silent on
+  the safety step, on the helplines reached from it, and on a result that
+  carries the red panel.
 - **Opening (phones):** a full-bleed vertical story, never a letterboxed
   box. Upright: the picture fills the screen under the crisis strip, the
   camera frames the two people (window above them, door at the right edge,
   open night for the sun), a thin progress line across the top with Skip
   under its right end, caption and the six languages on a fade at the foot.
   Sideways: picture left at full height, controls right. Ends on Ooh beside
-  the bloom and lowercase "ronak". Geometry lives in `otFit` (app.js).
+  the bloom and lowercase "ronak". Geometry lives in `otFit` (app.js). The
+  Begin screen before it does the same, Ooh left and the two buttons right,
+  and scrolls if large text still needs more room.
 - **The valley (home sky):** back to front, the Pir Panjal with Harmukh's
   twin summits and Kolahoi (snow moonlit, catching the alpenglow as you
   scroll), the flock, ridge mist, forested ridges, the lake with a poplar
@@ -223,6 +235,7 @@ opening), never an illustration of the problem.
   facts, each question, the safety step, the result, the sheet (`openAt`,
   `focusQ`). Tapping an answer must never leave the next question's words
   above the screen, and focus goes to a heading, not to the button below it.
+  On a screen under 500px tall the question's own header scrolls away.
 - **The safety step** opens at its first words with a number to call on the
   same screen. On a short screen the room around the words gives way, never
   the words. Ooh, the music, the tab bar and the line of light are gone. The
@@ -238,13 +251,20 @@ opening), never an illustration of the problem.
   in a tab), a quiet `guidenote` beside the record and the plan says so and
   what to do about it. Nobody else sees it.
 - **Back:** the phone's own Back button retraces the screen, a question at a
-  time. A new screen has to join `navWant()` in app.js.
+  time, and home comes back at the line that was being read. A new screen has
+  to join `navWant()` in app.js.
 - **Opening a check-in:** the card grows into the screen it opens; the
   result's marker travels to the score as the number counts. Neither
   celebrates a high band.
-- **Tab bar (phones):** a floating pill at the bottom that slides away while
-  scrolling down, and is not there at all during a check-in, where it used to
-  sit on the last answer.
+- **Tab bar (phones):** a floating pill at the bottom, a solid colour (a
+  blur cannot be drawn on it, and words showed through its labels). It slides
+  away while scrolling down, and is not there at all during a check-in, where
+  it used to sit on the last answer.
+- **Home arrives whole:** a slow phone paints the page long before its
+  scripts have run. Until the words are in, it shows the helplines (already in
+  the reader's language), the menu and the night sky; then the words, Ooh and
+  the valley appear in one frame, where they will stay. Nothing may join the
+  first screen later and push what is being read.
 - **Moving around:** one calm cross-fade for the app's four places and for
   page-to-page links (`@view-transition`); the helpline strip and the nav
   hold still. Skipped for reduced motion, lite and "Less motion".
@@ -258,7 +278,8 @@ not diagnosis" stays wherever it appears. No em dashes in Ooh's lines.
 ## Do
 - Keep one clear action per screen.
 - Make the helplines the easiest thing to reach on any screen.
-- Test at 320px, 390px and 1280px, light and dark, and in one Indic script.
+- Test at 320px, 390px and 1280px and on a phone held sideways, light and
+  dark, and in one Indic script at the largest text size.
 
 ## Don't
 - Don't put anything playful on the self-harm safety step or a risk result.

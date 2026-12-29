@@ -25,7 +25,7 @@ being checked before:
 | 5 | Screeners | All five run to the end, the PHQ-9 raises the safety step, results reach the history |
 | 6 | Degradation | A translation file that never arrives is asked for again; failing that, the page explains itself and the numbers can still be called |
 | 7 | Offline | The project's stated promise |
-| 8 | Layout stability | The menu used to render 229px tall, then collapse to 64 |
+| 8 | Layout stability | The menu used to render 229px tall, then collapse to 64; on a slow phone and line Ooh's bubble pushed the whole home screen down after it had been painted, and the helpline strip changed language a second after it appeared |
 | 9 | Every page | All seven carry the whole crisis strip, finger-sized, and tell no other site where the reader came from |
 | 9b, 11b | Hindi, and missing strings | These screens in Hindi; and, with strings taken away, readable English rather than blanks |
 | 10 | The questions | All six languages at 320px and 135% text |
@@ -38,6 +38,7 @@ being checked before:
 | 21 | The valley, your stars, the motion layer | Decoration stays decoration, and still means still |
 | 22 | Every step opens where it starts | Questions and the safety step opened with their own words off the screen; an answer was lost on the way to the helplines; Back left the app |
 | 23 | Words, pages and sources | Six languages word for word; nested not-found addresses; a one-page poster; every citation leads somewhere |
+| 24 | Every shape of screen | The crisis numbers could not be tapped on a laptop, a tablet or a phone held sideways once the page moved, nor under the opening, the tour or the settings; four of the five check-in cards never showed Start on a short screen; corner buttons lay on a helpline; Back put home somewhere else |
 | 12 | Uncaught exceptions | Always last, always on |
 
 A green run says nothing about whether a fix has actually reached a

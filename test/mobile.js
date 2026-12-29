@@ -438,6 +438,65 @@ const OVERFLOW = `(()=>{
       setTimeout(()=>res(Math.round(t*1000)/1000),300);}));
     cls<0.1?ok(`cumulative layout shift on load ${cls}`):fail(`layout shift ${cls} (good is under 0.1)`);
     await ctx.close();
+
+    /* The same on a slow phone and a slow line, where the page is painted long
+       before its scripts have run. It was only ever measured on a fast one:
+       live, the words came in and Ooh's bubble then pushed them, and the whole
+       valley, down the screen (0.25 in English, 0.75 in Tamil), and the
+       helpline strip changed from English about a second after it appeared,
+       its numbers moving to other lines (v42). */
+    const slow = async (lang, scale, w, h) => {
+      const ctx = await b.newContext(phone({ viewport:{ width:w, height:h }, serviceWorkers:'block' })), p = await ctx.newPage(), cdp = await ctx.newCDPSession(p);
+      await p.addInitScript(([lang, scale]) => {
+        ['psych-seen-overture','psych-seen-tour','psych-seen-intro'].forEach(k => localStorage.setItem(k, '2'));
+        sessionStorage.setItem('ronak-visit-opened', '1'); localStorage.setItem('psych-prefs', JSON.stringify({ lang, scale }));
+        const t = window.__t = { shift:0, frames:[] };
+        new PerformanceObserver(l => l.getEntries().forEach(e => { if (!e.hadRecentInput) t.shift += e.value; })).observe({ type:'layout-shift', buffered:true });
+        const f = () => {
+          const strip = document.querySelector('.topstrip [data-i18n-tel], .topstrip [data-i18n="crisis"]'), h1 = document.getElementById('homeH1'), ooh = document.querySelector('.ooh-slot[data-ooh="home"]');
+          if (strip && h1 && ooh) t.frames.push([/[\u0900-\u0D7F]/.test(strip.textContent), strip.querySelectorAll('a[href^="tel:"]').length, getComputedStyle(h1).visibility === 'visible' && !!h1.textContent.trim(), ooh.offsetHeight > 0]);
+          if (t.frames.length < 2000) requestAnimationFrame(f);
+        };
+        f();
+      }, [lang, scale]);
+      await cdp.send('Network.enable'); await cdp.send('Network.emulateNetworkConditions', { offline:false, latency:150, downloadThroughput:2e5, uploadThroughput:9e4 });
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate:4 });
+      await p.goto(URL, { waitUntil:'load', timeout:60000 }); await p.waitForTimeout(1500);
+      const t = await p.evaluate(() => window.__t), wait = t.frames.findIndex(f => f[2]);
+      const own = lang === 'en' ? 0 : t.frames.findIndex(f => f[0]);
+      t.shift < 0.1 && wait >= 0 && t.frames.every(f => f[2] === f[3]) ? ok(`${lang} on a slow phone and line: the words and Ooh arrive in the same frame, and nothing moves (${t.shift.toFixed(3)})`)
+        : fail(`${lang} on a slow phone and line: layout shift ${t.shift.toFixed(3)} (good is under 0.1); words without Ooh for ${t.frames.filter(f => f[2] !== f[3]).length} frame(s)`);
+      own >= 0 && own < wait && t.frames.every(f => f[1] === 3) ? ok(`${lang}: the helplines are in that language before the page is, and can be called throughout`)
+        : fail(`${lang}: the strip turned to the reader's language at frame ${own}, the page at frame ${wait}; fewest numbers to call ${Math.min(...t.frames.map(f => f[1]))}`);
+      await ctx.close();
+    };
+    /* Home waits for its words under the night sky, but not for ever: the app
+       may never come. With reduced motion, because there every animation is
+       switched off and the first way out was one. */
+    const never = async () => {
+      const ctx = await b.newContext(phone({ serviceWorkers:'block', reducedMotion:'reduce' })), p = await ctx.newPage();
+      await p.route('**/app.js*', r => r.abort()); await p.goto(URL, { waitUntil:'load' });
+      const shown = () => p.evaluate(() => ['#heroSky .hs-copy', '#heroSky .kv', '#view-home > .wrap'].filter(q => getComputedStyle(document.querySelector(q)).visibility === 'visible').length);
+      const early = await shown(); await p.waitForTimeout(8300); const late = await shown();
+      early === 0 && late === 3 ? ok('if the app never arrives, home is shown all the same after eight seconds') : fail(`without app.js, ${early} of 3 parts of home are shown at once and ${late} after eight seconds`);
+      await ctx.close();
+    };
+    await Promise.all([slow('en', 1, 390, 844), slow('hi', 1, 390, 844), slow('ta', 1.35, 360, 640), never()]);
+
+    /* Ooh waits behind the opening, and is back the moment he is switched on */
+    {
+      const ctx = await b.newContext(phone({ serviceWorkers:'block' })), p = await ctx.newPage();
+      await p.goto(URL, { waitUntil:'networkidle' }); await p.waitForTimeout(900);
+      const w = await p.evaluate(() => { const o = document.querySelector('.ooh-slot[data-ooh="home"]'); return { over:!document.getElementById('overture').hidden, there:o.offsetHeight > 0, said:(o.querySelector('.ooh-typed') || {}).textContent }; });
+      w.over && w.there && w.said === '' ? ok('behind the opening Ooh waits with his first word') : fail(`behind the opening: ${JSON.stringify(w)}`);
+      await p.evaluate(seen); await p.evaluate(() => localStorage.setItem('ronak-ooh', JSON.stringify({ on:false, seen:{} })));
+      await p.goto(URL, { waitUntil:'networkidle' }); await p.waitForTimeout(500);
+      const place = () => p.evaluate(() => document.querySelector('.ooh-slot[data-ooh="home"]').offsetHeight);
+      const off = await place(); await p.evaluate(() => document.getElementById('oohBtn').click()); await p.waitForTimeout(300);
+      const on = await place();
+      off === 0 && on > 60 ? ok('switched on again in the settings, Ooh is there at once') : fail(`Ooh's place is ${off}px when switched off and ${on}px when switched on again`);
+      await ctx.close();
+    }
   }
 
   /* 9 ── every page carries the same reachable crisis strip */
@@ -1600,6 +1659,20 @@ const OVERFLOW = `(()=>{
     return p;
   };
   const shut = p => p.context().close();
+  /* A tap on a page that stands still. The site glides when a script scrolls
+     it, and Playwright, which brings a button into view by script, tapped in
+     mid-glide on a busy machine: beside the button, so that the safety plan
+     was never saved. */
+  const tap = async l => {
+    await l.evaluate(e => {
+      const r = e.getBoundingClientRect(), y = scrollY;
+      document.documentElement.style.scrollBehavior = 'auto';
+      if (r.top < 0 || r.bottom > innerHeight) e.scrollIntoView({ block:'center' });
+      else { scrollTo(0, y + 1); scrollTo(0, y); }      /* ends a glide already under way */
+    });
+    await l.tap();
+    await l.page().evaluate(() => { document.documentElement.style.scrollBehavior = ''; });
+  };
   const say = (good, yes, no) => good ? ok(yes) : fail(no);
   /* how much of something can be read: between the bars that stay at the top
      and whatever covers the bottom */
@@ -1627,11 +1700,11 @@ const OVERFLOW = `(()=>{
       await p.evaluate(() => window.scrollTo({ top:1400, behavior:'instant' }));
       await p.evaluate(() => startTest('phq9')); await p.waitForTimeout(700);
       const first = await part(p, '#primerHead');
-      await p.locator('#primerStart').tap(); await p.waitForTimeout(600);
+      await tap(p.locator('#primerStart')); await p.waitForTimeout(600);
       const read = [];
       for (let i = 0; i < 9; i++) {
         read.push(await part(p, '#qLabel'));
-        await p.locator('#qcard .bigopts button').nth(i % 4 === 3 ? 3 : 1).tap(); await p.waitForTimeout(520);
+        await tap(p.locator('#qcard .bigopts button').nth(i % 4 === 3 ? 3 : 1)); await p.waitForTimeout(520);
       }
       say(first === 100 && read.every(x => x === 100), `${lang} 360×640: the four facts and all nine questions open with their words in view`,
         `${lang} 360×640: facts ${first}% in view, questions ${read.join(' ')}% (want 100)`);
@@ -1646,15 +1719,15 @@ const OVERFLOW = `(()=>{
       say(kept && kept.length === 1 && kept[0].safetyFlag === true, `${lang}: the answers are saved before the safety step asks for anything`,
         `${lang}: before the safety step was answered, storage held ${JSON.stringify(kept)}`);
       if (lang === 'en') {
-        await p.locator('#safeNowHelp').tap(); await p.waitForTimeout(700);
+        await tap(p.locator('#safeNowHelp')); await p.waitForTimeout(700);
         const help = await p.evaluate(() => document.body.dataset.view);
         await p.goBack(); await p.waitForTimeout(700);
         const back = await p.evaluate(() => document.body.dataset.view + ' ' + document.body.dataset.step);
         say(help === 'resources' && back === 'test safe', 'Back from the helplines returns to the safety step', `helplines opened "${help}", Back led to "${back}"`);
-        await p.locator('#safeNowGo').tap(); await p.waitForTimeout(900);
+        await tap(p.locator('#safeNowGo')); await p.waitForTimeout(900);
         const n = (await stored(p, 'psych-screener-history')).length;
         say(n === 1, 'finishing afterwards keeps one entry, not two', `finishing after the safety step left ${n} entries`);
-        const [file] = await Promise.all([p.waitForEvent('download'), p.locator('#icsBtn').tap()]);
+        const [file] = await Promise.all([p.waitForEvent('download'), tap(p.locator('#icsBtn'))]);
         const ics = fs.readFileSync(await file.path(), 'utf8'), day = await p.evaluate(() => dkey(dueDate(lastResult)).replace(/-/g, ''));
         say(ics.includes(`\r\nDTSTART:${day}T090000\r\n`) && !/PHQ|depress|score/i.test(ics), 'the reminder is nine in the morning on the due day, and says nothing about health',
           `the reminder file is wrong: ${(ics.match(/DTSTART.*/) || ['no DTSTART'])[0]} (want ${day}T090000)`);
@@ -1666,9 +1739,9 @@ const OVERFLOW = `(()=>{
     {
       const p = await visit({ store:{ 'psych-seen-primer':['phq9'] } });
       await p.evaluate(() => { startTest('phq9'); current.answers = [0,0,0,0,0,0,0,0,null]; current.idx = 8; renderQ(); }); await p.waitForTimeout(400);
-      await p.locator('#qcard .bigopts button').nth(1).tap(); await p.waitForTimeout(500);
-      await p.locator('#safeNowHelp').tap(); await p.waitForTimeout(500);
-      await p.locator('.tabbar a[data-view="home"]').tap(); await p.waitForTimeout(900);
+      await tap(p.locator('#qcard .bigopts button').nth(1)); await p.waitForTimeout(500);
+      await tap(p.locator('#safeNowHelp')); await p.waitForTimeout(500);
+      await tap(p.locator('.tabbar a[data-view="home"]')); await p.waitForTimeout(900);
       await p.evaluate(() => startTest('phq9')); await p.waitForTimeout(500);
       const m = await p.evaluate(() => ({ step:document.body.dataset.step, q:current.idx, blank:current.answers.every(v => v === null), safe:!document.getElementById('safeNow').hidden }));
       const n = (await stored(p, 'psych-screener-history')).length;
@@ -1681,8 +1754,8 @@ const OVERFLOW = `(()=>{
       const p = await visit(); const trail = [];
       const at = () => p.evaluate(() => { const v = document.body.dataset.view || viewNow(); return v === 'test' ? (document.body.dataset.step === 'question' ? 'q' + (current.idx + 1) : document.body.dataset.step) : v; });
       await p.evaluate(() => startTest('gad7')); await p.waitForTimeout(600);
-      await p.locator('#primerStart').tap(); await p.waitForTimeout(500);
-      await p.locator('#qcard .bigopts button').nth(1).tap(); await p.waitForTimeout(500);
+      await tap(p.locator('#primerStart')); await p.waitForTimeout(500);
+      await tap(p.locator('#qcard .bigopts button').nth(1)); await p.waitForTimeout(500);
       trail.push(await at());
       for (let i = 0; i < 3 && trail[trail.length - 1] !== 'home'; i++) { await p.goBack(); await p.waitForTimeout(700); trail.push(await at()); }
       say(/^q2 q1 (primer )?home$/.test(trail.join(' ')) && p.url().startsWith(BASE), `Back retraces a check-in: ${trail.join(' → ')}`, `Back went ${trail.join(' → ')} (${p.url()})`);
@@ -1725,16 +1798,16 @@ const OVERFLOW = `(()=>{
       const p = await visit({ hash:'#resources', store:{ 'psych-screener-history':HISTORY, 'psych-intro-answers':[true,false,true] } });
       await p.evaluate(() => { document.getElementById('spPlan').open = true; });
       await p.fill('#spWarning', 'not sleeping'); await p.fill('#spTrusted', 'Meera, ९८२०० १२३४५');
-      await p.locator('#spSaveBtn').tap(); await p.waitForTimeout(200);
+      await tap(p.locator('#spSaveBtn')); await p.waitForTimeout(200);
       const call = await p.evaluate(() => { const a = document.querySelector('#spCalls a'); return a ? a.getAttribute('href') : null; });
       say(call === 'tel:9820012345', 'a number written in the plan becomes a button that calls it', `the plan's number became ${call}`);
       await p.evaluate(() => { setMood(4); localStorage.setItem('pledge-total', '1'); showView('history'); }); await p.waitForTimeout(500);
-      const [file] = await Promise.all([p.waitForEvent('download'), p.locator('#exportBtn').tap()]);
+      const [file] = await Promise.all([p.waitForEvent('download'), tap(p.locator('#exportBtn'))]);
       const raw = fs.readFileSync(await file.path()), out = JSON.parse(raw);
       say(out.history.length === 5 && out.plan && out.plan.warning === 'not sleeping' && Object.keys(out.mood).length === 1 && out.intro.length === 3,
-        'the backup holds the check-ins, the moods, the safety plan and the opening answers', `the backup holds ${JSON.stringify(out).slice(0, 200)}`);
+        'the backup holds the check-ins, the moods, the safety plan and the opening answers', `the backup holds ${out.history.length} check-ins, plan ${JSON.stringify(out.plan)}, moods ${JSON.stringify(out.mood)}, opening answers ${JSON.stringify(out.intro)}`);
       p.on('dialog', d => d.accept());
-      await p.locator('#clearBtn').tap(); await p.waitForTimeout(400);
+      await tap(p.locator('#clearBtn')); await p.waitForTimeout(400);
       const left = await p.evaluate(() => ({ keys:Object.keys(localStorage).filter(k => /history|mood|plan|intro-answers|primer|pledge/.test(k)), typed:document.getElementById('spWarning').value, blocks:document.querySelectorAll('.histblock').length }));
       say(!left.keys.length && !left.typed && !left.blocks, '"Delete all my data" leaves none of it, in storage or on the screen', `after deleting, still there: ${JSON.stringify(left)}`);
       await p.setInputFiles('#importFile', { name:'ronak-data.json', mimeType:'application/json', buffer:raw });
@@ -1896,6 +1969,162 @@ const OVERFLOW = `(()=>{
       }));
       say(prov.length === 5 && !lost.length, "every study named on the doctor's sheet is in that list", `on the sheet but not on the evidence page: ${lost.join(', ')}`);
     }
+  }
+
+  /* 24 ── every shape of screen (v42). The app's tour says the crisis numbers
+           are "pinned to the top of every page". Above phone width they
+           scrolled away with it, and lay under the opening, the tour and the
+           settings: on a laptop, a tablet or a phone held sideways nobody
+           could tap them there. On short screens four of the five check-in
+           cards never showed their last line, and Begin itself could be below
+           the edge. */
+  if (section('24. THE NUMBERS ARE ALWAYS IN REACH, AND SO IS EVERY CARD'))
+  {
+    const mouse = { isMobile:false, hasTouch:false };
+    const SHAPES = [['laptop',1280,800,mouse], ['tablet',820,1180], ['phone sideways',844,390], ['phone',390,844]];
+    /* how many of the strip's three numbers a finger would really reach */
+    const dials = p => p.evaluate(() => [...document.querySelectorAll('.topstrip a[href^="tel:"]')].filter(a => {
+      const r = a.getBoundingClientRect(), top = r.width ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null;
+      return top && (a === top || a.contains(top));
+    }).length);
+    const jump = (p, y) => p.evaluate(y => window.scrollTo({ top:y, behavior:'instant' }), y);
+
+    /* ── the three numbers, in everything the app can be showing ── */
+    await Promise.all(SHAPES.map(async ([name, w, h, ctx]) => {
+      const p = await visit({ w, h, ctx, fresh:true }), lost = []; let n = 0;
+      const mark = async where => { n++; const d = await dials(p); if (d !== 3) lost.push(`${where} ${d}/3`); };
+      const go = async (fn, ms) => { await p.evaluate(fn); await p.waitForTimeout(ms); };
+      await p.waitForTimeout(500); await mark('Begin');
+      await go(() => document.getElementById('otBegin').click(), 900); await mark('the opening');
+      await go(() => { document.getElementById('overture').hidden = true; introStart(); }, 900); await mark('the three questions');
+      await go(() => introFinish(false), 600);
+      await go(() => { const t = document.getElementById('tour'); if (t.hidden) tourStart(); }, 700); await mark('the tour');
+      await go(() => document.getElementById('tourSkip').click(), 400);
+      await jump(p, 1500); await p.waitForTimeout(300); await mark('home, scrolled'); await jump(p, 0);
+      await go(() => toggleSettings(true), 400); await mark('settings'); await go(() => toggleSettings(false), 200);
+      await go(() => startTest('phq9'), 500); await mark('the four facts');
+      await go(() => document.getElementById('primerStart').click(), 500); await mark('a question');
+      for (let i = 0; i < 9; i++) await go(() => document.querySelectorAll('#qcard .bigopts button')[1].click(), 330);
+      await p.waitForTimeout(300); await mark('the safety step');
+      await go(() => document.getElementById('safeNowGo').click(), 800); await mark('a result');
+      await jump(p, 1200); await p.waitForTimeout(300); await mark('a result, scrolled');
+      say(!lost.length, `${name} ${w}×${h}: all three numbers can be tapped on all ${n} screens`, `${name} ${w}×${h}: numbers out of reach on ${lost.join(', ')}`);
+      await shut(p);
+    }));
+    await Promise.all([['laptop',1280,800,mouse], ['phone sideways',844,390]].map(async ([name, w, h, ctx]) => {
+      const lost = [], p = await visit({ w, h, ctx, page:'evidence.html' });
+      for (const pg of ['evidence','manifesto','ethics','global','404']) {
+        if (pg !== 'evidence') { await p.goto(BASE + pg + '.html', { waitUntil:'networkidle' }); await p.waitForTimeout(250); }
+        await jump(p, 900); await p.waitForTimeout(250);
+        const d = await dials(p); if (d !== 3) lost.push(`${pg} ${d}/3`);
+      }
+      say(!lost.length, `${name} ${w}×${h}: and on the reading pages, scrolled`, `${name} ${w}×${h}: numbers out of reach on ${lost.join(', ')}`);
+      await shut(p);
+    }));
+
+    /* ── above phone width the strip stays one line, in the largest text ── */
+    {
+      const tall = [];
+      await Promise.all(['en','hi','mr','bn','ta','te'].map(async lang => {
+        const p = await visit({ lang, scale:1.35, w:641, h:900 });
+        for (const w of [568, 641, 844, 1024, 1280]) {
+          if (w === 568) await p.setViewportSize({ width:568, height:320 }); else await p.setViewportSize({ width:w, height:w === 844 ? 390 : 900 });
+          await p.waitForTimeout(120);
+          const o = await p.evaluate(() => { const s = document.querySelector('.topstrip'); return { h:Math.round(s.offsetHeight), rows:new Set([...s.querySelectorAll('a[href^="tel:"]')].map(a => Math.round(a.getBoundingClientRect().top))).size }; });
+          if (w > 640 && o.rows > 1 || o.h > 62 && w > 640 || w === 568 && o.h > 100) tall.push(`${lang} ${w}px: ${o.rows} line(s), ${o.h}px`);
+        }
+        await shut(p);
+      }));
+      say(!tall.length, 'the strip is one line above phone width, in six languages and the largest text', `the strip wraps: ${tall.join('; ')}`);
+    }
+
+    /* ── every check-in card can be read to its foot: how long, and Start ── */
+    await Promise.all([[640,360,'en',1], [844,390,'ta',1.35], [360,640,'te',1.35], [320,568,'en',1.35], [390,844,'en',1]].map(async ([w, h, lang, scale]) => {
+      const p = await visit({ w, h, lang, scale, ctx:{ reducedMotion:'reduce' } });
+      const foot = await p.evaluate(() => {
+        const cards = [...document.querySelectorAll('#cardGrid .card')], best = cards.map(() => 0), grid = document.getElementById('cardGrid');
+        const start = grid.getBoundingClientRect().top + scrollY, strip = document.querySelector('.topstrip');
+        for (let y = start - innerHeight; y < start + grid.offsetHeight; y += 24) {
+          window.scrollTo({ top:y, behavior:'instant' });
+          const top = strip.getBoundingClientRect().bottom;
+          cards.forEach((c, i) => {
+            const r = c.querySelector('.sc-foot').getBoundingClientRect(), next = cards[i + 1] ? cards[i + 1].getBoundingClientRect().top : innerHeight;
+            best[i] = Math.max(best[i], Math.round(100 * Math.max(0, Math.min(r.bottom, innerHeight, next) - Math.max(r.top, top)) / r.height));
+          });
+        }
+        return best;
+      });
+      say(foot.length === 5 && foot.every(x => x >= 95), `${lang} ${w}×${h} at ${scale * 100}%: all five check-in cards show their last line, with Start`,
+        `${lang} ${w}×${h} at ${scale * 100}%: the last line of the cards shows at best ${foot.join(' ')}%`);
+      await shut(p);
+    }));
+
+    /* ── a short screen: Begin, and every step of the tour ── */
+    await Promise.all([[640,360,'en',1], [844,390,'ta',1.35], [320,568,'te',1.35]].map(async ([w, h, lang, scale]) => {
+      const p = await visit({ w, h, lang, scale, fresh:true }); await p.waitForTimeout(500);
+      const begin = [];
+      for (const id of ['otBegin','otQuiet']) begin.push(await p.evaluate(async id => {
+        const e = document.getElementById(id); e.scrollIntoView({ block:'center', behavior:'instant' }); await new Promise(r => setTimeout(r, 60));
+        const r = e.getBoundingClientRect(); return r.top >= document.querySelector('.topstrip').getBoundingClientRect().bottom - 1 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth;
+      }, id));
+      say(begin.every(Boolean), `${lang} ${w}×${h} at ${scale * 100}%: Begin and Begin in silence can both be reached`, `${lang} ${w}×${h} at ${scale * 100}%: Begin ${begin[0]}, Begin in silence ${begin[1]}`);
+      await p.evaluate(() => { document.getElementById('overture').hidden = true; document.getElementById('otGate').hidden = true; introStart(); introFinish(false); const t = document.getElementById('tour'); if (t.hidden) tourStart(); });
+      const bad = [];
+      for (let i = 0; i < 8; i++) {
+        await p.waitForTimeout(720);
+        const o = await p.evaluate(() => {
+          if (document.getElementById('tour').hidden) return null;
+          const c = document.getElementById('tourCard').getBoundingClientRect(), s = document.querySelector('.topstrip').getBoundingClientRect();
+          const next = document.getElementById('tourNext'); next.scrollIntoView({ block:'nearest', behavior:'instant' }); const n = next.getBoundingClientRect();
+          const ok = c.top >= s.bottom - 1 && c.bottom <= innerHeight + 1 && n.top >= s.bottom && n.bottom <= innerHeight + 1;
+          const at = `${Math.round(c.top)}–${Math.round(c.bottom)} (strip ends at ${Math.round(s.bottom)})`; next.click(); return { ok, at };
+        });
+        if (!o) break; if (!o.ok) bad.push(`step ${i + 1} ${o.at}`);
+      }
+      say(!bad.length, `${lang} ${w}×${h} at ${scale * 100}%: every step of the tour stays between the strip and the foot of the screen`, `${lang} ${w}×${h} at ${scale * 100}%: the tour's card is out of bounds: ${bad.join(', ')}`);
+      await shut(p);
+    }));
+
+    /* ── nothing floats over a helpline, and no music beside the red panel ── */
+    const corner = p => p.evaluate(() => [...document.querySelectorAll('.ooh-guide:not([hidden]) button')].filter(b => !b.closest('[hidden]') && b.getClientRects().length).length);
+    await Promise.all([['en',390,844], ['ta',320,640]].map(async ([lang, w, h]) => {
+      const p = await visit({ lang, w, h, hash:'#resources' }), over = {};
+      await p.evaluate(() => { const x = document.querySelector('.ooh-strip .ooh-x'); if (x) x.click(); }); await p.waitForTimeout(400); over.help = await corner(p);
+      await p.evaluate(() => { RonakMusic.begin(); }); await p.waitForTimeout(300);
+      await p.evaluate(() => startTest('phq9')); await p.waitForTimeout(400); await pastPrimer(p, lang);
+      for (let i = 0; i < 9; i++) { await p.evaluate(() => document.querySelectorAll('#qcard .bigopts button')[1].click()); await p.waitForTimeout(330); }
+      await p.waitForTimeout(300);
+      await p.evaluate(() => document.getElementById('safeNowHelp').click()); await p.waitForTimeout(700); const quietHelp = await p.evaluate(() => !RonakMusic.running);
+      await p.goBack(); await p.waitForTimeout(600);
+      await p.evaluate(() => document.getElementById('safeNowGo').click()); await p.waitForTimeout(900); over.result = await corner(p);
+      const quietResult = await p.evaluate(() => !RonakMusic.running);
+      say(!over.help && !over.result, `${lang} ${w}px: the corner is empty while helplines are on the screen`, `${lang} ${w}px: corner buttons over the helplines (${JSON.stringify(over)})`);
+      say(quietHelp && quietResult, `${lang}: no music on the helplines or the result after the safety step`, `${lang}: music plays, helplines quiet ${quietHelp}, result quiet ${quietResult}`);
+      if (lang === 'en') {
+        const gap = await p.evaluate(() => { const b = document.getElementById('safetyBox'); let e = b.previousElementSibling; while (e && !e.offsetHeight) e = e.previousElementSibling; return Math.round(b.getBoundingClientRect().top - e.getBoundingClientRect().bottom); });
+        say(gap >= 14, `the red panel stands clear of the title above it (${gap}px)`, `the red panel is ${gap}px from the title above it`);
+        const bar = await p.evaluate(() => { const c = getComputedStyle(document.querySelector('.tabbar'), '::before').backgroundColor, m = c.match(/[\d.]+/g) || []; return c.startsWith('rgba') ? +m[3] : c.startsWith('rgb') ? 1 : 0; });
+        say(bar === 1, 'the tab bar is solid, so no words show through its labels', `the tab bar is ${Math.round(bar * 100)}% solid`);
+      }
+      await shut(p);
+    }));
+
+    /* ── Back to home lands on the line that was being read, motion and all ── */
+    await Promise.all([[390,844,.12,'guide'], [390,844,.8,'resources'], [1280,800,.3,'resources',mouse], [1280,800,.95,'test',mouse]].map(async ([w, h, share, to, ctx]) => {
+      const p = await visit({ w, h, ctx }); await p.waitForTimeout(400);
+      await p.evaluate(s => window.scrollTo({ top:Math.round((document.documentElement.scrollHeight - innerHeight) * s), behavior:'instant' }), share); await p.waitForTimeout(700);
+      const at = () => p.evaluate(() => {
+        const top = e => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y; };
+        window.__mark = window.__mark || [...document.querySelectorAll('#view-home .hs-copy > *:not(.ooh-slot), #view-home > .wrap > *')].filter(e => e.offsetHeight).sort((a, b) => Math.abs(top(a) - scrollY - innerHeight / 2) - Math.abs(top(b) - scrollY - innerHeight / 2))[0];
+        return Math.round(top(window.__mark) - scrollY);
+      });
+      const before = await at();
+      await p.evaluate(to => to === 'test' ? startTest('gad7') : showView(to), to); await p.waitForTimeout(700);
+      await p.goBack(); await p.waitForTimeout(1300);
+      const home = await p.evaluate(() => document.body.dataset.view === 'home'), after = home ? await at() : null;
+      say(home && Math.abs(after - before) <= 2, `${w}px, ${Math.round(share * 100)}% down: Back from ${to} returns to the same line`, `${w}px, ${Math.round(share * 100)}% down: Back from ${to} ${home ? `is ${after - before}px off` : 'did not return home'}`);
+      await shut(p);
+    }));
   }
 
   /* 19 ── axe-core, the accessibility engine, on every screen that matters:
