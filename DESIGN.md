@@ -102,6 +102,8 @@ typography:
     fontFamily: "system UI stack (-apple-system, Segoe UI, Noto Sans, Roboto)"
     body: "1rem / 1.6"
   rule: Every string exists in six languages; layouts must survive Tamil and Telugu at 135% text size.
+  letter-spacing: "Latin caps labels only. Never in Devanagari, Bengali, Tamil or Telugu, where it pulls joined letters apart (site.css turns it off)"
+  phone-numbers: ".num: tabular figures, never broken across two lines"
   readability:
     body: "18px (1rem) everywhere, phones included; reading pages use rem, never px, so the text-size setting reaches them"
     secondary: ">= .9rem (16px): ledes, panel copy, footers, table cells"
@@ -110,7 +112,7 @@ typography:
     tables: "3+ columns stack into labelled cards under 560px (table.stack + data-label)"
 
 spacing:
-  gutter: 1.3rem each side (no horizontal page scroll at 320px)
+  gutter: "--gutter, min(1.3rem, 7.3vw) each side: larger text never squeezes a 320px screen, and no page scrolls sideways"
   wrap-max: min(60rem, 100%)
   tap-target-min: 44px
 
@@ -179,7 +181,8 @@ opening), never an illustration of the problem.
   that warms with scroll progress.
 
 ## Components
-- **Crisis strip:** pinned at the top of every page and above the opening;
+- **Crisis strip:** pinned at the top of every page, the poster and the
+  not-found page included, and above the opening; all three numbers;
   night surface, a slow pink heartbeat dot, numbers as `tel:` links in gold
   with underline. Nothing may cover it.
 - **Check-in cards:** full-width sticky deck; each has its own colour and a
@@ -216,11 +219,32 @@ opening), never an illustration of the problem.
 - **Headlines and figures:** on the home screen and the reading pages they
   rise out of their own lines once, as they come into view; whatever is on
   screen at load is left as painted.
+- **Every step opens at its own first line,** just under the strip: the four
+  facts, each question, the safety step, the result, the sheet (`openAt`,
+  `focusQ`). Tapping an answer must never leave the next question's words
+  above the screen, and focus goes to a heading, not to the button below it.
+- **The safety step** opens at its first words with a number to call on the
+  same screen. On a short screen the room around the words gives way, never
+  the words. Ooh, the music, the tab bar and the line of light are gone. The
+  answers are already saved, and Back from the helplines returns to it.
+- **Get Help:** India's lines first, each a button that calls (`.callrow`),
+  the first of them on the first screen of a 320px phone in any language.
+  Then Ooh's line, the person's own safety plan, other help in India, and
+  the rest of the world.
+- **History (phones):** each check-in is its date and score, then its result
+  across the full width. The chart is drawn at the width it is shown at:
+  labels 11px or more, the newest point always in view.
+- **The keep-a-copy note:** where the browser may erase what is saved (Safari
+  in a tab), a quiet `guidenote` beside the record and the plan says so and
+  what to do about it. Nobody else sees it.
+- **Back:** the phone's own Back button retraces the screen, a question at a
+  time. A new screen has to join `navWant()` in app.js.
 - **Opening a check-in:** the card grows into the screen it opens; the
   result's marker travels to the score as the number counts. Neither
   celebrates a high band.
 - **Tab bar (phones):** a floating pill at the bottom that slides away while
-  scrolling down.
+  scrolling down, and is not there at all during a check-in, where it used to
+  sit on the last answer.
 - **Moving around:** one calm cross-fade for the app's four places and for
   page-to-page links (`@view-transition`); the helpline strip and the nav
   hold still. Skipped for reduced motion, lite and "Less motion".

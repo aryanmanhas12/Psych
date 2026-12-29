@@ -188,6 +188,15 @@ const OVERFLOW = `(()=>{
     return ctx;
   };
 
+  /* A string one language does not have yet. All six are complete (23 holds
+     that), so the fallback is tested by taking strings away as the file
+     arrives. */
+  const without = (p, lang, keys) => p.route(`**/i18n.${lang}.js*`, async r => {
+    const res = await r.fetch();
+    await r.fulfill({ response:res, body:(await res.text()) +
+      `\n;Object.keys(window.I18N.${lang}.ui).forEach(k=>{ if(${keys}.test(k)) delete window.I18N.${lang}.ui[k]; });` });
+  });
+
   /* 1 ── reflow: no sideways scrolling at any width or text size.
          Reported with a recording: menu links cut off, "Start →" sliced,
          "History" clipped to "Histo". WCAG 1.4.10. */
@@ -435,7 +444,7 @@ const OVERFLOW = `(()=>{
   if (section('9. EVERY PAGE'))
   {
     const ctx = await b.newContext(phone()); const p = await ctx.newPage();
-    for (const f of ['index.html','evidence.html','ethics.html','manifesto.html','global.html','poster.html']) {
+    for (const f of ['index.html','evidence.html','ethics.html','manifesto.html','global.html','poster.html','404.html']) {
       await p.goto(BASE+f,{waitUntil:'networkidle'}); await p.waitForTimeout(400);
       const m = await p.evaluate(OVERFLOW);
       const s = await p.evaluate(()=>{
@@ -444,14 +453,18 @@ const OVERFLOW = `(()=>{
            numbers as fine for three releases. A number somebody dials mid
            panic attack gets the full 44. */
         const tel=[...document.querySelectorAll('.topstrip a[href^="tel:"]')];
-        return {strip:!!document.querySelector('.topstrip'),
+        const ref=document.querySelector('meta[name="referrer"]');
+        return {dials:tel.map(a=>a.getAttribute('href').replace('tel:','')).join(' '), top:Math.round(document.querySelector('.topstrip')?.getBoundingClientRect().top ?? -1),
+                quiet:!!ref&&ref.content==='no-referrer',
                 minH:tel.length?Math.min(...tel.map(a=>Math.round(a.getBoundingClientRect().height))):null};});
       const issues=[];
       if(m.scrollW>m.vw+1) issues.push(`sideways scroll ${m.scrollW}>${m.vw}`);
-      /* poster.html is an A4 print sheet; its numbers are printed on the sheet */
-      if(!s.strip&&f!=='poster.html') issues.push('no crisis strip');
+      /* all three, on every page: four pages had two of them, and the poster
+         and the not-found page had none (v42) */
+      if(s.dials!=='14416 +919999666555 112'||s.top!==0) issues.push(`the crisis strip dials "${s.dials}" at ${s.top}px from the top`);
+      if(!s.quiet) issues.push('links tell the sites they lead to where the reader came from');
       if(s.minH!==null&&s.minH<44) issues.push(`crisis number target ${s.minH}px < 44`);
-      issues.length?fail(`${f}: ${issues.join('; ')}`):ok(`${f}: clean${s.strip?`, helpline targets ${s.minH}px`:' (poster: numbers printed on the sheet)'}`);
+      issues.length?fail(`${f}: ${issues.join('; ')}`):ok(`${f}: clean, all three helplines, targets ${s.minH}px`);
     }
     await ctx.close();
 
@@ -482,10 +495,10 @@ const OVERFLOW = `(()=>{
           screeners and hit a block of text they could not read. The five
           documents it links to are still English — that is a deliberate,
           stated limit — but the section introducing them is not, and it
-          has to say so. Also checks the four languages without these
-          strings fall back to the English in the markup rather than
-          rendering empty, which is the failure mode data-i18n has when a
-          key is missing. */
+          has to say so. Also checks that a language without these strings
+          falls back to the English in the markup rather than rendering
+          empty, which is the failure mode data-i18n has when a key is
+          missing. */
   if (section('9b. THE HOME PAGE IN HINDI'))
   {
     const ctx = await b.newContext(phone()); const p = await ctx.newPage();
@@ -515,18 +528,20 @@ const OVERFLOW = `(()=>{
                      : fail('hi: no note that the linked documents are English');
     await ctx.close();
 
-    /* mr/bn/ta/te have no behind* strings yet: they must show the English
-       left in the markup, not an empty card. */
-    const c2 = await b.newContext(phone()); const p2 = await c2.newPage();
+    /* without its behind* strings a language must show the English left in
+       the markup, not an empty card */
+    const c2 = await b.newContext(phone({ serviceWorkers:'block' })); const p2 = await c2.newPage();
+    await without(p2, 'mr', /^behind/);
     await p2.goto(URL);
     await p2.evaluate(l=>{['psych-seen-overture','psych-seen-tour','psych-seen-intro']
       .forEach(k=>localStorage.setItem(k,'2')); sessionStorage.setItem('ronak-visit-opened','1');
       localStorage.setItem('psych-prefs',JSON.stringify({lang:l}));}, 'mr');
     await p2.goto(URL,{waitUntil:'networkidle'}); await p2.waitForTimeout(700);
-    const e2 = await p2.evaluate(()=>[...document.querySelectorAll('.behind .bcard h3, .behind .bcard p, .behind .bcard .go')]
-                                       .filter(el=>!el.textContent.trim()).length);
-    e2 ? fail(`mr: ${e2} empty nodes in the behind section — missing keys blanked the fallback`)
-       : ok('mr: falls back to the English in the markup, nothing blank');
+    const e2 = await p2.evaluate(()=>{ const t=[...document.querySelectorAll('.behind .bcard h3, .behind .bcard p, .behind .bcard .go')].map(el=>el.textContent.trim());
+      return { blank:t.filter(x=>!x).length, english:t.filter(x=>/^[^\u0900-\u097F]*[A-Za-z]{3}/.test(x)).length, n:t.length }; });
+    e2.blank || e2.english !== e2.n
+      ? fail(`mr without these strings: ${e2.blank} blank, ${e2.english} of ${e2.n} in English`)
+      : ok(`mr without these strings: all ${e2.n} read in the English of the markup, nothing blank`);
     await c2.close();
   }
 
@@ -678,13 +693,14 @@ const OVERFLOW = `(()=>{
     await ctx.close();
   }
 
-  /* 11b ── the same screens in a language that has none of the new strings,
-            and in the one that has all of them */
-  if (section('11b. THE NEW STRINGS IN HINDI, AND THE FALLBACK IN MARATHI'))
+  /* 11b ── the same screens in Hindi, and in a language with these strings
+            taken away */
+  if (section('11b. THESE SCREENS IN HINDI, AND WITHOUT THEIR STRINGS'))
   {
     const DEV = /[\u0900-\u097F]/;
     for (const lang of ['mr','hi']) {
-      const ctx = await b.newContext(phone()); const p = await ctx.newPage();
+      const ctx = await b.newContext(phone({ serviceWorkers:'block' })); const p = await ctx.newPage();
+      if(lang==='mr') await without(p, 'mr', /^(primer|proto|sp[A-Z0-9])/);
       await p.goto(URL);
       await p.evaluate(l=>{['psych-seen-overture','psych-seen-tour','psych-seen-intro']
           .forEach(k=>localStorage.setItem(k,'2')); sessionStorage.setItem('ronak-visit-opened','1');
@@ -723,9 +739,10 @@ const OVERFLOW = `(()=>{
         txt.proto.some(t=>DEV.test(t)) ? ok('hi: breathing protocols are in Hindi')
                                        : fail('hi: protocols still English — '+txt.proto.join(' / '));
       } else {
-        /HRV/.test(txt.proto.join(' '))
-          ? fail('mr: a protocol button still says "HRV"')
-          : ok('mr: falls back to plain English, no clinician jargon');
+        const all = [...pr.map(r=>r.t), txt.sp, txt.ph, ...txt.proto];
+        all.every(s=>/[A-Za-z]{3}/.test(s) && !DEV.test(s)) && !/HRV/.test(txt.proto.join(' '))
+          ? ok('mr without these strings: readable English instead, no clinician jargon')
+          : fail('mr without these strings: '+all.map(s=>s.slice(0,24)||'(blank)').join(' / '));
       }
       await ctx.close();
     }
@@ -881,8 +898,8 @@ const OVERFLOW = `(()=>{
                                       : fail(`hi: install step not translated — "${title}"`);
       }
       if(lang==='mr'){
-        title ? ok(`mr: falls back to English rather than throwing ("${title.slice(0,32)}")`)
-              : fail('mr: install step has no title at all');
+        /[\u0900-\u097F]/.test(title||'') ? ok('mr: the install step is in Marathi')
+              : fail(`mr: the install step reads "${title||''}"`);
       }
       /* and it must close the panel again on the way out */
       await p.evaluate(()=> document.getElementById('tourSkip').click());
@@ -1553,6 +1570,332 @@ const OVERFLOW = `(()=>{
         : fail(`${pg}: ${r.pre} still hidden, ${r.lines} split lines left after a full scroll`);
     }
     await ctx.close();
+  }
+
+  /* ── shared by 22 and 23 ── */
+  const fs = require('fs'), path = require('path'), vm = require('vm');
+  const ROOT = path.join(__dirname, '..');
+  const ago = n => new Date(Date.now() - n * 864e5).toISOString();
+  const entry = (inst, n, score, ans) => ({ inst, date:ago(n), score, ans, bandIdx:0, sev:0, safetyFlag:false });
+  const HISTORY = [entry('phq9', 42, 21, [3,3,3,2,2,2,2,2,2]), entry('phq9', 28, 14, [2,2,2,2,2,1,1,1,1]), entry('phq9', 14, 9, [1,1,1,1,1,1,1,1,1]),
+                   entry('who5', 15, 6, [2,1,1,1,1]), entry('who5', 1, 25, [5,5,5,5,5])];
+  /* a returning visitor, unless told otherwise; `before` runs in the page
+     ahead of its own scripts */
+  const visit = async (o = {}) => {
+    const ctx = await b.newContext(phone({ serviceWorkers:'block', viewport:{ width:o.w || 390, height:o.h || 844 }, ...(o.ctx || {}) }));
+    ctx.setDefaultTimeout(8000);
+    const p = await ctx.newPage();
+    if (o.before) await p.addInitScript(o.before);
+    await p.addInitScript(o => {
+      if (sessionStorage.getItem('t22')) return;      /* the first page of this tab only */
+      sessionStorage.setItem('t22', '1');
+      if (!o.fresh) { ['psych-seen-overture','psych-seen-tour','psych-seen-intro'].forEach(k => localStorage.setItem(k, '2'));
+                      sessionStorage.setItem('ronak-visit-opened', '1'); }
+      localStorage.setItem('psych-prefs', JSON.stringify({ lang:o.lang || 'en', scale:o.scale || 1, theme:'light' }));
+      Object.keys(o.store || {}).forEach(k => localStorage.setItem(k, JSON.stringify(o.store[k])));
+    }, { lang:o.lang, scale:o.scale, store:o.store, fresh:o.fresh });
+    await p.goto(BASE + (o.page || 'index.html') + (o.hash || ''), { waitUntil:'networkidle' });
+    if (!o.page) await p.waitForSelector('#cardGrid .card', { timeout:15000, state:'attached' });
+    await p.waitForTimeout(400);
+    return p;
+  };
+  const shut = p => p.context().close();
+  const say = (good, yes, no) => good ? ok(yes) : fail(no);
+  /* how much of something can be read: between the bars that stay at the top
+     and whatever covers the bottom */
+  const part = (p, sel) => p.evaluate(sel => {
+    const e = document.querySelector(sel); if (!e || !e.getClientRects().length) return 0;
+    const on = s => { const x = document.querySelector(s); return x && x.getClientRects().length ? x.getBoundingClientRect() : null; };
+    const top = Math.max(0, ...['.topstrip', '.tokenbar'].map(on).filter(Boolean).map(r => r.bottom));
+    const tab = on('.tabbar'), low = tab ? Math.min(innerHeight, tab.top) : innerHeight, r = e.getBoundingClientRect();
+    return Math.round(100 * Math.max(0, Math.min(r.bottom, low) - Math.max(r.top, top)) / r.height);
+  }, sel);
+  const stored = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem(k)), k);
+
+  /* 22 ── reading the whole app again (v42). Every one of these was live.
+           The self-harm step opened part-way down, with its first words and
+           Tele-MANAS above the fold; questions opened with their own text
+           scrolled away; the tab bar sat on "Nearly every day"; the answer
+           was lost if someone went to the helplines; a phone's Back button
+           left the app; "Delete all my data" left three kinds of it behind;
+           and a record on a small phone was cut off at the edge. */
+  if (section('22. EVERY STEP OPENS WHERE IT STARTS, AND NOTHING IS LOST'))
+  {
+    /* ── a check-in by thumb on a small phone, opened from half-way down home ── */
+    for (const lang of ['en','ta']) {
+      const p = await visit({ lang, w:360, h:640 });
+      await p.evaluate(() => window.scrollTo({ top:1400, behavior:'instant' }));
+      await p.evaluate(() => startTest('phq9')); await p.waitForTimeout(700);
+      const first = await part(p, '#primerHead');
+      await p.locator('#primerStart').tap(); await p.waitForTimeout(600);
+      const read = [];
+      for (let i = 0; i < 9; i++) {
+        read.push(await part(p, '#qLabel'));
+        await p.locator('#qcard .bigopts button').nth(i % 4 === 3 ? 3 : 1).tap(); await p.waitForTimeout(520);
+      }
+      say(first === 100 && read.every(x => x === 100), `${lang} 360×640: the four facts and all nine questions open with their words in view`,
+        `${lang} 360×640: facts ${first}% in view, questions ${read.join(' ')}% (want 100)`);
+      const s = { title: await part(p, '#safeNowTitle'), tele: await part(p, '#safeNowLines a[href="tel:14416"]'), ...(await p.evaluate(() => {
+        const shown = q => [...document.querySelectorAll(q)].some(e => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden');
+        return { step:document.body.dataset.step, ooh:shown('.ooh-slot > *') || shown('.ooh-guide .ooh-svg'), tabs:shown('.tabbar') };
+      })) };
+      say(s.step === 'safe' && s.title === 100 && s.tele === 100, `${lang} 360×640: the safety step opens at its first words, with Tele-MANAS in view`,
+        `${lang} 360×640: safety step "${s.step}", first words ${s.title}%, Tele-MANAS ${s.tele}% in view`);
+      say(!s.ooh && !s.tabs, `${lang}: nothing playful and no tab bar on the safety step`, `${lang}: on the safety step Ooh=${s.ooh}, tab bar=${s.tabs}`);
+      const kept = await stored(p, 'psych-screener-history');
+      say(kept && kept.length === 1 && kept[0].safetyFlag === true, `${lang}: the answers are saved before the safety step asks for anything`,
+        `${lang}: before the safety step was answered, storage held ${JSON.stringify(kept)}`);
+      if (lang === 'en') {
+        await p.locator('#safeNowHelp').tap(); await p.waitForTimeout(700);
+        const help = await p.evaluate(() => document.body.dataset.view);
+        await p.goBack(); await p.waitForTimeout(700);
+        const back = await p.evaluate(() => document.body.dataset.view + ' ' + document.body.dataset.step);
+        say(help === 'resources' && back === 'test safe', 'Back from the helplines returns to the safety step', `helplines opened "${help}", Back led to "${back}"`);
+        await p.locator('#safeNowGo').tap(); await p.waitForTimeout(900);
+        const n = (await stored(p, 'psych-screener-history')).length;
+        say(n === 1, 'finishing afterwards keeps one entry, not two', `finishing after the safety step left ${n} entries`);
+        const [file] = await Promise.all([p.waitForEvent('download'), p.locator('#icsBtn').tap()]);
+        const ics = fs.readFileSync(await file.path(), 'utf8'), day = await p.evaluate(() => dkey(dueDate(lastResult)).replace(/-/g, ''));
+        say(ics.includes(`\r\nDTSTART:${day}T090000\r\n`) && !/PHQ|depress|score/i.test(ics), 'the reminder is nine in the morning on the due day, and says nothing about health',
+          `the reminder file is wrong: ${(ics.match(/DTSTART.*/) || ['no DTSTART'])[0]} (want ${day}T090000)`);
+      }
+      await shut(p);
+    }
+
+    /* ── the helplines from the safety step, then home: nothing half-open is left behind ── */
+    {
+      const p = await visit({ store:{ 'psych-seen-primer':['phq9'] } });
+      await p.evaluate(() => { startTest('phq9'); current.answers = [0,0,0,0,0,0,0,0,null]; current.idx = 8; renderQ(); }); await p.waitForTimeout(400);
+      await p.locator('#qcard .bigopts button').nth(1).tap(); await p.waitForTimeout(500);
+      await p.locator('#safeNowHelp').tap(); await p.waitForTimeout(500);
+      await p.locator('.tabbar a[data-view="home"]').tap(); await p.waitForTimeout(900);
+      await p.evaluate(() => startTest('phq9')); await p.waitForTimeout(500);
+      const m = await p.evaluate(() => ({ step:document.body.dataset.step, q:current.idx, blank:current.answers.every(v => v === null), safe:!document.getElementById('safeNow').hidden }));
+      const n = (await stored(p, 'psych-screener-history')).length;
+      say(m.step === 'question' && m.q === 0 && m.blank && !m.safe && n === 1, 'after the helplines and home, the next check-in is a new one from question one', `after the helplines and home: ${JSON.stringify(m)}, saved ${n}`);
+      await shut(p);
+    }
+
+    /* ── the phone's own Back button ── */
+    {
+      const p = await visit(); const trail = [];
+      const at = () => p.evaluate(() => { const v = document.body.dataset.view || viewNow(); return v === 'test' ? (document.body.dataset.step === 'question' ? 'q' + (current.idx + 1) : document.body.dataset.step) : v; });
+      await p.evaluate(() => startTest('gad7')); await p.waitForTimeout(600);
+      await p.locator('#primerStart').tap(); await p.waitForTimeout(500);
+      await p.locator('#qcard .bigopts button').nth(1).tap(); await p.waitForTimeout(500);
+      trail.push(await at());
+      for (let i = 0; i < 3 && trail[trail.length - 1] !== 'home'; i++) { await p.goBack(); await p.waitForTimeout(700); trail.push(await at()); }
+      say(/^q2 q1 (primer )?home$/.test(trail.join(' ')) && p.url().startsWith(BASE), `Back retraces a check-in: ${trail.join(' → ')}`, `Back went ${trail.join(' → ')} (${p.url()})`);
+      await shut(p);
+    }
+
+    /* ── a record, on the smallest screen with the largest text ── */
+    for (const lang of ['en','ta','te']) {
+      const p = await visit({ lang, w:320, scale:1.35, hash:'#history', store:{ 'psych-screener-history':HISTORY } });
+      const m = await p.evaluate(() => {
+        const cut = [], small = [], gone = [];
+        document.querySelectorAll('.histblock').forEach(h => {
+          const box = h.getBoundingClientRect();
+          h.querySelectorAll('h3, p, td, button').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && (r.right > box.right + 1 || r.left < box.left - 1)) cut.push(e.tagName + ' ' + e.textContent.trim().slice(0, 18)); });
+          h.querySelectorAll('.chartwrap').forEach(w => {
+            const wr = w.getBoundingClientRect(), dots = [...w.querySelectorAll('svg circle')], last = dots[dots.length - 1].getBoundingClientRect();
+            if (last.right > Math.min(wr.right, innerWidth) + 1) gone.push(w.dataset.inst);
+            w.querySelectorAll('svg text').forEach(t => { const px = parseFloat(getComputedStyle(t).fontSize) * (w.querySelector('svg').getBoundingClientRect().width / w.querySelector('svg').viewBox.baseVal.width || 1); if (px < 11) small.push(t.textContent + ' ' + px.toFixed(1)); });
+          });
+        });
+        return { blocks:document.querySelectorAll('.histblock').length, charts:document.querySelectorAll('.chartwrap svg').length, cut, small, gone, sw:document.documentElement.scrollWidth };
+      });
+      say(m.blocks === 2 && m.charts === 2 && !m.cut.length && !m.small.length && !m.gone.length && m.sw <= 320, `${lang} 320px at 135%: the record, its results and both charts fit, labels 11px or more`,
+        `${lang} 320px at 135%: ${JSON.stringify(m)}`);
+      await shut(p);
+    }
+
+    /* ── Help: a number on the first screen, and no number broken in two ── */
+    for (const [lang, w, h, scale] of [['en', 360, 640, 1], ['ta', 320, 568, 1], ['te', 320, 844, 1.35]]) {
+      const p = await visit({ lang, w, h, scale, hash:'#resources' });
+      const top = await part(p, '#resIndia a[href="tel:14416"]');
+      const split = await p.evaluate(() => [...document.querySelectorAll('.num')].filter(e => e.getClientRects().length > 1).map(e => e.textContent));
+      say(top === 100 && !split.length, `${lang} ${w}×${h} at ${scale * 100}%: Tele-MANAS is on Help's first screen and no number is split over two lines`,
+        `${lang} ${w}×${h} at ${scale * 100}%: Tele-MANAS ${top}% in view on opening, split numbers: ${split.join(', ') || 'none'}`);
+      await shut(p);
+    }
+
+    /* ── the safety plan, the backup, and what "delete all" means ── */
+    {
+      const p = await visit({ hash:'#resources', store:{ 'psych-screener-history':HISTORY, 'psych-intro-answers':[true,false,true] } });
+      await p.evaluate(() => { document.getElementById('spPlan').open = true; });
+      await p.fill('#spWarning', 'not sleeping'); await p.fill('#spTrusted', 'Meera, ९८२०० १२३४५');
+      await p.locator('#spSaveBtn').tap(); await p.waitForTimeout(200);
+      const call = await p.evaluate(() => { const a = document.querySelector('#spCalls a'); return a ? a.getAttribute('href') : null; });
+      say(call === 'tel:9820012345', 'a number written in the plan becomes a button that calls it', `the plan's number became ${call}`);
+      await p.evaluate(() => { setMood(4); localStorage.setItem('pledge-total', '1'); showView('history'); }); await p.waitForTimeout(500);
+      const [file] = await Promise.all([p.waitForEvent('download'), p.locator('#exportBtn').tap()]);
+      const raw = fs.readFileSync(await file.path()), out = JSON.parse(raw);
+      say(out.history.length === 5 && out.plan && out.plan.warning === 'not sleeping' && Object.keys(out.mood).length === 1 && out.intro.length === 3,
+        'the backup holds the check-ins, the moods, the safety plan and the opening answers', `the backup holds ${JSON.stringify(out).slice(0, 200)}`);
+      p.on('dialog', d => d.accept());
+      await p.locator('#clearBtn').tap(); await p.waitForTimeout(400);
+      const left = await p.evaluate(() => ({ keys:Object.keys(localStorage).filter(k => /history|mood|plan|intro-answers|primer|pledge/.test(k)), typed:document.getElementById('spWarning').value, blocks:document.querySelectorAll('.histblock').length }));
+      say(!left.keys.length && !left.typed && !left.blocks, '"Delete all my data" leaves none of it, in storage or on the screen', `after deleting, still there: ${JSON.stringify(left)}`);
+      await p.setInputFiles('#importFile', { name:'ronak-data.json', mimeType:'application/json', buffer:raw });
+      const again = await waitIn(p, () => document.querySelectorAll('.histblock').length === 2 && document.getElementById('spWarning').value === 'not sleeping' && Object.keys(loadMood()).length === 1);
+      say(again, 'and the backup brings all of it back', 'the backup did not restore everything');
+      await shut(p);
+    }
+
+    /* ── browsers that forget (Safari, any browser on an iPhone) say so ── */
+    for (const forgets of [true, false]) {
+      const p = await visit({ hash:'#history', before:forgets ? () => { window.GestureEvent = function(){}; } : null, store:{ 'psych-screener-history':HISTORY } });
+      const t = await p.evaluate(() => { const n = document.getElementById('keepNote'); return n.hidden ? '' : n.innerText; });
+      say(forgets ? /about a week/.test(t) : t === '', forgets ? 'where the browser can erase the record after a week, History says so' : 'where it does not, there is no such note', `forgetful browser=${forgets}, note "${t.slice(0, 60)}"`);
+      await shut(p);
+    }
+
+    /* ── Talk opens at its heading; labels in joined scripts are not spaced ── */
+    {
+      const p = await visit({ lang:'hi', w:360, h:640 });
+      await p.evaluate(() => { window.scrollTo({ top:1600, behavior:'instant' }); showView('guide'); }); await p.waitForTimeout(800);
+      const head = await part(p, '#guideH1');
+      say(head === 100, 'Talk opens at its heading', `Talk opened with ${head}% of its heading in view`);
+      const spaced = await p.evaluate(() => [...document.querySelectorAll('body *')].filter(e => parseFloat(getComputedStyle(e).letterSpacing) > 0 && [...e.childNodes].some(n => n.nodeType === 3 && /[\u0900-\u0D7F]/.test(n.data))).length);
+      say(!spaced, 'no Hindi word is pulled apart by letter spacing', `${spaced} Hindi label(s) have their letters spaced out`);
+      await shut(p);
+    }
+  }
+
+  /* 23 ── words, pages and sources (v42). 45 strings were English in four
+           languages; the not-found page lost its styles at most addresses;
+           the evidence page and the doctor's sheet claimed more than the
+           studies they named. */
+  if (section('23. WORDS, PAGES AND SOURCES'))
+  {
+    /* ── six languages, word for word ── */
+    const I18N = {};
+    for (const l of ['en','hi','mr','bn','ta','te']) {
+      const box = { window:{} }; vm.createContext(box);
+      vm.runInContext(fs.readFileSync(path.join(ROOT, `i18n.${l}.js`), 'utf8').replace(/^\uFEFF/, ''), box);
+      I18N[l] = box.window.I18N[l];
+    }
+    const flat = (o, at = '', out = {}) => {
+      if (o && typeof o === 'object') Object.keys(o).forEach(k => flat(o[k], at ? at + '.' + k : k, out)); else out[at] = o;
+      return out;
+    };
+    const EN = flat(I18N.en), KEYS = Object.keys(EN);
+    const marks = s => (String(s).match(/\{\w+\}/g) || []).sort().join(' ');
+    const numbers = s => (String(s).match(/14416|9999-?666-?555|\b112\b/g) || []).sort().join(' ');
+    /* a name is the same in every language, and so is the face Ooh makes */
+    const NAMES = /^(ui\.shareToolTitle|ooh\.name|inst\.\w+\.name)$/;
+    const mood = k => /^ooh\..*\.0$/.test(k) && /^[a-z]+$/.test(EN[k]);
+    for (const l of ['hi','mr','bn','ta','te']) {
+      const M = flat(I18N[l]);
+      const bad = [
+        ...KEYS.filter(k => !(k in M)).map(k => 'missing ' + k),
+        ...Object.keys(M).filter(k => !(k in EN)).map(k => 'only here ' + k),
+        ...KEYS.filter(k => typeof EN[k] === 'string' && M[k] === EN[k] && /[A-Za-z]{4}/.test(EN[k]) && !NAMES.test(k) && !mood(k)).map(k => 'still English ' + k),
+        ...KEYS.filter(k => mood(k) && k in M && M[k] !== EN[k]).map(k => 'another mood ' + k),
+        ...KEYS.filter(k => k in M && marks(EN[k]) !== marks(M[k])).map(k => 'placeholders ' + k),
+        ...KEYS.filter(k => k in M && numbers(EN[k]) !== numbers(M[k])).map(k => 'helpline digits ' + k)
+      ];
+      say(!bad.length, `${l}: all ${KEYS.length} strings are there, in ${l}, with the same placeholders and helpline numbers`,
+        `${l}: ${bad.length} string(s) differ: ${bad.slice(0, 6).join(', ')}`);
+    }
+
+    /* ── the browser is asked once to keep the record; Firefox is not, because
+          it answers with a question of its own ── */
+    for (const fox of [false, true]) {
+      const p = await visit({ ctx:fox ? { userAgent:'Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0' } : {},
+        before:() => { window.__asked = 0; Object.defineProperty(navigator, 'storage', { configurable:true, value:{ persist:() => { window.__asked++; return Promise.resolve(true); } } }); } });
+      const n = await p.evaluate(() => { const first = window.__asked; setMood(3); setMood(4); setMood(5); return [first, window.__asked]; });
+      say(n[0] === 0 && n[1] === (fox ? 0 : 1), fox ? 'Firefox is not asked, so no one meets a permission box' : 'once something is saved, the browser is asked once to keep it', `storage was requested ${n[0]} time(s) before saving and ${n[1]} after (Firefox: ${fox})`);
+      await shut(p);
+    }
+
+    /* ── the WHO-5 carries its credit, and only the WHO-5 ── */
+    {
+      const p = await visit(); const seenOn = [];
+      for (const id of ['phq4','phq9','gad7','who5','auditc']) seenOn.push([id, await p.evaluate(id => { startTest(id); const e = document.getElementById('testCredit'); return !e.hidden && /World Health Organization/.test(e.textContent); }, id)]);
+      const on = seenOn.filter(x => x[1]).map(x => x[0]).join(' ');
+      say(on === 'who5', "the WHO-5 shows the credit its licence asks for, and nothing else does", `the WHO-5 credit shows on: ${on || 'none'}`);
+      await shut(p);
+    }
+
+    /* ── nothing behind the opening can take the focus, the skip link included ── */
+    {
+      const p = await visit({ fresh:true });
+      const up = await waitIn(p, () => document.querySelector('a.skip').inert, null, 6000);
+      const covered = await p.evaluate(() => {
+        const tel = [...document.querySelectorAll('.topstrip a[href^="tel:"]')];
+        return tel.length === 3 && tel.every(a => { const r = a.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !a.closest('[inert]') && !!hit && a.contains(hit); });
+      });
+      say(up && covered, 'while the opening plays the skip link rests and the helplines stay reachable', `under the opening: skip link inert=${up}, helplines reachable=${covered}`);
+      await shut(p);
+    }
+
+    /* ── the not-found page, at the addresses GitHub Pages answers with it ── */
+    {
+      const HOST = 'https://aryanmanhas12.github.io';
+      const TYPE = { '.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.png':'image/png', '.woff2':'font/woff2', '.webmanifest':'application/manifest+json' };
+      const ctx = await b.newContext(phone({ serviceWorkers:'block' }));
+      for (const at of ['/Psych/nope', '/Psych/help/numbers', '/Psych/a/b/c.html']) {
+        const p = await ctx.newPage(), missing = [];
+        await p.route('**/*', r => {
+          const u = r.request().url(); if (!u.startsWith(HOST)) return r.abort();
+          const pn = decodeURIComponent(u.slice(HOST.length).replace(/[?#].*$/, '')), f = path.join(ROOT, pn.replace(/^\/Psych\//, '') || 'index.html');
+          const real = pn.startsWith('/Psych/') && fs.existsSync(f) && fs.statSync(f).isFile();
+          if (!real && r.request().resourceType() !== 'document') missing.push(pn);
+          const g = real ? f : path.join(ROOT, '404.html');
+          return r.fulfill({ status:real ? 200 : 404, body:fs.readFileSync(g), contentType:TYPE[path.extname(g)] || 'application/octet-stream' });
+        });
+        await p.goto(HOST + at); await p.waitForTimeout(700);
+        const home = await p.evaluate(() => document.querySelector('a.brand').href);
+        say(!missing.length && /\/Psych\/(index\.html)?(#.*)?$/.test(home), `not found at ${at}: styled, and its way home works`, `not found at ${at}: home is ${home}, missing ${missing.slice(0, 3).join(' ')}`);
+        await p.close();
+      }
+      await ctx.close();
+    }
+
+    /* ── the poster follows the app's language and stays one sheet ── */
+    {
+      const p = await visit({ page:'poster.html', lang:'ta' });
+      const first = await p.evaluate(() => ({ lang:document.getElementById('lang').value, sheet:document.getElementById('sheet').innerText }));
+      say(first.lang === 'ta' && /[\u0B80-\u0BFF]/.test(first.sheet) && first.sheet.includes('14416') && first.sheet.includes('9999-666-555'), 'the poster opens in the language chosen in the app, with the numbers on it', `the poster opened in "${first.lang}"`);
+      await p.emulateMedia({ media:'print' }); await p.setViewportSize({ width:1000, height:1200 });
+      const tall = await p.evaluate(() => { const s = document.getElementById('lang'); return [...s.options].map(o => { s.value = o.value; s.dispatchEvent(new Event('change')); return [o.value, Math.round(document.getElementById('sheet').scrollHeight / 96 * 25.4)]; }).filter(x => x[1] > 298); });
+      say(!tall.length, 'and prints on one A4 sheet in all six', `too tall for A4 (mm): ${JSON.stringify(tall)}`);
+      await shut(p);
+    }
+
+    /* ── the pledge is a promise on this phone, and remembers it ── */
+    {
+      const p = await visit({ page:'manifesto.html' });
+      await p.evaluate(() => document.getElementById('pledgeBtn').click());
+      await p.reload({ waitUntil:'networkidle' }); await p.waitForTimeout(300);
+      const t = await p.evaluate(() => ({ btn:document.getElementById('pledgeBtn').textContent, said:document.getElementById('pledgeCount').textContent }));
+      say(/✓/.test(t.btn) && !/\d/.test(t.said), 'the pledge is remembered on this phone and counts nobody', `after a reload the pledge says "${t.btn}" and "${t.said}"`);
+      await shut(p);
+    }
+
+    /* ── every claim leads to its source, on the page and on the doctor's sheet ── */
+    {
+      const p = await visit({ page:'evidence.html' });
+      const e = await p.evaluate(() => {
+        const list = document.querySelector('#references ol'), refs = [...list.children].map(li => ({ text:li.textContent, pubmed:!!li.querySelector('a[href^="https://pubmed.ncbi.nlm.nih.gov/"]') }));
+        const body = [...document.querySelectorAll('main section')].filter(s => !s.contains(list)).map(s => s.textContent).join(' ');
+        return { refs, cited:[...new Set((body.match(/\[\d+\]/g) || []).map(x => +x.slice(1, -1)))] };
+      });
+      await shut(p);
+      const n = e.refs.length, un = e.refs.map((_, i) => i + 1).filter(i => !e.cited.includes(i)), over = e.cited.filter(i => i > n), dry = e.refs.filter(r => !r.pubmed).length;
+      say(n > 30 && !un.length && !over.length && !dry, `all ${n} references are cited, numbered right and linked to PubMed`, `${n} references: never cited ${un.join(' ') || 'none'}, no such number ${over.join(' ') || 'none'}, without a PubMed link ${dry}`);
+      const q = await visit();
+      const prov = await q.evaluate(() => Object.keys(PROV).map(k => [k, PROV[k].ops]));
+      await shut(q);
+      const lost = [];
+      prov.forEach(([k, ops]) => (ops.match(/\(([^()]*?\b(19|20)\d\d)\)/g) || []).forEach(c => {
+        const who = c.replace(/^\((.*;\s*)?/, '').match(/^[^\s,&]+/)[0], year = c.match(/(\d{4})\)$/)[1];
+        if (!e.refs.some(r => r.text.includes(who) && r.text.includes(year))) lost.push(`${k}: ${who} ${year}`);
+      }));
+      say(prov.length === 5 && !lost.length, "every study named on the doctor's sheet is in that list", `on the sheet but not on the evidence page: ${lost.join(', ')}`);
+    }
   }
 
   /* 19 ── axe-core, the accessibility engine, on every screen that matters:

@@ -22,8 +22,10 @@ fixed decision tree, not a chatbot.
 
 ## Instruments
 
-Administered as published, with their original items, response options,
-two-week timeframe and scoring:
+Administered with their original English items, response options, timeframe
+and scoring. The timeframe is the last two weeks, except AUDIT-C, which asks
+about the past year. The Hindi, Marathi, Bengali, Tamil and Telugu items are
+working translations, not the officially validated versions:
 
 - PHQ-4 — ultra-brief anxiety and depression screen, 4 items
 - PHQ-9 — depression severity, 9 items (item 9 covers self-harm ideation)

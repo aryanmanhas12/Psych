@@ -31,13 +31,12 @@ Add a one-line `/* vN: ... */` note beside `REL` saying what changed.
 ## 3. Run the mobile regression suite
 ```bash
 python3 -m http.server 8099 &            # from the repo root
-npm i --no-save playwright               # test tooling only; the site has no build
+npm i --no-save playwright axe-core      # test tooling only; the site has no build
 node test/mobile.js                      # PW_CHROME=/path overrides the browser
+ONLY=22,23 node test/mobile.js           # some sections; they can run side by side
 ```
-It must end with ALL CHECKS PASS. It covers reflow at 7 widths x 3 text
-sizes, the opening, the crisis path, contrast in light/dark/high contrast,
-all five screeners, degradation without i18n, offline, layout shift, every
-page's crisis strip, and uncaught exceptions. CI ("mobile regression suite")
+Every section must end with ALL CHECKS PASS. `test/README.md` lists what
+each one holds; a fix for something the suite missed adds a check to it. CI ("mobile regression suite")
 runs the same file on every push; a red CI means the push is not ready.
 
 ## 4. Layout shift stays at zero
