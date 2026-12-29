@@ -44,15 +44,15 @@
   paint();
 })();
 
-/* On a phone the helpline strip stays at the top of the screen, and its
-   height changes with the language, the width and the text size. Whatever the
-   page scrolls to (a link to a section, a field reached with Tab) has to stop
-   below it, not half under it. */
+/* The helpline strip stays at the top of the screen, and its height changes
+   with the language, the width and the text size. Whatever the page scrolls to
+   (a link to a section, a field reached with Tab) has to stop below it, not
+   half under it. */
 (function(){
   var strip = document.querySelector(".topstrip"), root = document.documentElement;
   if(!strip || typeof ResizeObserver === "undefined") return;
   new ResizeObserver(function(){
-    root.style.scrollPaddingTop = getComputedStyle(strip).position === "sticky" ? (strip.offsetHeight + 14) + "px" : "";
+    root.style.scrollPaddingTop = (strip.offsetHeight + 14) + "px";
   }).observe(strip);
 })();
 

@@ -233,6 +233,8 @@ function update(fadeIn){
   if(playing()){
     clearTimeout(suspendT); suspendT = null;
     ctx.resume().then(()=>{
+      /* waking takes a moment, and silence may have been asked for since */
+      if(!playing()) return;
       const t = ctx.currentTime;
       g.out.gain.cancelScheduledValues(t);
       g.out.gain.setValueAtTime(Math.max(0.0001, g.out.gain.value), t);
@@ -286,6 +288,7 @@ window.RonakMusic = {
   },
   hold(r){ holds.add(r); update(); },
   release(r){ if(holds.delete(r)) update(true); },
+  held(r){ return holds.has(r); },
   /* a new page: its own chord, now, if the last one has had a moment */
   view(name){
     if(!ctx || !playing() || !(name in VIEW)) return;

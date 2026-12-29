@@ -195,6 +195,15 @@ select.langsel{
 }
 .hero-sky .wrap{position:relative;z-index:3;}
 .hs-copy{padding-bottom:calc(var(--kv-h) * .62);pointer-events:none;}
+/* ── home arrives whole ──
+   A slow phone paints this page about two seconds before its scripts have
+   run. It used to show what there was, the valley and two empty pills, and
+   then move all of it down twice: once for the words and once for Ooh's
+   bubble. Until the words are in (.worded, app.js) home is the helplines, the
+   menu and the night sky; then the rest appears at once, in its place. If the
+   scripts never come, a timer in the page's head brings out what there is. */
+html.js:not(.worded) .hero-sky{min-height:100svh;}
+html.js:not(.worded) .hero-sky > :not(.hs-stars),html.js:not(.worded) #view-home > .wrap{visibility:hidden;}
 /* taps between the words reach the valley; the words and buttons keep theirs */
 .hs-copy > *{pointer-events:auto;}
 .hero-sky .panel{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#FFF6EE;box-shadow:none;}
@@ -866,6 +875,9 @@ details.notice .inner{padding-top:.7rem;animation:slidedown .35s var(--e-out2);}
   padding:.6rem 0 .7rem;margin:0 0 1.3rem;box-shadow:0 10px 24px -16px rgba(20,4,40,.7);
 }
 .tokenbar[hidden]{display:none;}
+/* A phone on its side: one pinned bar is all there is room for, and it is the
+   helplines. */
+@media(max-height:500px){ .tokenbar{position:static;} }
 .tokenbar .wrap{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;}
 .tokenbar .tk{
   font-family:var(--font-ui);font-size:.8rem;font-weight:800;letter-spacing:.1em;
@@ -1109,7 +1121,7 @@ details.acc li::marker{color:var(--pink);}
 .sevlabels div{text-align:center;}
 
 .safety{
-  background:var(--stamp-bg);color:var(--on-stamp);padding:1.5rem min(1.5rem,6vw);margin-bottom:1.5rem;
+  background:var(--stamp-bg);color:var(--on-stamp);padding:1.5rem min(1.5rem,6vw);margin:1.1rem 0 1.5rem;
   border-radius:var(--r-xl);box-shadow:0 24px 50px -24px rgba(194,24,91,.7);max-width:48rem;
 }
 .safety h2{font-weight:800;font-size:1.3rem;margin-bottom:.65rem;letter-spacing:.01em;line-height:inherit;}
@@ -1379,14 +1391,12 @@ table.histtable td:nth-child(2){font-variant-numeric:tabular-nums;font-weight:70
     radial-gradient(60% 40% at 50% 105%, rgba(255,61,139,.22), transparent 70%),
     #0B0616;
   display:grid;grid-template-rows:auto 1fr auto;
+  /* the page's own crisis strip lies over the top of it (otFit measures) */
+  padding-top:var(--ot-strip,0px);
 }
 #overture[hidden]{display:none;}
 #overture.closing{animation:otOut .6s var(--e-out2) forwards;}
 @keyframes otOut{to{opacity:0;visibility:hidden;}}
-.ot-top{padding:.55rem 0;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);
-  color:rgba(255,246,238,.88);font-family:var(--font-ui);font-size:.78rem;}
-.ot-top .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center;}
-.ot-top a{color:#FFD166;font-weight:700;}
 .ot-stage{display:grid;place-items:center;padding:1rem;min-height:0;}
 .ot-stage svg{width:min(100%,52rem);height:auto;max-height:100%;display:block;}
 /* frame, caption and progress as one centred block */
@@ -1414,25 +1424,27 @@ table.histtable td:nth-child(2){font-variant-numeric:tabular-nums;font-weight:70
 .ot-langs button:hover{transform:none;box-shadow:none;border-color:#FFD166;}
 .ot-langs button[aria-pressed="true"]{background-color:#6D28D9;background-image:var(--grad-cta);color:#fff;border-color:transparent;}
 .ot-bottom{padding:.9rem 0 calc(1.4rem + env(safe-area-inset-bottom,0px));}
-/* explicit rows, so the Begin screen can lie over the stage and the
-   bottom bar without pushing either out of place */
-#overture > .ot-top{grid-row:1;grid-column:1;position:relative;z-index:3;}
+/* explicit rows; the Begin screen lies over both */
 #overture > .ot-stage{grid-row:2;grid-column:1;}
 #overture > .ot-bottom{grid-row:3;grid-column:1;}
 /* ── Begin: the one tap that lets the music and the sunrise start together ── */
 .ot-gate{
-  grid-row:2 / 4;grid-column:1;z-index:2;display:grid;place-items:center;padding:1.5rem 1.2rem 2.2rem;
+  position:absolute;inset:var(--ot-strip,0px) 0 0;z-index:2;display:flex;padding:1.5rem min(1.2rem,4vw) 2.2rem;
+  /* It scrolls when it has to, and its child's own margins centre it. Centred
+     as a grid it ran off both ends of a short screen and could not be moved:
+     on a phone held sideways with large text, Begin itself was below the edge. */
+  overflow-y:auto;overscroll-behavior:contain;
   background:radial-gradient(60% 45% at 50% 50%, rgba(124,58,237,.22), transparent 70%);
 }
 .ot-gate[hidden]{display:none;}
 /* until Begin, the scene waits unseen: only the night, the line and the two buttons */
 #overture.gated > .ot-stage,#overture.gated > .ot-bottom{visibility:hidden;}
-.ot-gate-in{display:flex;flex-direction:column;align-items:center;gap:1.05rem;max-width:24rem;text-align:center;}
+.ot-gate-in{display:flex;flex-direction:column;align-items:center;gap:1.05rem;min-width:0;max-width:24rem;margin:auto;text-align:center;}
 .ot-gate-ooh{display:block;line-height:0;min-height:104px;margin-bottom:-.4rem;filter:drop-shadow(0 0 1.4px #FFF4E8) drop-shadow(0 10px 22px rgba(255,111,168,.35));}
 .ot-gate-ooh svg{max-width:none;overflow:visible;}
 .ot-gate-line{font:600 clamp(1.25rem,4.6vw,1.7rem)/1.3 var(--font-display);color:#FFF6EE;margin:0;}
 .ot-begin{
-  position:relative;display:inline-flex;align-items:center;gap:.7rem;min-height:3.6rem;padding:.8rem 2.1rem .8rem 1.3rem;
+  position:relative;display:inline-flex;align-items:center;gap:.7rem;min-height:3.6rem;padding:.8rem min(2.1rem,9vw) .8rem min(1.3rem,6vw);
   font:700 1.2rem/1 var(--font-display);color:#1B1030;border:0;border-radius:999px;cursor:pointer;
   background:linear-gradient(135deg,#FFE08A,#FFC857 45%,#FF9F80);
   box-shadow:0 0 0 3px rgba(255,200,87,.25),0 10px 34px rgba(255,111,168,.35);
@@ -1471,9 +1483,6 @@ table.histtable td:nth-child(2){font-variant-numeric:tabular-nums;font-weight:70
    — sits centred where the eye already is. Edge to edge and squared off,
    the way a film letterboxes, rather than a rounded widget adrift. */
 @media(max-width:640px){
-  .ot-top{font-size:.68rem;padding:.4rem 0;line-height:1.4;letter-spacing:.02em;}
-  .ot-top .wrap{gap:.05rem .7rem;}
-  #overture{grid-template-rows:auto 1fr auto;}
   .ot-stage{padding:0;align-self:center;}
   .ot-scene{gap:.85rem;}
   .ot-bottom{padding:.7rem 0 calc(1.1rem + env(safe-area-inset-bottom,0px));align-self:end;}
@@ -1507,8 +1516,7 @@ table.histtable td:nth-child(2){font-variant-numeric:tabular-nums;font-weight:70
    the frame's real size: the art (sky to name) fits between the top line
    and the controls, the people are as large as the width allows, and any
    spare height becomes more sky. */
-#overture.ot-portrait{grid-template-rows:auto minmax(0,1fr) auto;padding-top:var(--ot-strip,0px);}
-#overture.ot-portrait > .ot-top{display:none;}
+#overture.ot-portrait{grid-template-rows:auto minmax(0,1fr) auto;}
 #overture.ot-portrait .ot-stage{padding:0;align-self:stretch;display:grid;min-height:0;
   grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);}
 #overture.ot-portrait .ot-scene{
@@ -1576,6 +1584,11 @@ table.histtable td:nth-child(2){font-variant-numeric:tabular-nums;font-weight:70
    landscape video player lays out: the picture on the left at the full
    height there is, the caption, languages and progress beside it. */
 @media (max-height:560px) and (orientation:landscape){
+  /* and the Begin screen the same way: Ooh beside the words and the buttons */
+  .ot-gate{padding:.6rem 1rem;}
+  .ot-gate-in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.55rem 1.8rem;max-width:34rem;justify-items:start;text-align:start;}
+  .ot-gate-ooh{grid-row:1 / 5;align-self:center;margin:0;}
+  .ot-gate-line{font-size:1.25rem;}
   .ot-stage{padding:.4rem 0;place-items:stretch;
     grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);}
   .ot-scene{display:grid;width:100%;max-width:none;height:100%;max-height:none;
@@ -1706,7 +1719,7 @@ table.histtable td:nth-child(2){font-variant-numeric:tabular-nums;font-weight:70
     radial-gradient(60% 40% at 20% 10%, rgba(124,58,237,.32), transparent 70%),
     radial-gradient(60% 40% at 90% 95%, rgba(255,61,139,.24), transparent 70%),
     #0B0616;
-  display:flex;justify-content:center;padding:1.2rem;
+  display:flex;justify-content:center;padding:calc(var(--strip-h,0px) + 1.2rem) 1.2rem 1.2rem;
   /* Scrollable, and centred by the child's auto margins rather than
      align-items: a centred flex item taller than its container overflows
      both ways and the top half becomes unreachable. */
@@ -1773,7 +1786,7 @@ table.histtable td:nth-child(2){font-variant-numeric:tabular-nums;font-weight:70
 /* A landscape phone is about 360px tall: the card's padding is the first
    thing that should go, not the buttons. */
 @media(max-height:560px){
-  .intro{padding:.7rem;}
+  .intro{padding:calc(var(--strip-h,0px) + .7rem) .7rem .7rem;}
   .intro-crisis{margin-bottom:.5rem;}
   .intro h2{font-size:clamp(1.1rem,4vw,1.5rem);margin-bottom:.6rem;}
   .intro-card{min-height:auto;padding:.9rem 1rem;margin-bottom:.7rem;}
@@ -1910,11 +1923,15 @@ body.tour-in-panel .setpanel{z-index:902;}
   .tour-card .tour-nav #tourSkip{min-height:44px;padding:.4rem .7rem;}
   .tour-card .tour-nav{margin-top:auto;}
 }
-/* On a short screen the bubble can outgrow the viewport; let it scroll
-   rather than lose its own Next button. */
-.tour-card{max-height:calc(100vh - 2rem);overflow-y:auto;overscroll-behavior:contain;}
+/* On a short screen the bubble can outgrow the room between the helpline
+   strip and the tab bar; let it scroll rather than lose its own words. */
+.tour-card{
+  max-height:calc(100vh - var(--strip-h,0px) - var(--tabbar-h,0px) - 1.8rem);
+  max-height:calc(100dvh - var(--strip-h,0px) - var(--tabbar-h,0px) - 1.8rem);
+  overflow-y:auto;overscroll-behavior:contain;
+}
 @media(max-height:560px){
-  .tour-card{padding:.8rem .9rem;}
+  .tour-card{padding:.8rem .9rem;aspect-ratio:auto;}
   .tour-card h3{font-size:.98rem;margin-bottom:.25rem;}
   .tour-card p{font-size:.86rem;margin-bottom:.6rem;}
   .tour-progress{margin-bottom:.5rem;}
@@ -1944,13 +1961,14 @@ body.tour-in-panel .setpanel{z-index:902;}
   .tabbar::before{
     content:"";position:absolute;left:.75rem;right:.75rem;top:0;
     bottom:calc(.6rem + env(safe-area-inset-bottom,0px));
-    border-radius:1.6rem;background:rgba(17,10,33,.94);
+    border-radius:1.6rem;background:#130B24;
     border:1px solid rgba(195,166,255,.2);
     box-shadow:0 16px 36px -14px rgba(11,6,22,.8),0 0 0 1px rgba(0,0,0,.2);
   }
-  @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
-    :root:not(.lite) .tabbar::before{background:rgba(17,10,33,.82);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);}
-  }
+  /* Solid. It was frosted glass, but an element that holds still through a
+     page change (view-transition-name) cannot blur what is behind it, so on
+     every newer phone the words underneath, crisis lines included, simply
+     showed through the four labels. */
   .tabbar a{
     pointer-events:auto;position:relative;z-index:1;
     min-width:0;overflow-wrap:anywhere;

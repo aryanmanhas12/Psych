@@ -42,6 +42,9 @@
 (function(){
   var root = document.documentElement;
   root.className += (root.className ? " " : "") + "js";
+  /* home stays under the night sky until its words are in (app.css, "home
+     arrives whole"), but not for ever: they may never come */
+  setTimeout(function(){ if(!/\bworded\b/.test(root.className)) root.className += " worded"; }, 8000);
   /* lite: a phone with 2GB of memory or less, or Data Saver switched on,
      gets the same site with its idle animation loops stopped — see the
      note on .lite in site.css. Read-only feature checks; nothing is
@@ -56,8 +59,6 @@
   function noPageFade(e){ if(e.viewTransition && /\blite\b/.test(root.className)) e.viewTransition.skipTransition(); }
   addEventListener("pageswap", noPageFade);
   addEventListener("pagereveal", noPageFade);
-  /* Ooh switched off: his space on the home screen is not reserved */
-  try{ if((JSON.parse(localStorage.getItem("ronak-ooh")) || {}).on === false) root.className += " ooh-off"; }catch(e){}
   var p;
   try{ p = JSON.parse(localStorage.getItem("psych-prefs")) || {}; }
   catch(e){ return; }
@@ -162,13 +163,6 @@
 
 <!-- ══════════ THE OVERTURE — wordless, skippable, never blocking ══════════ -->
 <div id="overture" hidden role="dialog" aria-modal="false" aria-labelledby="otAlt">
-  <div class="ot-top">
-    <div class="wrap">
-      <span data-i18n="crisis"></span>
-      <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>
-    </div>
-  </div>
-
   <div class="ot-stage">
    <div class="ot-scene">
     <div class="ot-frame">
@@ -434,25 +428,65 @@
 <div class="topstrip noprint" role="region" aria-label="Crisis helplines" data-i18n-label="crisisLabel">
   <a class="skip" href="#main" data-i18n="skip">Skip to main content</a>
   <div class="wrap">
-    <!-- The numbers are anchors in the markup, not only after dialable()
-         has run. This text is the pre-JavaScript fallback: it paints with
-         the document, but until i18n.js arrives — 275KB, and the largest
-         thing this page fetches — the numbers used to be inert text, so
-         on a slow connection there is a window where the helpline is
-         legible and not callable. Measured first paint at 2.4s against
-         DOMContentLoaded at 10.6s on a poor 3G link; that window is the
-         better part of eight seconds, and it belongs to exactly the
-         person this strip is for.
-
-         Marked up they are tappable the instant the strip is visible, and
-         they keep working if the script never arrives at all. dialable()
-         reads textContent and rebuilds the whole span, so it flattens
-         these and re-creates them with the right aria-label once the
-         translations land — no double-wrapping. -->
-    <span><span data-i18n="crisis">IN DISTRESS? TELE-MANAS <a class="dial" href="tel:14416">14416</a> · VANDREVALA <a class="dial" href="tel:+919999666555">9999-666-555</a> · EMERGENCY <a class="dial" href="tel:112">112</a></span></span>
+    <!-- The numbers are anchors in the markup, so that they can be called the
+         instant the strip is painted, whatever happens to the scripts. On a
+         poor 3G line that instant once came eight seconds before the
+         scripts did, and it belongs to exactly the person this strip is
+         for. stripWords(), below, puts the sentence into the reader's
+         language and keeps the numbers callable. -->
+    <span><span data-i18n-tel="crisis">IN DISTRESS? TELE-MANAS <a class="dial" href="tel:14416">14416</a> · VANDREVALA <a class="dial" href="tel:+919999666555">9999-666-555</a> · EMERGENCY <a class="dial" href="tel:112">112</a></span></span>
     <span><a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a><span class="strip-tail"> · <span data-i18n="stripTail">175+ countries</span></span></span>
   </div>
 </div>
+<script>
+/* The strip in the reader's own language as soon as its words land, which is
+   usually before anything is painted. It used to wait for app.js, about two
+   seconds later on a slow phone, and the numbers then changed lines just as a
+   thumb might be reaching for one.
+
+   In the translated sentence every run of three or more digits and hyphens is
+   a number to call: 112, 14416, 9999-666-555. A ten-digit Indian mobile
+   number gets its +91, so that it also connects from a phone that is
+   roaming. app.js calls this again when the language is changed; it leaves a
+   sentence alone that already says the right thing, so that no number is
+   taken from under a finger. */
+function stripWords(code){
+  var words = window.I18N[code], host = document.querySelector(".topstrip [data-i18n-tel]");
+  var text = words.ui[host.getAttribute("data-i18n-tel")];
+  if(!text || host.lang === words.htmlLang) return;
+  var frag = document.createDocumentFragment(), re = /\d[\d‑-]+\d/g, last = 0, m, a;
+  while((m = re.exec(text))){
+    frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+    a = document.createElement("a");
+    a.className = "dial";
+    a.href = "tel:" + m[0].replace(/\D/g, "").replace(/^(?=[6-9]\d{9}$)/, "+91");
+    a.textContent = m[0];
+    /* on its own, a bare number is read out as "14416, link" and no more */
+    a.setAttribute("aria-label", (words.ui.callLabel || "Call") + " " + m[0]);
+    frag.appendChild(a);
+    last = m.index + m[0].length;
+  }
+  if(!last) return;                      /* a sentence without numbers: keep the one that has them */
+  frag.appendChild(document.createTextNode(text.slice(last)));
+  host.textContent = "";
+  host.appendChild(frag);
+  host.lang = words.htmlLang;
+}
+loadLang(LANG0, function(code){
+  if(!code) return;
+  document.documentElement.lang = window.I18N[code].htmlLang;   /* its line height, too, from the start */
+  stripWords(code);
+});
+/* This runs the moment the styles are in, so the three scripts at the foot of
+   the page can be asked for now, together, without holding up the first
+   paint. Left to itself the browser asked for each one only when it had
+   finished with the one before: half a second more on a slow line. */
+["music.js?v=42", "companion.js?v=42", "app.js?v=42"].forEach(function(f){
+  var l = document.createElement("link");
+  l.rel = "preload"; l.as = "script"; l.href = f;
+  document.head.appendChild(l);
+});
+</script>
 
 <nav class="site noprint" aria-label="Main">
   <div class="wrap">
@@ -615,8 +649,7 @@
         <span class="tag" data-i18n="wbBackTag"></span>
         <p data-i18n="wbBackBody"></p>
       </div>
-      <!-- Ooh speaks here, at the top of the page as in Arun (companion.js);
-           the space is held before the script arrives so nothing moves -->
+      <!-- Ooh speaks here, at the top of the page as in Arun (companion.js) -->
       <div class="ooh-slot" data-ooh="home"></div>
       <span class="eyebrow" data-i18n="homeEyebrow">Check in early · Act early</span>
       <h1 class="display" id="homeH1"><span data-i18n="homeTitle1"></span> <span class="accent" data-i18n="homeTitle2"></span></h1>
@@ -1072,11 +1105,13 @@
   </div>
 </footer>
 
-<!-- before app.js: the opening asks it whether to wait for Begin -->
+<!-- both before app.js: the opening asks the music whether to wait for Begin,
+     and Ooh's bubble has to go in together with the page's words. When
+     companion.js came second, a slow phone painted the words first, and the
+     bubble then pushed them down the screen. -->
 <script src="music.js?v=42"></script>
-<script src="app.js?v=42"></script>
-<!-- not deferred: Ooh's first line has to be in the page before the first paint -->
 <script src="companion.js?v=42"></script>
+<script src="app.js?v=42"></script>
 <!-- the motion layer, after everything above has run: GSAP and two small
      plugins, the shared motion core, then the valley's interactions. All
      self-hosted (vendor/README.md); heavier pieces load on demand. It is

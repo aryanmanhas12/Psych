@@ -20,8 +20,9 @@
      a heavy result it only ever looks gentle and starts tucked away,
      so the helplines stay first on the screen.
    Ronak adds its own: Ooh is gone at the self-harm safety step, stays
-   out of the corner while questions are being answered, and waits
-   while the opening, the tour or the settings panel are up.
+   out of the corner while questions are being answered and while a
+   block of helplines is on the screen, and waits while the opening,
+   the tour or the settings panel are up.
 
    Motion is compositor-only. Ooh's own stylesheet in ooh.mjs animates
    groups inside the SVG, which in Chrome re-rasterises the drawing on
@@ -306,7 +307,7 @@ document.addEventListener("click", e=>{
   const t = e.target.closest && e.target.closest("button,a,summary,[role=button],input[type=checkbox]");
   if(!t || t.closest(".fx-ios")) return;
   /* a phone number is serious; calling it makes no sound and no buzz */
-  if(t.closest(".topstrip,.ot-top") || /^tel:/.test(t.getAttribute("href") || "")) return;
+  if(t.closest(".topstrip") || /^tel:/.test(t.getAttribute("href") || "")) return;
   if(t.closest(".ooh-guide,.ooh-strip")){ buzz("soft"); return; }
   if(t.closest(".bigopts")){ play("select"); buzz("pick"); return; }
   if(t.closest("#moodBtns")){ play("check"); buzz("pick"); return; }
@@ -353,9 +354,9 @@ const PAGES_EN = {
 };
 function pack(){
   let t = null;
-  try{ t = (typeof T !== "undefined" && T && T.ooh) ? T.ooh : null; }catch(e){}
-  if(!t && window.I18N && I18N.en && I18N.en.ooh) t = I18N.en.ooh;
-  return t;
+  try{ t = typeof T !== "undefined" && T; }catch(e){}
+  if(!t) return null;                    /* app.js has no words yet: neither has Ooh */
+  return t.ooh || (window.I18N && I18N.en && I18N.en.ooh) || null;
 }
 function ui(k){ const p = pack(); return (p && p[k]) || UI_EN[k] || ""; }
 function fmt(s, v){ return String(s).replace(/\{(\w+)\}/g, (m, k)=> k in v ? v[k] : m); }
@@ -369,6 +370,17 @@ function pageKey(){
 function riskResult(){
   const box = document.getElementById("safetyBox");
   return !!(box && box.style.display !== "none");
+}
+/* A block of helplines is on the screen now: the red panel of a risk result,
+   India's lines on Help, the crisis answer on Talk. The corner leaves it
+   alone. On a 390px phone its two buttons sat on the end of the Vandrevala
+   line, and at 320px on the last digits of Tele-MANAS's toll-free number. */
+let linesEye = null;
+function linesUp(){
+  return [...document.querySelectorAll("#safetyBox,#resIndia,.bub.crisis")].some(el=>{
+    const r = el.getBoundingClientRect();
+    return r.height > 0 && r.bottom > 0 && r.top < innerHeight;
+  });
 }
 /* the script for a page: {id, lines, short, quiet} */
 function scriptFor(k){
@@ -581,6 +593,12 @@ function buildDock(){
   });
   document.addEventListener("keydown", e=>{ if(e.key === "Escape" && floatRun){ closeFloat(); me.focus(); } });
   addEventListener("scroll", ()=>{ if(floatRun && Math.abs(scrollY - floatY) > 200) closeFloat(); }, { passive:true });
+  /* the corner empties as helplines come on to the screen, and fills again
+     once they have gone */
+  if(window.IntersectionObserver){
+    linesEye = new IntersectionObserver(()=>{ if(floatRun && linesUp()) closeFloat(); else dockState(); });
+    document.querySelectorAll("#safetyBox,#resIndia").forEach(el=> linesEye.observe(el));
+  }
 }
 function openFloat(){
   const k = pageKey(), sc = scriptFor(k); if(!sc) return;
@@ -606,7 +624,7 @@ function closeFloat(){
 function dockState(){
   if(!dock) return;
   const k = pageKey(), sc = scriptFor(k);
-  const blocked = busy() || crisisUp();
+  const blocked = !open || busy() || crisisUp() || linesUp();
   /* no corner Ooh beside the questions: his line there is said in the page */
   const showMe = oohPref.on && !blocked && !!k && k !== "test" && !strip && !!sc;
   me.hidden = !showMe;
@@ -614,7 +632,8 @@ function dockState(){
     const mood = sc.quiet ? "care" : (sc.short || sc.lines[0])[0];
     me.innerHTML = figure(mood, 54);
   }
-  musicBtn.hidden = !window.RonakMusic || blocked || k === "test";
+  /* where app.js keeps the music silent there is no switch for it either */
+  musicBtn.hidden = !window.RonakMusic || blocked || k === "test" || RonakMusic.held("risk");
   dock.hidden = me.hidden && musicBtn.hidden;
   labels();
 }
@@ -704,6 +723,8 @@ function wireSettings(){
 /* whether the device itself asked for lite, before any switch of ours */
 const liteByDevice = isLite() && !document.documentElement.classList.contains("still");
 let started = false;
+/* the page has its words and may be spoken on (the working papers always do) */
+let open = !document.querySelector(".view");
 function init(){
   if(started) return; started = true;
   syncFeelClass();
@@ -722,13 +743,21 @@ window.Ooh = {
   /* the breathing exercise has tones and buzzes of its own, and asks here
      whether it may use them */
   feel(k){ return feel[k]; },
-  view(name){ onView(name); sweep(); buzz("nav"); revealHeading(name); if(window.RonakMusic) RonakMusic.view(name); },
+  /* a new block of helplines (Talk's crisis answer) for the corner to avoid */
+  lines(el){ if(linesEye) linesEye.observe(el); },
+  view(name){
+    if(!open) return;        /* still arriving; lang() below looks where we are */
+    onView(name); sweep(); buzz("nav"); revealHeading(name); if(window.RonakMusic) RonakMusic.view(name);
+  },
   /* results decide calm or risk only once they have rendered */
   results(){ if(pageKey() === "results") onView("results"); },
   lang(){
     labels(); settingsSync();
-    /* the words may arrive after this script: the first language is what
-       lets Ooh say anything at all */
+    /* The first words are what lets Ooh say anything at all. Not at once, but
+       when app.js has finished starting up, and still before anything is
+       painted: by then the opening is over the page if it is going to be, and
+       Ooh waits behind it instead of talking to nobody. */
+    if(!open){ Promise.resolve().then(()=>{ open = true; onView(pageKey()); }); return; }
     if(!strip){ onView(pageKey()); return; }
     if(strip && !busy()){ const k = strip.key, sc = scriptFor(k); if(sc){ const i = strip.run.i; showStrip(k, sc); if(strip){ strip.run.i = Math.min(i, strip.run.lines.length - 1); finish(strip.run); dress(strip.run); } } }
   },
@@ -738,10 +767,10 @@ window.Ooh = {
   body(mood){ return oohBody ? oohBody(mood) : ""; }
 };
 
-/* In the app this script runs at the end of the body, before the first
-   paint, so Ooh's line is in the page from the first frame and nothing
-   moves when it appears; only the drawing arrives a moment later, into a
-   box already its size. On the working papers it is deferred. */
+/* In the app this script runs just before app.js, which calls lang() as it
+   puts the words in, so the page and Ooh's bubble appear in the same frame
+   and nothing moves; only the drawing arrives a moment later, into a box
+   already its size. On the working papers it is deferred. */
 const ready = fn=>{ if(document.readyState === "loading" && !document.getElementById("main")) document.addEventListener("DOMContentLoaded", fn); else fn(); };
 ready(init);
 import(BASE + "ooh.mjs?v=" + V).then(m=>{ oohSvg = m.oohSvg; oohBody = m.oohBody; drawIn(); dockState(); })

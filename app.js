@@ -270,7 +270,7 @@ function setLang(code, after){
   });
   document.getElementById("langsel").value = code;
   document.getElementById("moodBtns").setAttribute("aria-label", T.ui.moodTitle);
-  dialable();
+  stripWords(code);     /* index.html, beside the strip */
 
   /* The language control was a dropdown inside a panel behind a gear —
      which asks someone who cannot read this page to navigate this page in
@@ -295,7 +295,10 @@ function setLang(code, after){
   hideMissing();
   if(window.Ooh) Ooh.lang();
   if(after) after();
+  worded();
 }
+/* the home screen may be shown now (app.css, "home arrives whole") */
+function worded(){ document.documentElement.classList.add("worded"); }
 
 /* Some strings exist in English and Hindi and not yet in the other four —
    homeSubtitle is the current one. The loop above fills a node only when
@@ -364,7 +367,7 @@ function showView(name){
   const from = viewNow();
   hush();
   /* before anything moves: where home was, for when Back returns to it */
-  if(from === "home" && name !== "home") homeY = window.scrollY;
+  if(from === "home" && name !== "home") markHome();
   if(from === "test" && name !== "test") leaveTest(name);
   if(name === "home" && current){ current.under = false; if(current.atSafe) current = null; }
   /* paced breathing belongs to the screen it is on: it used to go on
@@ -383,18 +386,45 @@ function showView(name){
   if(name === "guide" && !document.getElementById("transcript").childElementCount) guideStart(true);
   if(name === "results" || name === "resources") planPlace(name);
   clockSync();
-  window.scrollTo({ top: name === "home" && backHome ? homeY : 0, behavior:"instant" });
-  backHome = false;
+  window.scrollTo({ top:0, behavior:"instant" });
   v.focus({ preventScroll:true });
   observeReveals();
-  /* for motion.js (the wheel glide must not carry on past a screen change) */
-  document.dispatchEvent(new CustomEvent("rk:view", { detail:name }));
   /* Music is a known mood-induction method, so it fades out for the
      questions themselves and comes back after: it must not colour
-     anyone's answers. */
-  if(window.RonakMusic){ if(name === "test") RonakMusic.hold("questions"); else RonakMusic.release("questions"); }
+     anyone's answers. After an answer about self-harm it stays silent, on
+     the result and on the helplines opened from the safety step, instead of
+     coming back over the numbers. */
+  if(window.RonakMusic){
+    const silent = { questions:name === "test",
+                     risk:name === "results" ? !!(lastResult && lastResult.safetyFlag) : name === "resources" && !!(current && current.atSafe) };
+    /* the reasons for silence first, so that there is no gap between two */
+    Object.keys(silent).sort((a,b)=> silent[b] - silent[a]).forEach(k=> silent[k] ? RonakMusic.hold(k) : RonakMusic.release(k));
+  }
   if(window.Ooh) Ooh.view(name);
+  /* last, because Ooh's bubble goes in above the words */
+  if(name === "home" && backHome) returnHome();
+  backHome = false;
+  /* for motion.js (the wheel glide must not carry on past a screen change) */
+  document.dispatchEvent(new CustomEvent("rk:view", { detail:name }));
   navSync();
+}
+
+/* Where home was left, kept as the block being read and how far into it the
+   screen was. A distance from the top of the page is not enough: Ooh's bubble
+   sits above nearly everything, is taken away with the page and is put back,
+   sometimes a line shorter, when it returns, and Back used to land about 280px
+   from where someone had been. offsetTop, because a page that is still sliding
+   in is measured where it will come to rest. */
+let homeAt = null;
+function pageTop(el){ let y = 0; for(; el; el = el.offsetParent) y += el.offsetTop; return y; }
+function markHome(){
+  const line = window.scrollY + stripH + 8;
+  const read = [...document.querySelectorAll("#view-home .hs-copy > *, #view-home > .wrap > *")]
+    .filter(el=> el.offsetHeight && pageTop(el) <= line).pop() || null;
+  homeAt = { el:read, past:window.scrollY - pageTop(read) };
+}
+function returnHome(){
+  if(homeAt) window.scrollTo({ top:pageTop(homeAt.el) + homeAt.past, behavior:"instant" });
 }
 
 /* ════════ the browser's Back ════════
@@ -413,7 +443,7 @@ function showView(name){
    address stays exactly as it was, and the last Back still leaves. */
 const VIEW_LINKS = ["home","guide","history","resources"];
 let navDepth = 0, navNames = ["home"], navRoot = "home", navMoving = 0;
-let homeY = 0, backHome = false;
+let backHome = false;
 
 /* the places behind a check-in: where it was opened from, then each
    question seen this time round */
@@ -669,8 +699,20 @@ function nextDue(id, h){
 }
 function isDue(d){ return !!d && d.getTime() <= Date.now(); }
 
+/* A card holds still once its own foot is on the screen, and not before. A card
+   taller than the screen used to stop at its top, with the next one sliding
+   over the rest: with larger text on a small phone, or on any phone held
+   sideways, four of the five never showed their last line, which is the number
+   of questions and Start. Only the card's own height is needed here; the
+   screen's side of the sum is left to CSS, so turning the phone just works.
+   Every height is read before anything is written. */
+const cardFit = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(es=>
+  es.map(e=> [e.target, e.target.offsetHeight]).forEach(([c, h])=>{
+    if(h) c.style.top = "min(var(--stick) + " + c.style.getPropertyValue("--i") * .75 + "rem, 100svh - " + h + "px - .9rem)";
+  }));
 function renderCards(){
   const grid = document.getElementById("cardGrid");
+  if(cardFit) cardFit.disconnect();
   grid.innerHTML = "";
   const hist = loadHistory();
   ORDER.forEach((id,i)=>{
@@ -720,6 +762,7 @@ function renderCards(){
       '<span class="sc-dim" aria-hidden="true"></span>';
     card.addEventListener("click", ()=> openCheckin(card, id));
     grid.appendChild(card);
+    if(cardFit) cardFit.observe(card);
   });
   observeReveals();
   observeScenes();
@@ -1018,7 +1061,7 @@ function showPrimer(id, quiet){
 }
 /* Puts the top of a panel just under the helpline strip. `ifNeeded` leaves
    the page alone when the whole panel is on the screen already. */
-let stripH = 0;                    /* kept by trackChrome; 0 where it scrolls away */
+let stripH = 0;                    /* kept by trackChrome */
 function openAt(id, ifNeeded){
   const r = document.getElementById(id).getBoundingClientRect();
   if(ifNeeded && r.top >= 0 && r.bottom <= innerHeight - 8) return;
@@ -1111,7 +1154,8 @@ function focusQ(){
      at "over the last 2 weeks": that line is part of every question after it,
      and a small phone used to scroll straight past it. */
   const first = current.idx ? document.querySelector("#qcard .qbox") : document.getElementById("testHead");
-  const under = stripH + document.querySelector(".tokenbar").offsetHeight + 10;
+  const bar = document.querySelector(".tokenbar");   /* scrolls away on a short screen */
+  const under = stripH + (getComputedStyle(bar).position === "sticky" ? bar.offsetHeight : 0) + 10;
   const top = first.getBoundingClientRect().top;
   if(top < under || document.querySelector("#qcard .qbox").getBoundingClientRect().bottom > innerHeight)
     window.scrollBy({ top: top - under, behavior:"instant" });
@@ -2249,6 +2293,7 @@ function bubble(cls, html, quiet){
   d.className = "bub " + cls;
   d.innerHTML = html;
   document.getElementById("transcript").appendChild(d);
+  if(cls === "crisis" && window.Ooh) Ooh.lines(d);
   if(!quiet) d.scrollIntoView({ block:"nearest", behavior: REVEAL_OK ? "smooth" : "instant" });
   return d;
 }
@@ -2588,6 +2633,7 @@ function bootFailed(){
   el.appendChild(p); el.appendChild(b);
   const main = document.getElementById("main") || document.body;
   main.insertBefore(el, main.firstChild);
+  worded();
 }
 
 /* boot() is invoked at the very foot of this script, not here. It ends by
@@ -2674,11 +2720,11 @@ document.querySelectorAll("[data-view]").forEach(el=>
 (function trackChrome(){
   const bar = document.querySelector(".tabbar"), strip = document.querySelector(".topstrip");
   const root = document.documentElement;
-  /* The strip's height is only ever read by two elements, so it is
-     written on those two rather than on <html>: a custom property on the
-     root restyles every element in the document, and this one changes the
-     first time the page is measured on every single load. */
-  const stripUsers = ["#cardGrid", ".tokenbar"]
+  /* The strip's height is only ever read by four elements, so it is
+     written on those rather than on <html>: a custom property on the root
+     restyles every element in the document, and this one changes the first
+     time the page is measured on every single load. */
+  const stripUsers = ["#cardGrid", ".tokenbar", "#intro", "#tourCard"]
     .map(q=> document.querySelector(q)).filter(Boolean);
   let rafId = null, lastT = -1, lastS = 0;
   const sync = ()=>{
@@ -2686,7 +2732,7 @@ document.querySelectorAll("[data-view]").forEach(el=>
     rafId = requestAnimationFrame(()=>{
       rafId = null;
       const t = bar ? (bar.offsetHeight || 0) : 0;
-      const s = strip && getComputedStyle(strip).position === "sticky" ? strip.offsetHeight : 0;
+      const s = strip ? strip.offsetHeight : 0;
       /* Only write what actually moved: setting a custom property to the
          value it already holds still invalidates style. On the first pass
          "moved" means "differs from the stylesheet's own starting value",
@@ -3209,16 +3255,15 @@ function otFit(){
   if(!OT_SVG) return;
   const portrait = innerWidth <= 640 && innerHeight > innerWidth * 1.25;
   ot.classList.toggle("ot-portrait", portrait);
-  if(!portrait){
-    OT_SVG.setAttribute("viewBox", innerWidth <= 640 ? "52 22.5 496 279" : "0 0 600 320");
-    return;
-  }
+  if(!portrait) OT_SVG.setAttribute("viewBox", innerWidth <= 640 ? "52 22.5 496 279" : "0 0 600 320");
   if(ot.hidden) return;
   /* The page's own crisis strip is pinned above everything, the opening
-     included, so the picture starts where that strip ends; the opening's
-     copy of the strip would only sit hidden underneath it. */
+     included, so the opening starts where that strip ends. On anything but an
+     upright phone it used to lie over the strip and carry a copy of the words
+     instead, whose numbers could not be called. */
   const pageStrip = document.querySelector(".topstrip");
   ot.style.setProperty("--ot-strip", (pageStrip ? Math.ceil(pageStrip.getBoundingClientRect().bottom) : 0) + "px");
+  if(!portrait) return;
   const scene = ot.querySelector(".ot-scene"), cap = ot.querySelector(".ot-cap");
   const f = scene.getBoundingClientRect();
   if(!f.width || !f.height) return;
@@ -3329,53 +3374,6 @@ if(!otSkip){
      never on a deep link, where someone is after a phone number. */
   setTimeout(tourMaybeAutostart, 400);
 }
-}
-
-/* ════════ the numbers in the crisis strip are numbers you can call ════════
-   They had been plain text. On the device this site is mostly read on,
-   that is the difference between "call this" and "memorise this, leave
-   the page, find the dialler, and type it again without getting a digit
-   wrong" — asked of someone we have just told is in distress. The strip
-   said IN DISTRESS? and then handed over homework.
-
-   The numbers are the one part of these strings that is identical in
-   every language (see HELP at the top of this file: proper nouns and
-   dialable strings, never translated), so one pass over the text works for
-   all six without touching a single translation.
-
-   Built as DOM nodes rather than an innerHTML replacement: the input is
-   our own i18n string today, and this way it stays safe if that ever
-   stops being true. */
-function dialable(){
-  document.querySelectorAll('.topstrip [data-i18n="crisis"]').forEach(host=>{
-    const raw = host.textContent;
-    if(!raw) return;
-    const frag = document.createDocumentFragment();
-    let last = 0;
-    /* 3+ characters, digits and separators, starting and ending on a
-       digit — matches 112, 14416 and 9999-666-555, and leaves years and
-       ordinary words alone. */
-    const re = /\d[\d‑-]{1,}\d/g;
-    let m;
-    while((m = re.exec(raw)) !== null){
-      if(m.index > last) frag.appendChild(document.createTextNode(raw.slice(last, m.index)));
-      const a = document.createElement("a");
-      /* a ten-digit Indian mobile number in full, so it also connects from
-         a phone that is roaming; every other link to this line had the +91 */
-      a.href = "tel:" + m[0].replace(/\D/g, "").replace(/^(?=[6-9]\d{9}$)/, "+91");
-      a.className = "dial";
-      a.textContent = m[0];
-      /* The visible text is a bare number; on its own that reads as
-         "9999-666-555, link" and nothing more. */
-      a.setAttribute("aria-label", (T.ui.callLabel || "Call") + " " + m[0]);
-      frag.appendChild(a);
-      last = m.index + m[0].length;
-    }
-    if(!last) return;                       /* no numbers — leave it be */
-    if(last < raw.length) frag.appendChild(document.createTextNode(raw.slice(last)));
-    host.textContent = "";
-    host.appendChild(frag);
-  });
 }
 
 /* ════════ opening questions ════════
@@ -3685,7 +3683,8 @@ function tourPlace(){
     if(window.innerWidth > 640){
       card.style.right = card.style.bottom = "";
       const below = r.bottom + 16 + chh0 < innerHeight;
-      const cTop  = below ? r.bottom + 16 : Math.max(16, r.top - 16 - chh0);
+      /* never under the helpline strip, which lies over the tour */
+      const cTop  = below ? r.bottom + 16 : Math.max(stripH + 12, r.top - 16 - chh0);
       let cLeft = Math.min(Math.max(16, r.left), innerWidth - cw - 16);
       /* The bubble was landing on top of the popover it was describing —
          they both want the right-hand side. The popover is anchored there,

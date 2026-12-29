@@ -164,7 +164,9 @@ function stopLenis(){ if(lenis){ lenis.destroy(); lenis = null; } }
 /* a screen change jumps to the top of the new screen: the glide must not
    carry on toward where the old one was heading */
 document.addEventListener("rk:view", function(){
-  if(lenis) lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+  if(!lenis) return;
+  lenis.resize();   /* it still had the last screen's length, and pulled a longer one up to that */
+  lenis.scrollTo(window.scrollY, { immediate: true, force: true });
 });
 reduceMQ.addEventListener && reduceMQ.addEventListener("change", function(){ if(still()) stopLenis(); else startLenis(); });
 

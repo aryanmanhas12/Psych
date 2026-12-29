@@ -193,7 +193,7 @@
 html{
   scroll-behavior:smooth;font-size:calc(18px * var(--scale));
   color-scheme:light dark;
-  scroll-padding-top:4.5rem;   /* on a phone, nav.js sets it from the strip */
+  scroll-padding-top:4.5rem;   /* nav.js sets it from the strip's own height */
   -webkit-text-size-adjust:100%;
 }
 :root[data-theme="light"],:root[data-contrast="high"]{color-scheme:light;}
@@ -364,12 +364,24 @@ img,svg{max-width:100%;}
    the same sky as the nav beneath it, and it is found by a small pink heart
    that beats slowly at its start rather than by alarm. Nothing about what
    it holds has changed: every number is still there, still dialable, still
-   44px under a finger, and still pinned on a phone. */
+   44px under a finger.
+
+   Pinned, on every screen and above everything. It used to be pinned on a
+   phone held upright and nowhere else: on a laptop, a tablet or a phone
+   turned sideways the numbers scrolled away with the page, and during the
+   opening, its questions, the walkthrough and the settings there was nothing
+   to call at all. The walkthrough may dim the page and swallow taps, but not
+   these: a guided tour of the features is never more urgent than a helpline. */
 .topstrip{
   background:var(--night-0);color:var(--on-deep);
   font-family:var(--font-ui);
-  font-size:.8rem;padding:.5rem 0;letter-spacing:.03em;
-  position:relative;
+  /* One line. Pinned, every line it wraps to is a line taken from the page:
+     at the largest text size, three lines were over a third of a phone held
+     sideways. So the text grows with the reader's setting until the line is
+     full and no further. English and Tamil, the longest of the six, set
+     where, here and in the two rules below. */
+  font-size:min(.8rem,1.3vw);padding:.5rem 0;letter-spacing:.03em;
+  position:sticky;top:0;z-index:950;
 }
 .topstrip::after{
   content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
@@ -400,7 +412,7 @@ img,svg{max-width:100%;}
    padding kept off the block axis so widening the target does not make
    the strip itself any taller. */
 /* Matched on the href as well as the class. index.html builds these links
-   at runtime (see dialable) and tags them .dial; the other five pages
+   as the words land (see stripWords) and tags them .dial; the other five pages
    carry hand-written tel: anchors in the markup and never got the class,
    so on every page except the home page the helpline numbers were plain
    13px text. Keying off the protocol means a number cannot be added
@@ -417,6 +429,15 @@ img,svg{max-width:100%;}
   border-radius:6px;white-space:nowrap;
 }
 .topstrip a:hover,.topstrip a:focus-visible{background:rgba(255,209,102,.14);}
+/* Tablets, small laptops and phones held sideways: still one line. The numbers
+   are the point of the strip, so they stay a third larger than its words. */
+@media(max-width:1000px){
+  .topstrip{font-size:min(.8rem,1.5vw);letter-spacing:0;}
+  .topstrip .wrap,.topstrip .wrap-wide{padding-inline:.6rem;}
+  .topstrip a,.topstrip a.dial{padding-inline:.1rem;}
+  .topstrip a.dial{font-size:1.3em;font-weight:800;}
+  .strip-tail{display:none;}
+}
 :root[data-contrast="high"] .topstrip{background:#000;}
 :root[data-contrast="high"] .topstrip a{color:#FFE27A;}
 :root[data-contrast="high"] .topstrip::after{display:none;}
@@ -795,14 +816,9 @@ footer .byline strong{color:var(--ink);font-size:.92rem;}
   section{padding:2rem 0 .3rem;}
   h1{font-size:clamp(1.75rem,8vw,2.3rem);}
   .lede{font-size:1.03rem;}
-  /* ── the numbers stay on the screen ──
-     Sticky, and above the tour's dimming layer rather than behind it: the
-     walkthrough is allowed to dim the page and swallow taps, but not
-     these. A guided tour of the features is never more urgent than a
-     helpline. Tighter leading and a smaller face keep all of it visible in
+  /* Tighter leading and a smaller face keep all of the strip visible in
      about half the height it once took. */
   .topstrip{
-    position:sticky;top:0;z-index:950;
     font-size:.62rem;padding:.35rem 0;line-height:1.38;letter-spacing:0;
   }
   /* Two flex items on a narrow screen means two blocks, each wrapping
@@ -811,19 +827,10 @@ footer .byline strong{color:var(--ink);font-size:.92rem;}
   .topstrip .wrap,.topstrip .wrap-wide{display:block;}
   .topstrip .wrap > span + span::before{content:" · ";content:" · " / "";}
   .topstrip .wrap > span:first-child::before{width:.42rem;height:.42rem;margin-right:.35rem;}
-  /* Every pixel of a pinned strip is a pixel of every screen. Tighter side
-     padding and number padding is what lets the directory link share the
-     second line on a 390px phone instead of taking a third — the 44px
-     number targets below are untouched. */
-  .topstrip .wrap,.topstrip .wrap-wide{padding-inline:.6rem;}
-  .topstrip a,.topstrip a.dial{padding-inline:.1rem;}
-  .strip-tail{display:none;}
-  /* The numbers are the point of the strip: 30% larger than the words
-     around them (14.5px against 11.2px), so a shaking hand finds them
-     first. The words lose their tracking and the strip a little side
-     padding to pay for it, which keeps the strip exactly the height it was
-     (two lines at 390px) - measured at 360, 390 and 412. */
-  .topstrip a.dial{font-size:1.3em;font-weight:800;letter-spacing:0;}
+  /* Every pixel of a pinned strip is a pixel of every screen. The numbers are
+     14.5px against 11.2px for the words, so a shaking hand finds them first,
+     and with the directory link sharing the second line the strip is two
+     lines at 360, 390 and 412. */
   .panel{padding:1rem 1.1rem;}
 }
 
@@ -846,6 +853,16 @@ footer .byline strong{color:var(--ink);font-size:.92rem;}
     padding-block:0;margin-block:0;
   }
   footer .byline a{display:inline-flex;align-items:center;min-height:44px;}
+}
+/* A phone on its side has little height to give: one line with the three
+   numbers, exactly as tall as a finger needs. The directory's link, for people
+   outside India, is on Help as well, and comes back when the phone is upright. */
+@media (max-width:1000px) and (max-height:500px){
+  .topstrip{font-size:min(.8rem,1.85vw);}
+  .topstrip .wrap > span + span,.topstrip .wrap-wide > span + span{display:none;}
+}
+@media (pointer:coarse) and (max-height:500px){
+  .topstrip{padding:0;}
 }
 
 /* Placed at the end deliberately: these selectors have the same
@@ -931,7 +948,6 @@ nav.site {
    group inside the SVG (see companion.js). */
 .ooh-slot{display:block;}
 .ooh-slot:empty{display:none;}
-html.ooh-off .ooh-slot{display:none!important;}
 .ooh-bobw[data-mood]{display:inline-block;}
 
 .ooh-strip{
