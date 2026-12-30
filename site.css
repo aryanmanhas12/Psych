@@ -228,6 +228,8 @@ p,li{text-wrap:pretty;}
   *,*::before,*::after{animation:none!important;transition:none!important;}
   html{scroll-behavior:auto;}
 }
+/* "Less motion", and phones too small for it: the page jumps, never glides */
+html.lite{scroll-behavior:auto;}
 /* Lenis (motion.js, laptops only): while it eases the wheel, the browser's
    own smooth scrolling must not ease the same scroll a second time; a box
    that scrolls sideways keeps its own sideways swipe. */
@@ -690,6 +692,12 @@ button.secondary:hover,.btn.secondary:hover{border-color:var(--heal);box-shadow:
 button.danger{background:var(--stamp-bg);color:var(--on-stamp);}
 button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none;}
 :root[data-contrast="high"] button.secondary{border-color:#000;}
+/* A browser from before 2023 cannot mix colours and ends up with no border at
+   all, and a second call button without its edge is only a word. */
+@supports not (color:color-mix(in srgb,red,blue)){
+  button.secondary,.btn.secondary{border:1.5px solid var(--line);}
+  .eyebrow{border:1px solid var(--line);}
+}
 
 /* ── reference lists ── */
 .reflist ol{margin-left:1.4rem;}

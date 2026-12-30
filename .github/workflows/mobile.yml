@@ -66,10 +66,16 @@ jobs:
 
   # The site is set in each device's own font, and this machine's is not the
   # one phones have: Tamil answers that fitted here lost their endings on
-  # Android. So the checks about layout run again in Roboto and Noto Sans.
+  # Android. So the checks about layout run again in Roboto and Noto Sans:
+  # once in this machine's browser, and once in Chrome 106, the last one an
+  # Android 6 phone can have.
   phone-fonts:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        chrome: ["", "106"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -80,6 +86,8 @@ jobs:
           npm install --no-save playwright@1.47.2 axe-core@4.14.0
           npx playwright install --with-deps chromium
       - name: The layout, in the fonts an Android phone uses
+        env:
+          CHROME: ${{ matrix.chrome }}
         run: bash test/phone-fonts.sh
 
   # Ooh is one character in two apps. The drawing lives in Arun

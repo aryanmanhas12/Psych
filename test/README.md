@@ -40,12 +40,19 @@ being checked before:
 | 23 | Words, pages and sources | Six languages word for word; nested not-found addresses; a one-page poster; every citation leads somewhere |
 | 24 | Every shape of screen | The crisis numbers could not be tapped on a laptop, a tablet or a phone held sideways once the page moved, nor under the opening, the tour or the settings; four of the five check-in cards never showed Start on a short screen; corner buttons lay on a helpline; Back put home somewhere else |
 | 25 | Every screen holds its words | In Android's own Tamil the answers lost their endings; in large text the opening questions opened past the question, the check-in drawings vanished and the call buttons were off the screen; the tour's card hid some of its words on nearly every phone; nothing on the first screen started a check-in |
+| 26 | Every question | Every check-in after the first opened question 1 with its last, severest answers off the screen; how far back to think was shown once, above question 1, and never read aloud; the WHO-5's answers ran the other way from the WHO's own form |
 | 12 | Uncaught exceptions | Always last, always on |
 
 The text is set in whatever font the machine has, and those differ in width
 by a tenth or more, so a layout can hold here and break on a phone.
 `bash test/phone-fonts.sh` runs the sections about layout in the fonts an
 Android phone uses, with nothing installed; CI runs it beside the suite.
+
+Browsers differ too, and an old phone keeps its last one for good: Android 5
+stops at Chrome 95, Android 6 at 106, Android 7 at 119. `CHROME=106 bash
+test/phone-fonts.sh` runs the same sections in it. CI does that as well,
+because the drawings on the check-in cards were missing in every browser up
+to 2024 while the suite, run in a newer one, said nothing.
 
 A green run says nothing about whether a fix has actually reached a
 phone. `sw.js` serves assets stale-while-revalidate for that reason; see

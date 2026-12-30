@@ -139,7 +139,10 @@
    sheet and the PHQ-4 say which half was high. Four languages had 45 lines
    still in English. A button on the first screen starts a check-in, and
    every screen holds its words in the fonts phones really have: in Android's
-   Tamil the answers had lost their endings. */
+   Tamil the answers had lost their endings. Every question says how far back
+   to think and opens with its last answer on the screen, the WHO-5 runs in
+   the WHO's own order, and old phones, whose browser will never be updated,
+   get the drawings, the button edges and the tour they were missing. */
 /* ── the release number, in one place ──
    The page's own CSS and JS moved out of index.html into app.css and
    app.js, and every page now asks for its shared files by versioned URL

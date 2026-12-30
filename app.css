@@ -206,7 +206,7 @@ select.langsel{
    bubble. Until the words are in (.worded, app.js) home is the helplines, the
    menu and the night sky; then the rest appears at once, in its place. If the
    scripts never come, a timer in the page's head brings out what there is. */
-html.js:not(.worded) .hero-sky{min-height:100svh;}
+html.js:not(.worded) .hero-sky{min-height:100vh;min-height:100svh;}
 html.js:not(.worded) .hero-sky > :not(.hs-stars),html.js:not(.worded) #view-home > .wrap{visibility:hidden;}
 /* taps between the words reach the valley; the words and buttons keep theirs */
 .hs-copy > *{pointer-events:auto;}
@@ -547,6 +547,7 @@ html.js:not(.worded) .hero-sky > :not(.hs-stars),html.js:not(.worded) #view-home
      a card was only as tall as its words, and the drawing vanished. That was
      every card on a 320px phone, and at the largest text on any phone. */
   display:grid;grid-template-rows:minmax(10rem,1fr) auto;
+  align-items:stretch;   /* said out loud: the card is a <button>, and older browsers start those at the top, with a drawing 0 tall */
   width:100%;min-height:min(70vh,35rem);min-height:min(70svh,35rem);
   margin:0 0 1.25rem;padding:0;overflow:hidden;
   border:0;border-radius:var(--r-xl);
@@ -761,9 +762,9 @@ details.notice summary{
 details.notice summary::-webkit-details-marker{display:none;}
 details.notice summary::before{
   content:"";width:.5rem;height:.5rem;flex:none;border-right:2px solid var(--pink);border-bottom:2px solid var(--pink);
-  rotate:-45deg;transition:rotate .3s var(--e-spring);
+  transform:rotate(-45deg);transition:transform .3s var(--e-spring);
 }
-details.notice[open] summary::before{rotate:45deg;}
+details.notice[open] summary::before{transform:rotate(45deg);}
 details.notice .inner{padding-top:.7rem;animation:slidedown .35s var(--e-out2);}
 @keyframes slidedown{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
 .notice .sub{display:block;margin-top:.5rem;font-size:.86rem;color:var(--heal);font-family:var(--font-ui);font-weight:600;}
@@ -912,10 +913,6 @@ details.notice .inner{padding-top:.7rem;animation:slidedown .35s var(--e-out2);}
 body[data-view="test"] .tabbar{display:none;}
 .testhead{margin-bottom:1rem;}
 .testhead .lede{font-size:1rem;color:var(--muted);margin-top:.2rem;}
-.period{
-  display:inline-block;margin-top:.8rem;font-size:.86rem;font-weight:700;color:var(--heal);
-  padding:.25rem .7rem;border-radius:999px;background:color-mix(in srgb,var(--heal) 9%,transparent);
-}
 .progress{font-family:var(--font-ui);font-size:.86rem;color:var(--muted);margin:.2rem 0 .6rem;font-variant-numeric:tabular-nums;}
 .safenow{
   background:var(--stamp-bg);color:var(--on-stamp);
@@ -983,17 +980,33 @@ body[data-view="test"][data-step="safe"] :is(.fx-progress,.ooh-slot){display:non
 @keyframes qin{from{opacity:0;transform:translateX(22px) scale(0.985);}to{opacity:1;transform:translateX(0) scale(1);}}
 .qbox.back{animation:qinback .5s var(--e-spring);}
 @keyframes qinback{from{opacity:0;transform:translateX(-22px) scale(0.985);}to{opacity:1;transform:translateX(0) scale(1);}}
-.qtext{font-family:var(--font-display);font-size:1.32rem;font-weight:700;margin-bottom:1.1rem;text-wrap:balance;color:var(--ink);line-height:1.35;}
-:lang(hi) .qtext,:lang(mr) .qtext,:lang(bn) .qtext,:lang(ta) .qtext,:lang(te) .qtext{line-height:1.5;font-size:1.2rem;}
-.qtext .qnum{
-  font-family:var(--font-ui);color:#fff;font-size:.84rem;margin-right:.6rem;font-weight:800;
-  display:inline-grid;place-items:center;min-width:2.2rem;height:1.6rem;padding:0 .45rem;border-radius:999px;
-  background:#6D28D9;background-image:var(--grad-cta);vertical-align:.2em;
+/* --fit: how closely the card is set. 1, or a little less when that is what it
+   takes to have every answer on the screen (placeQ). It never takes the words
+   below 1rem, the size of the page's own text. */
+.qtext{
+  --size:1.32rem;font-family:var(--font-display);font-weight:700;
+  font-size:max(min(1rem,var(--size)),calc(var(--size) * var(--fit,1)));
+  margin:.2rem 0 1rem;text-wrap:balance;color:var(--ink);line-height:1.35;
+}
+:lang(hi) .qtext,:lang(mr) .qtext,:lang(bn) .qtext,:lang(ta) .qtext,:lang(te) .qtext{--size:1.2rem;line-height:calc(1 + .5 * var(--fit,1));}
+/* The top of a question: its number, how far back to think and the speaker, in
+   one row, then the words. The period is there every time, and the row costs
+   the answers nothing: it is the one the speaker used to have to itself. */
+.qtop{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:.6rem;}
+.qcap{
+  grid-area:1/1;display:flex;align-items:center;gap:.6rem;margin:0;
+  font-family:var(--font-ui);font-size:min(.88rem,5vw);font-weight:700;line-height:1.3;color:var(--heal);
+}
+.qtext{grid-area:2/1/auto/-1;}
+.qcap .qnum{
+  flex:none;color:#fff;font-size:.84rem;font-weight:800;
+  display:grid;place-items:center;min-width:2.2rem;height:1.6rem;padding:0 .45rem;border-radius:999px;
+  background:#6D28D9;background-image:var(--grad-cta);
 }
 /* the label is what makes it read as a control; the target is 44px even
    though the icon inside it is 18 */
-.qspeak-btn{display:inline-flex;align-items:center;gap:.45rem;text-align:start;
-  min-height:44px;padding:0 .8rem;margin:-.55rem 0 .55rem -.8rem;
+.qspeak-btn{grid-area:1/2;display:inline-flex;align-items:center;justify-content:center;gap:.45rem;text-align:start;
+  min-width:44px;min-height:44px;padding:0 .8rem;margin:0;
   background:none;background-image:none;border:none;border-radius:999px;box-shadow:none;
   color:var(--muted);font:inherit;font-size:.92rem;font-weight:600;cursor:pointer;}
 .qspeak-btn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;
@@ -1001,6 +1014,7 @@ body[data-view="test"][data-step="safe"] :is(.fx-progress,.ooh-slot){display:non
 .qspeak-btn:hover{color:var(--heal);background:color-mix(in srgb, var(--heal) 10%, transparent);box-shadow:none;}
 .qspeak-btn:focus-visible{outline:3px solid var(--heal);outline-offset:2px;}
 .qspeak-btn.speaking{color:var(--heal);}
+:root[data-contrast="high"] .qspeak-btn{border:1.5px solid currentColor;color:var(--ink);}
 .qspeak-btn.speaking svg{animation:k-pulse .8s ease-in-out infinite alternate;}
 
 /* The results screen ended with eight buttons stacked one per line, ragged
@@ -1017,13 +1031,13 @@ body[data-view="test"][data-step="safe"] :is(.fx-progress,.ooh-slot){display:non
 .resexit{margin-top:1.6rem;padding-top:1.1rem;border-top:1px solid var(--line);}
 .resexit button{width:100%;}
 
-.bigopts{display:flex;flex-direction:column;gap:.6rem;}
+.bigopts{display:flex;flex-direction:column;gap:calc(.6rem * var(--fit,1));}
 .bigopts button{
   font-family:-apple-system,BlinkMacSystemFont,'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;
   font-weight:600;text-transform:none;letter-spacing:0;
   font-size:1.02rem;background:var(--paper);background-image:none;color:var(--ink);
-  border:1.5px solid var(--line);border-radius:var(--r-lg);padding:.85rem 1.15rem;text-align:left;
-  display:flex;align-items:center;gap:.85rem;cursor:pointer;min-height:3.5rem;position:relative;overflow:hidden;
+  border:1.5px solid var(--line);border-radius:var(--r-lg);padding:.5rem 1.15rem;text-align:left;
+  display:flex;align-items:center;gap:.85rem;cursor:pointer;min-height:max(46px,calc(3.5rem * var(--fit,1)));position:relative;overflow:hidden;
   overflow-wrap:anywhere;   /* never past the edge, where the button would cut it off */
   transition:border-color .2s ease,background-color .2s ease,translate .3s var(--e-spring),scale .2s var(--e-spring),box-shadow .3s ease;
 }
@@ -1054,14 +1068,14 @@ body[data-view="test"][data-step="safe"] :is(.fx-progress,.ooh-slot){display:non
 @media (pointer: coarse){ .bigopts .kbd{display:none;} }
 /* On a short screen the spacing closes up so that a question and all of its
    answers can be seen together. An answer that has to be found by scrolling
-   is an answer that is picked less often. */
-@media (max-width:640px) and (max-height:740px){
+   is an answer that is picked less often. Laptops are short screens too. */
+@media (max-height:800px){
   .testhead{margin-bottom:.6rem;}
   .testhead .eyebrow{display:none;}
-  .period{margin-top:.4rem;}
-  .qtext{margin-bottom:.6rem;}
-  .bigopts{gap:.4rem;}
-  .bigopts button{min-height:3rem;padding-block:.5rem;}
+  .testhead .lede{font-size:.95rem;line-height:1.45;margin-top:0;}
+  .qtext{margin-bottom:.8rem;}
+  .bigopts{gap:calc(.4rem * var(--fit,1));}
+  .bigopts button{min-height:max(46px,calc(3rem * var(--fit,1)));}
 }
 
 /* ══════════ RESULTS ══════════ */
@@ -1103,10 +1117,10 @@ details.acc > summary{
 details.acc > summary::-webkit-details-marker{display:none;}
 details.acc > summary::before{
   content:"";width:.5rem;height:.5rem;flex:none;border-right:2px solid var(--heal);border-bottom:2px solid var(--heal);
-  rotate:-45deg;transition:rotate .3s var(--e-spring);
+  transform:rotate(-45deg);transition:transform .3s var(--e-spring);
 }
 details.acc[open] > summary{border-bottom:1px solid var(--line);background:color-mix(in srgb, var(--heal) 5%, var(--card));}
-details.acc[open] > summary::before{rotate:45deg;}
+details.acc[open] > summary::before{transform:rotate(45deg);}
 details.acc .accbody{padding:.95rem min(1.15rem,5vw) 1.15rem;animation:slidedown .35s var(--e-out2);}
 details.acc ul{margin:0 0 0 1.2rem;}
 details.acc li{margin-bottom:.55rem;font-size:.93rem;line-height:1.55;}
@@ -1145,6 +1159,7 @@ details.acc li::marker{color:var(--pink);}
 .sevlabels{display:flex;font-family:var(--font-ui);font-size:.76rem;color:var(--muted);margin-top:.35rem;font-variant-numeric:tabular-nums;}
 .sevlabels div{text-align:center;}
 
+#resTitle{font-size:clamp(1.6rem,4.5vw,2.8rem);}
 .safety{
   background:var(--stamp-bg);color:var(--on-stamp);padding:1.5rem min(1.5rem,6vw);margin:1.1rem 0 1.5rem;
   border-radius:var(--r-xl);box-shadow:0 24px 50px -24px rgba(194,24,91,.7);max-width:48rem;
@@ -1155,7 +1170,15 @@ details.acc li::marker{color:var(--pink);}
    paragraph, in which large text broke a phone number in two. */
 .safety .safenow-lines{margin:.1rem 0 .9rem;}
 /* a phone's first screen belongs to the panel, not to a label over the title */
-@media(max-width:640px){ #view-results.risk > .wrap > .eyebrow{display:none;} }
+@media(max-width:640px){
+  #view-results.risk > .wrap > .eyebrow{display:none;}
+  /* nor to headings: in the largest text they filled it, and in Tamil the
+     first number to call started below the tab bar */
+  #view-results.risk #resTitle{font-size:min(1.6rem,8vw);}
+  .safety{padding-top:min(1.5rem,5vw);margin-top:.8rem;}
+  .safety h2{font-size:min(1.3rem,7vw);line-height:1.3;margin-bottom:.4rem;}
+  #safetyAlert > p:not(.after-numbers) > strong{font-size:min(1em,6.1vw);}
+}
 /* The safety plan: one card and one copy of the words, on Help and inside the
    red panel on a result (planPlace in app.js moves it). It keeps its own
    paper and ink in both, so what someone writes is as easy to read back in
@@ -1985,9 +2008,12 @@ body.tour-in-panel .setpanel{z-index:902;}
    strip; let it scroll rather than lose its own words. */
 .tour-card{
   max-height:calc(100vh - var(--strip-h,0px) - 1.8rem);
-  max-height:calc(100dvh - var(--strip-h,0px) - 1.8rem);
   overflow-y:auto;overscroll-behavior:contain;
 }
+/* asked, not written as a second line above: a line with var() in it is
+   accepted by a browser that does not know the unit, which then has no height
+   at all, and an Android 6 phone's card grew past the screen */
+@supports (height:1dvh){ .tour-card{max-height:calc(100dvh - var(--strip-h,0px) - 1.8rem);} }
 @media(max-height:560px){
   .tour-card{padding:.8rem .9rem 0;min-height:0;}
   .tour-card .tour-nav{padding-bottom:.7rem;}
@@ -2147,19 +2173,29 @@ body.tour-in-panel .setpanel{z-index:902;}
      growing before the words do, and the words where the longest of them would
      have to be cut in two. */
   .qbox{padding:1.2rem min(1.05rem,5vw);}
-  .qtext{font-size:1.18rem;}
+  .qtext{--size:1.18rem;}
+  /* the token above says which question this is; a screen reader still hears it */
+  .progress{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+  .qspeak-btn{padding:0;background:color-mix(in srgb,var(--heal) 9%,transparent);color:var(--heal);}
+  .qspeak-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
   :lang(ta) :is(#chooseH2,#awayH){font-size:min(1.45rem,8.2vw);}
-  :lang(te) .qtext{font-size:min(1.2rem,7.7vw);}
-  :lang(ta) .qtext{font-size:min(1.2rem,6.25vw);}
+  :lang(te) .qtext{--size:min(1.2rem,7.7vw);}
+  :lang(ta) .qtext{--size:min(1.2rem,6.25vw);}
   .bigopts button{padding-inline:min(1.15rem,5vw);}
-  :lang(ta) .bigopts button{font-size:min(1.02rem,6.6vw);}
+  :lang(ta) .bigopts button{font-size:min(.96rem,6.6vw);}
   .safenow{padding-inline:min(1.3rem,5.5vw);}
   .safenow-lines a{padding-inline:min(1rem,4vw);}
   :lang(ta) .safenow-lines a{font-size:min(1rem,6.3vw);}
   .safenow-go button{padding-inline:min(1.2rem,4vw);}
   :lang(ta) .safenow-go button{font-size:min(1rem,5.9vw);}
 }
-@media(max-width:640px) and (max-height:740px){ .qbox{padding-block:1rem 1.1rem;} }
+@media(max-width:640px) and (max-height:740px){
+  .qbox{padding-block:.9rem 1rem;}
+  .tokenbar{padding-block:.5rem;}
+}
+/* a narrow phone's margins go to the question: a line less of it, and the
+   last answer is on the screen in Tamil too */
+@media(max-width:400px){ #view-test .wrap{padding-inline:min(.85rem,4vw);} }
 
 @media(min-width:641px) and (max-height:760px){
   .hero-sky{padding-top:1.2rem;}
@@ -2263,3 +2299,16 @@ body.tour-in-panel .setpanel{z-index:902;}
   .sheet tr{page-break-inside:avoid;}
 }
 .printonly{display:none;}
+
+/* ── Phones that will never be updated ──
+   Android 5 stops at Chrome 95, Android 6 at 106 and Android 7 at 119, and
+   people keep a phone for as long as it works. An old browser does not skip
+   a line with var() in it: it accepts the line, cannot use it, and is left
+   with nothing, so a button loses its edge and a drawing its size. That is
+   why these are asked for by name, and why they come last. */
+@supports not (color:color-mix(in srgb,red,blue)){
+  .moodbtns button,.rescreen,.guidenote,.histempty,.tour-card,.qspeak-btn{border:1.5px solid var(--line);}
+  .moodbtns button,.rescreen,.guidenote,.histempty{background-color:var(--card);}
+  .moodbtns button[aria-pressed="true"]{background-color:var(--mc);border-color:var(--mc);}
+}
+@supports not (width:1cqh){ .sc-art{--u:.95px;} }

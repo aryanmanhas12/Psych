@@ -2264,7 +2264,10 @@ const OVERFLOW = `(()=>{
         const call = await part(p, '#safeNow a[href="tel:14416"]'); if (call !== 100) note('call', `${lang} at ${scale * 100}%, ${call}% of it`);
         if (lang === 'en' && scale === 1) { const c = await pressed(p, '#safeNow a[href="tel:14416"]'); if (c < 4.5) note('press', `the safety step ${c}:1`); }
         await p.evaluate(() => document.getElementById('safeNowGo').click()); await p.waitForTimeout(420);
-        if (scale === 1) { const red = await part(p, '#safetyBox a[href="tel:14416"]'); if (red !== 100) note('red', `${lang} ${red}% of it`);
+        /* all of the first button; in the largest text, enough of it to press */
+        const red = await part(p, '#safetyBox a[href="tel:14416"]'), px = Math.round(red / 100 * await p.evaluate(() => document.querySelector('#safetyBox a[href="tel:14416"]').offsetHeight));
+        if (scale === 1 ? red !== 100 : px < 44) note('red', `${lang} at ${scale * 100}%, ${px}px of it`);
+        if (scale === 1) {
           if (lang === 'en') { const c = await pressed(p, '#safetyBox a[href="tel:14416"]'); if (c < 4.5) note('press', `the red panel ${c}:1`); } }
       }
       await shut(p);
@@ -2295,8 +2298,85 @@ const OVERFLOW = `(()=>{
     told('keys', 'no keyboard numbers beside the answers on a touch screen', 'keyboard numbers shown on a touch screen');
     told('clock', 'the question bar stays on one line in the largest text', 'the clock drops to a second line');
     told('call', 'the safety step opens with a call button in view, in six languages and both text sizes', 'the safety step opens with Tele-MANAS out of view');
-    told('red', 'so does the red panel on a result', "the red panel's first number is out of view");
+    told('red', 'so does the red panel on a result, in the largest text too', "the red panel's first number is out of view");
     told('press', 'a call button stays readable under a finger, 4.5:1 or more', 'a pressed call button is too faint');
+  }
+
+  /* 26. EVERY QUESTION, WHOLE ─────────────────────────────────────────
+           What someone answers depends on what they can see and hear. The
+           guidance on moving a questionnaire from paper to a screen asks for
+           the recall period with every item; it stood above question 1 and was
+           gone from the rest, and was never read aloud. An answer below the
+           edge of the screen is picked less often than one above it; every
+           check-in after the first opened with its last, severest answers
+           there. And the WHO-5 was the other way up from the WHO's own form. */
+  if (section('26. EVERY QUESTION SHOWS ITS ANSWERS, AND HOW FAR BACK TO THINK'))
+  {
+    const LANGS = ['en','hi','mr','bn','ta','te'], ALL = ['phq4','phq9','gad7','who5','auditc'], lost = [], when = [], named = [], spoken = [];
+    const known = { 'psych-seen-primer':ALL };
+    /* the voice is replaced by a notebook */
+    const HEAR = () => { window.__said = []; window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+      Object.defineProperty(window, 'speechSynthesis', { value:{ speak:u => __said.push(u.text), cancel(){}, getVoices:() => [] } }); };
+    /* on the screen as it opened: how much of the last answer is below the
+       edge, and whether the first words are clear of the bar */
+    const open = p => p.evaluate(() => {
+      const box = document.querySelector('#qcard .qbox'), last = box.querySelector('.bigopts').lastElementChild.getBoundingClientRect(), bar = document.querySelector('.tokenbar').getBoundingClientRect().bottom;
+      const w = document.getElementById('qWhen'), g = box.querySelector('[role="radiogroup"]'), t = T.inst[current.id];
+      return { below:Math.round(last.bottom - innerHeight), of:last.height, first:Math.round((current.idx ? box : document.getElementById('testIntro')).getBoundingClientRect().top - bar),
+        when:!!w && w.getClientRects().length > 0 && w.textContent === t.period,
+        name:(g.getAttribute('aria-labelledby') || '').split(' ').map(i => (document.getElementById(i) || {}).textContent || '').join(' ') === t.period + ' ' + t.q[current.idx] };
+    });
+    await Promise.all(LANGS.map(async lang => {
+      const p = await visit({ lang, w:360, h:672, store:known, before:HEAR, ctx:{ reducedMotion:'reduce' } });
+      for (const [w, h] of [[360,672], [390,664], [1366,657]]) {
+        await p.setViewportSize({ width:w, height:h }); await p.waitForTimeout(140);
+        for (const id of ALL) {
+          await p.evaluate(id => startTest(id), id); await p.waitForTimeout(60);
+          const n = await p.evaluate(() => current.answers.length);
+          for (let i = 0; i < n; i++) {
+            if (i) { await p.evaluate(i => { current.idx = i; renderQ(); if (window.focusQ) focusQ(); }, i); await p.waitForTimeout(30); }
+            const o = await open(p), at = `${lang} ${w}×${h} ${id} ${i + 1}`;
+            /* The WHO-5 and AUDIT-C have a longer instruction and five or six
+               answers. Under the instruction, on question 1, those may run
+               over on a phone; after it the last one may be cut by the edge,
+               in Tamil, but not be missing. */
+            const most = o.of * (id !== 'who5' && id !== 'auditc' ? .25 : i ? .7 : 9);
+            if (o.first < 0 || o.below > most) lost.push(`${at}: ${o.first < 0 ? `its first words ${-o.first}px under the bar` : `last answer ${o.below}px below the screen`}`);
+            if (w === 360) { if (!o.when) when.push(at); if (!o.name) named.push(at);
+              if (i < 2) {
+                const say = await p.evaluate(() => { __said.length = 0; document.getElementById('qSpeakBtn').click(); const t = T.inst[current.id], o = [...document.querySelectorAll('#qcard .bigopts button')].map(b => b.textContent.replace(/^\d/, '').trim());
+                  const said = __said[0] || '', order = [current.idx ? t.period : t.intro, t.q[current.idx], ...o].map(x => said.indexOf(x)); return order.every((x, k) => x > (k ? order[k - 1] : -1)); });
+                if (!say) spoken.push(at); } }
+          }
+        }
+      }
+      await shut(p);
+    }));
+    say(!lost.length, 'every question opens at its first words with its last answer on the screen, on two phones and a laptop, in six languages (question 1 of the WHO-5 and AUDIT-C runs over)', `questions opening with answers out of sight: ${lost.slice(0, 6).join('; ')}${lost.length > 6 ? ` … ${lost.length} in all` : ''}`);
+    say(!when.length, 'every question says how far back to think', `no recall period on ${when.length} questions: ${when.slice(0, 4).join('; ')}`);
+    say(!named.length, 'a screen reader hears it too, with the question', `the group of answers is not named by both on ${named.length}: ${named.slice(0, 4).join('; ')}`);
+    say(!spoken.length, 'read aloud: the instruction or the recall period, the question, then the answers as shown', `read aloud with something missing on ${spoken.length}: ${spoken.slice(0, 4).join('; ')}`);
+
+    /* the WHO-5 as published, scored by what was chosen and not by where */
+    {
+      const p = await visit({ w:390, h:664, store:known });
+      await p.evaluate(() => startTest('who5')); await p.waitForTimeout(500);
+      const o = await p.evaluate(() => { const t = T.inst.who5.opts, b = [...document.querySelectorAll('#qcard .bigopts button')].map(x => x.textContent.replace(/^\d/, '').trim()); return { right:b.join() === [...t].reverse().join(), top:b[0] }; });
+      for (let i = 0; i < 5; i++) { await tap(p.locator('#qcard .bigopts button').first()); await p.waitForTimeout(420); }
+      const e = (await stored(p, 'psych-screener-history') || [])[0] || {};
+      say(o.right && e.score === 25, 'the WHO-5 starts at "All of the time", as the WHO publishes it, and five of those make 25 out of 25', `the WHO-5 starts at "${o.top}", and five first answers make ${e.score}`);
+      await shut(p);
+    }
+
+    /* the way most check-ins start: a tap on a card whose four facts have been
+       read before, with everything moving */
+    {
+      const p = await visit({ w:390, h:664, store:known });
+      await tap(p.locator('#cardGrid .card').nth(1)); await p.waitForTimeout(1200);
+      const o = await open(p);
+      say(o.first >= 0 && o.first < 40 && o.below <= 0, 'a second check-in opens at its instruction, with every answer in view', `a second check-in opens with its instruction ${o.first}px from the bar and its last answer ${o.below}px below the screen`);
+      await shut(p);
+    }
   }
 
   /* 19 ── axe-core, the accessibility engine, on every screen that matters:

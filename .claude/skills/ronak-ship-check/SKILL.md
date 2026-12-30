@@ -84,9 +84,15 @@ widest; cap a size by the screen's width rather than shorten the words:
 ```bash
 bash test/phone-fonts.sh             # the layout sections, as an Android phone sets them
 bash test/phone-fonts.sh 22,25       # only these
+CHROME=106 bash test/phone-fonts.sh  # in the last browser an Android 6 phone can have (or 95, 119)
 ```
-CI runs it as its own job. To look by eye, serve the copy it makes (the
-script shows how) and take screenshots with the same `FONTCONFIG_FILE`.
+CI runs the first and the last as jobs of their own. To look by eye, serve
+the copy the script makes (it shows how) and take screenshots with the same
+`FONTCONFIG_FILE`.
+
+CI's browser is years older than this machine's, and a green run here has
+been a red one there. To run what CI runs, install `playwright@1.47.2` in a
+scratch folder and point `PW_CHROME` at Chrome for Testing 129.
 
 ## 7. Safety invariants (read each one against the diff)
 - The crisis strip (Tele-MANAS 14416, Vandrevala 9999-666-555, 112) is on

@@ -201,6 +201,16 @@ opening), never an illustration of the problem.
 - **Buttons:** primary uses the `cta` gradient on white text; secondary is
   outlined; pills (`radius.pill`) for navigation chips and the Begin button;
   44px minimum.
+- **The question card** says how far back to think on every question, above
+  the words: that line is part of the item, so it is also in the name a screen
+  reader hears and in what is read aloud. A question opens at its first words
+  with its last answer on the screen, because an answer below the edge is
+  chosen less often. `fitQ` in app.js sets a long one up to a sixth smaller to
+  get there, never below the page's own text size and never for someone who
+  has asked for larger words. The first question also shows the whole
+  instruction, which on a small phone the WHO-5 and AUDIT-C run past.
+- **Answers stand in the published order,** the WHO-5 from "All of the time"
+  down. The score comes from the answer, never from its place.
 - **Answers** hold all of their words at any width and text size. The number
   keys are shown beside them only where there is a keyboard: on a touch screen
   they do nothing, and 1 to 4 can be mistaken for the scores, which are 0 to 3.
@@ -298,14 +308,22 @@ not diagnosis" stays wherever it appears. No em dashes in Ooh's lines.
 - Keep one clear action per screen.
 - Make the helplines the easiest thing to reach on any screen.
 - Test at 320px, 390px and 1280px and on a phone held sideways, light and
-  dark, in Tamil at the largest text size, and with the fonts phones have
-  (`bash test/phone-fonts.sh`).
+  dark, in Tamil at the largest text size, with the fonts phones have
+  (`bash test/phone-fonts.sh`), and in the browser an old phone is left with
+  (`CHROME=106 bash test/phone-fonts.sh`).
+- Say `align-items` on every button that is a grid or a flex box. Browsers up
+  to 2024 start its contents at the top; newer ones stretch them.
+- Give anything newer than 2022 a way out, inside `@supports`. A line with
+  `var()` in it is not skipped by a browser that cannot use it, but emptied,
+  and an earlier line is lost with it: the border or the height is just gone.
 
 ## Don't
 - Don't put anything playful on the self-harm safety step or a risk result.
 - Don't add motion that never stops, or sound before a tap.
 - Don't add streaks, points or badges: apps without gamification lose fewer
   people (Liu, Torous et al., JAMA Psychiatry 2026).
+- Don't measure right after `scrollIntoView`: told "instant" it still glides up
+  to Chrome 119. `scrollTo` and `scrollBy` do as they are told.
 - Don't edit the valley by hand in index.html; change `tools/valley` and run
   `node tools/valley/apply.js`.
 - Don't paste another brand's DESIGN.md tokens in here (see the design-md skill).

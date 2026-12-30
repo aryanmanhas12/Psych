@@ -343,6 +343,7 @@ function applySize(scale){
     b.setAttribute("aria-pressed", String(Number(b.dataset.size) === Number(scale))));
   const p = prefs(); p.scale = scale; savePrefs(p);
   safeOrder();
+  if(testOpen() && testStage() === "question") fitQ();
 }
 function applyContrast(on){
   document.documentElement.setAttribute("data-contrast", on ? "high" : "normal");
@@ -700,6 +701,8 @@ function nextDue(id, h){
 }
 function isDue(d){ return !!d && d.getTime() <= Date.now(); }
 
+/* a browser from before 2023 does not know svh, and throws the whole line away */
+const SVH = window.CSS && CSS.supports("height","1svh") ? "svh" : "vh";
 /* A card holds still once its own foot is on the screen, and not before. A card
    taller than the screen used to stop at its top, with the next one sliding
    over the rest: with larger text on a small phone, or on any phone held
@@ -709,7 +712,7 @@ function isDue(d){ return !!d && d.getTime() <= Date.now(); }
    Every height is read before anything is written. */
 const cardFit = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(es=>
   es.map(e=> [e.target, e.target.offsetHeight]).forEach(([c, h])=>{
-    if(h) c.style.top = "min(var(--stick) + " + c.style.getPropertyValue("--i") * .75 + "rem, 100svh - " + h + "px - .9rem)";
+    if(h) c.style.top = "min(var(--stick) + " + c.style.getPropertyValue("--i") * .75 + "rem, 100" + SVH + " - " + h + "px - .9rem)";
   }));
 function renderCards(){
   const grid = document.getElementById("cardGrid");
@@ -921,9 +924,12 @@ function observeReveals(){
 /* ════════ test flow ════════ */
 function optsFor(id, qi){
   const t = T.inst[id];
-  return META[id].perQuestionOpts
-    ? t.optsets[qi].map((label,i)=>[label,i])
-    : t.opts.map((label,i)=>[label,i]);
+  const opts = (META[id].perQuestionOpts ? t.optsets[qi] : t.opts).map((label,i)=>[label,i]);
+  /* The answers in the order the questionnaire was published in. The WHO-5 is
+     the one that counts upwards to well, and its form starts at "All of the
+     time". It used to be shown the other way up: the only check-in whose top
+     answer was its worst. */
+  return META[id].inverse ? opts.reverse() : opts;
 }
 
 /* `current` is the check-in in progress: its answers, where it is, and how
@@ -969,7 +975,6 @@ function startTest(id, base){
   }
   document.getElementById("testTag").textContent = t.tag + " · " + t.name;
   document.getElementById("testIntro").textContent = t.intro;
-  document.getElementById("testPeriod").textContent = t.period;
   document.getElementById("testCredit").hidden = current.id !== "who5";
   /* The primer sits between setup and the first question. It reuses this
      same view, so there is no new route and the token bar and Cancel are
@@ -977,9 +982,11 @@ function startTest(id, base){
      instrument itself, so the panel cannot drift out of sync with it.
      Shown the first time each instrument is opened, not on every run —
      a person taking PHQ-9 weekly does not need telling four times. */
-  if(primerSeen(id)){ testStage("question"); renderQ(); }
+  const asked = primerSeen(id);
+  if(asked){ testStage("question"); renderQ(); }
   else showPrimer(id);
   showView("test");
+  if(asked) placeQ();
 }
 
 /* the language changed under an open check-in: the same state, in new words.
@@ -989,7 +996,7 @@ function redrawTest(){
   const stage = testStage();
   if(stage === "primer") showPrimer(current.id, true);
   else if(stage === "safe"){ document.getElementById("safeNowLines").innerHTML = dialLines(); safeOrder(); }
-  else renderQ();
+  else { renderQ(); fitQ(); }
 }
 
 /* Leaving the questions, whichever way: quiet, with the clock stopped and
@@ -1154,16 +1161,35 @@ function focusQ(){
   const b = document.querySelector('#qcard .bigopts button[tabindex="0"]');
   if(!b) return;
   b.focus({ preventScroll:true });
-  /* A question opens with its first words under the bar and as many of its
-     answers as the screen has room for. The first one opens a little higher,
-     at "over the last 2 weeks": that line is part of every question after it,
-     and a small phone used to scroll straight past it. */
-  const first = current.idx ? document.querySelector("#qcard .qbox") : document.getElementById("testHead");
-  const bar = document.querySelector(".tokenbar");   /* scrolls away on a short screen */
-  const under = stripH + (getComputedStyle(bar).position === "sticky" ? bar.offsetHeight : 0) + 10;
-  const top = first.getBoundingClientRect().top;
-  if(top < under || document.querySelector("#qcard .qbox").getBoundingClientRect().bottom > innerHeight)
-    window.scrollBy({ top: top - under, behavior:"instant" });
+  placeQ();
+}
+
+/* A question opens with its first words under the bar and as many of its
+   answers as the screen has room for: one that has to be found by scrolling is
+   picked less often. The first question opens a little higher, at the
+   instruction. Only a check-in whose four facts had just been read used to be
+   placed at all. Every later one opened at the top of the page, with the menu
+   on the screen and its last answers, the severest, off it. */
+function placeQ(){
+  const { first, under, tall } = fitQ();
+  const top = pageTop(first) - window.scrollY;
+  if(top < under || top + tall > innerHeight) window.scrollBy({ top: top - under, behavior:"instant" });
+}
+/* A long question is set up to a sixth smaller, which is still no smaller than
+   the page's own text, when that helps to bring its answers onto the screen.
+   Never for someone who has asked for larger words. Measured as laid out,
+   because the card is still sliding in. */
+function fitQ(){
+  const box = document.querySelector("#qcard .qbox"), first = current.idx ? box : document.getElementById("testHead");
+  const bar = document.querySelector(".tokenbar"), last = box.querySelector(".bigopts").lastElementChild;
+  const under = stripH + (getComputedStyle(bar).position === "sticky" ? bar.offsetHeight : 0) + 10;   /* on a short screen the bar scrolls away */
+  let tall;
+  for(const k of prefs().scale > 1 ? [1] : [1, .92, .84]){
+    box.style.setProperty("--fit", k);
+    tall = pageTop(last) + last.offsetHeight + 8 - pageTop(first);
+    if(under + tall <= innerHeight) break;
+  }
+  return { first, under, tall };
 }
 
 function renderQ(){
@@ -1173,7 +1199,6 @@ function renderQ(){
   document.getElementById("testTag").textContent = t.tag + " · " + t.name;
   document.getElementById("testTitle").textContent = t.name;
   document.getElementById("testIntro").textContent = t.intro;
-  document.getElementById("testPeriod").textContent = t.period;
   document.getElementById("testCredit").hidden = current.id !== "who5";
   /* the OPD-token motif: your place in the queue, counting up as you go */
   document.getElementById("tokenNo").textContent =
@@ -1191,34 +1216,41 @@ function renderQ(){
   const card = document.createElement("div");
   card.className = "qbox" + (current.goingBack ? " back" : "");
   current.goingBack = false;
-  /* The speaker sits after the question, not inside it. #qLabel is the
-     radiogroup's aria-labelledby target, so anything in there is read out as
-     part of the answer group's name — a screen reader was announcing
-     "Over the last two weeks... Listen to question". */
+  /* The speaker sits after the question, not inside it. #qWhen and #qLabel
+     name the group of answers, so anything in there is read out as part of
+     that name — a screen reader was announcing "Listen to question". */
   const speechAvail = ('speechSynthesis' in window);
   const listen = T.ui.listen || "Listen to this question";
   /* An inline SVG rather than the 🔊 emoji: the rest of the page draws its
      icons this way, and an emoji renders as a different picture on every
      platform. The word beside it is what makes it read as a control at all
-     — a bare glyph under a question looks like a typo. */
+     — a bare glyph under a question looks like a typo. On a phone it has no
+     room for the word, so there it is drawn as the round button it is. */
   const speechBtn = speechAvail
     ? '<button type="button" class="qspeak-btn" id="qSpeakBtn" aria-label="'+esc(listen)+'">'
       + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3l5-4v14l-5-4H4z"/>'
       + '<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>'
       + '<span>'+esc(listen)+'</span></button>'
     : '';
-  card.innerHTML = '<p class="qtext" id="qLabel"><span class="qnum">Q'+(i+1)+'</span>'+esc(t.q[i])+'</p>'+speechBtn;
+  /* How far back to think is part of every question, not only of the first.
+     It stood above question 1 and was gone from the other eight, and people
+     asked one question at a time answer for whatever stretch they have come to
+     assume. So it is on every card, in the group's name and in what is read
+     aloud. */
+  card.innerHTML = '<div class="qtop"><p class="qcap"><span class="qnum">Q'+(i+1)+'</span><span id="qWhen">'+esc(t.period)+'</span></p>'
+    + '<p class="qtext" id="qLabel">'+esc(t.q[i])+'</p>'+speechBtn+'</div>';
   if(speechAvail){
     const sb = card.querySelector("#qSpeakBtn");
     /* the answers too: someone who cannot read the question cannot read
        what they are choosing between either */
     if(sb) sb.addEventListener("click", (e)=>{ e.stopPropagation();
-      readQuestionAloud([t.q[i]].concat(opts.map(o=> o[0])).join(". ")); });
+      readQuestionAloud([i ? t.period : t.intro, t.q[i]].concat(opts.map(o=> o[0]))
+        .map(s=> /[.?!।]$/.test(s) ? s : s + ".").join(" ")); });
   }
   const group = document.createElement("div");
   group.className = "bigopts";
   group.setAttribute("role","radiogroup");
-  group.setAttribute("aria-labelledby","qLabel");
+  group.setAttribute("aria-labelledby","qWhen qLabel");
   opts.forEach(([label,val],oi)=>{
     const b = document.createElement("button");
     b.type = "button";
@@ -3698,8 +3730,14 @@ function tourPlace(){
      the old coordinates. (It landed on a screener card's "4 questions ·
      ~1 min" line.) The nav is at the top of the document, so going to the
      top is what actually puts that button on screen. */
-  if(step.panel) window.scrollTo({ top:0, behavior:"instant" });
-  else el.scrollIntoView({ block:"center", behavior:"instant" });
+  if(step.panel || el.closest("nav.site")) window.scrollTo({ top:0, behavior:"instant" });
+  /* Worked out here rather than left to scrollIntoView: told "instant", that
+     still glides in Chrome 119, where Android 7 phones stop, and the ring and
+     the card were placed by wherever the page was passing at the time. */
+  else if(step.sel !== ".topstrip"){
+    const r = el.getBoundingClientRect();
+    window.scrollBy({ top: r.top + r.height/2 - (stripH + innerHeight)/2, behavior:"instant" });
+  }
   /* On a phone the card is a sheet over the foot of the screen, as tall as
      its words, so the middle of the screen can be behind it. Aim for the
      middle of what is left between the helpline strip and the card. */
